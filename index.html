@@ -131,7 +131,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const cop = n => '$' + Math.round(Number(n) || 0).toLocaleString('es-CO');
 const pct = x => ((Number(x) || 0) * 100).toFixed(1) + '%';
 const pad = n => String(n).padStart(2, '0');
-function ymNow() { const d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1); }
+function ymNow() { const d = new Date(); const m = d.getMonth() + 1; return d.getFullYear() + '-' + (m < 10 ? '0' : '') + m; }
 function addMonths(ym, n) { const [y, m] = ym.split('-').map(Number); const d = new Date(y, m - 1 + n, 1); return d.getFullYear() + '-' + pad(d.getMonth() + 1); }
 function hoyIso() { const d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
 function mesTexto(ym) { const [y, m] = ym.split('-').map(Number); return new Date(y, m - 1, 1).toLocaleDateString('es-CO', { month: 'long', year: 'numeric' }); }
@@ -157,7 +157,7 @@ function rpc(fn, ...args) {
     if (!r.ok) throw new Error(r.error || 'Error del servidor');
     return r.data;
   })
-  .catch(err => { throw new Error(err.message || 'No hay conexión con el servidor'); });
+  .catch(err => { throw new Error(err instanceof TypeError ? 'No hay conexión con el servidor. Revisa la URL y la conexión.' : err.message); });
 }
 
 /* ================= Cálculos ================= */
