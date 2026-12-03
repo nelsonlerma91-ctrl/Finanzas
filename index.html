@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1F4E78">
-<title>Mis Finanzas</title>
+<title>Finanzas · Nelson Lerma</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <style>
 :root{--navy:#1F4E78;--navy2:#0f2f4d;--blue:#2E75B6;--cyan:#16a3c8;--ok:#1e8e3e;--warn:#e07a1f;--red:#d93025;--purple:#7b4fd6;
@@ -21,7 +21,8 @@ body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-s
 /* ---------- Estructura ---------- */
 .side{position:fixed;left:0;top:0;bottom:0;width:236px;background:linear-gradient(180deg,#0f2f4d,#1F4E78);color:#fff;padding:20px 14px;display:flex;flex-direction:column;gap:4px;box-shadow:8px 0 30px -12px rgba(0,0,0,.35);z-index:4}
 .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:17px;padding:4px 8px 20px}
-.brand i{width:38px;height:38px;border-radius:12px;background:linear-gradient(145deg,#4aa3e0,#16a3c8);display:flex;align-items:center;justify-content:center;font-style:normal;font-size:20px;box-shadow:0 6px 14px -4px rgba(0,0,0,.5),inset 0 2px 0 rgba(255,255,255,.35)}
+.brand small{display:block;font-size:12px;font-weight:500;color:#9fc3e6;margin-top:2px}
+.brand i{width:42px;height:42px;flex:0 0 42px;border-radius:13px;background:linear-gradient(145deg,#4aa3e0,#16a3c8);display:flex;align-items:center;justify-content:center;font-style:normal;font-size:16px;font-weight:900;letter-spacing:.5px;box-shadow:0 6px 14px -4px rgba(0,0,0,.5),inset 0 2px 0 rgba(255,255,255,.35)}
 .side button{background:none;border:0;color:#cfe0f0;text-align:left;padding:11px 12px;border-radius:12px;cursor:pointer;font-size:14px;display:flex;gap:10px;align-items:center;transition:background .2s,color .2s}
 .side button span.ic{font-size:17px;width:24px;text-align:center}
 .side button:hover{background:rgba(255,255,255,.1);color:#fff}
@@ -89,9 +90,10 @@ main#view{padding:22px 26px 44px;max-width:1420px}
 .ring .val small{font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
 .hero .ring .val{color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.3)}
 .hero .ring .val small{color:rgba(255,255,255,.85)}
-.ring-sm{width:74px;height:74px;flex:0 0 74px}
-.ring-sm svg{width:74px;height:74px}
-.ring-sm .val{font-size:14px}
+.ring-sm{width:96px;height:96px;flex:0 0 96px}
+.ring-sm svg{width:96px;height:96px}
+.ring-sm .val{font-size:18px;letter-spacing:-.3px}
+.ring-wrap b.neg{color:var(--red)}
 /* ---------- Asesor ---------- */
 .adv{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:14px;margin-bottom:10px;box-shadow:0 8px 18px -10px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.7)}
 .adv .ai{font-size:24px;filter:drop-shadow(0 3px 3px rgba(0,0,0,.2));flex:0 0 auto}
@@ -157,6 +159,20 @@ input:focus,select:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 
 .neg{color:var(--red)}.pos{color:var(--ok)}
 td.neg,td.pos{font-weight:700}
 .kpi .kv.neg,.kpi .kv.pos,.hero .neg,.hero .pos{color:#fff}
+.adv-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.adv-grid .adv{margin-bottom:0}
+@media(max-width:1100px){.adv-grid{grid-template-columns:1fr}}
+table.ind td,table.ind th{white-space:normal}
+table.ind td:first-child{font-weight:600}
+@media(max-width:700px){
+ table.ind thead{display:none}
+ table.ind,table.ind tbody,table.ind tr,table.ind td{display:block;width:100%}
+ table.ind tr{border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:10px;background:#fff}
+ table.ind td{border:0;padding:3px 0;display:flex;justify-content:space-between;gap:10px;text-align:right}
+ table.ind td:first-child{display:block;text-align:left;color:var(--navy);margin-bottom:4px}
+ table.ind td[data-l]::before{content:attr(data-l);color:var(--muted);font-size:12px;font-weight:600}
+ table.ind td.vacio{display:none}
+}
 .g-donut{grid-template-columns:1.2fr 1fr}
 @media(max-width:1100px){.g-donut{grid-template-columns:1fr}}
 .donut-wrap{display:grid;grid-template-columns:1fr;gap:16px}
@@ -197,8 +213,8 @@ td.neg,td.pos{font-weight:700}
 <div id="login" class="">
   <div class="login-card">
     <div class="login-logo">💰</div>
-    <h1>Mis Finanzas</h1>
-    <p class="muted">Ingresa tu clave para ver tu panel</p>
+    <h1>Finanzas de Nelson Lerma</h1>
+    <p class="muted">Contador público · Ingresa tu clave para ver tu panel</p>
     <input id="pin" type="password" placeholder="Clave" autocomplete="current-password">
     <button class="btn full" id="btnLogin">Entrar</button>
     <p id="loginMsg" style="color:var(--red);font-size:13px;margin:12px 0 0;min-height:18px"></p>
@@ -207,7 +223,7 @@ td.neg,td.pos{font-weight:700}
 
 <div id="app" class="hidden">
   <aside class="side">
-    <div class="brand"><i>💰</i>Mis Finanzas</div>
+    <div class="brand"><i>NL</i><div>Nelson Lerma<small>Contador público</small></div></div>
     <button data-tab="inicio"><span class="ic">🏠</span>Panel del mes</button>
     <button data-tab="asistente"><span class="ic">🤖</span>Asistente</button>
     <button data-tab="asesor"><span class="ic">🧠</span>Asesor financiero</button>
@@ -243,6 +259,9 @@ td.neg,td.pos{font-weight:700}
 <div id="toast"></div>
 
 <script>
+/* ================= PERFIL ================= */
+const PERFIL = { nombre: 'Nelson Lerma', corto: 'Nelson', profesion: 'Contador público' };
+
 /* ================= CONEXIÓN ================= */
 const SERVIDOR_FIJO = 'https://script.google.com/macros/s/AKfycbwWxxZjXk7Cjo-CyiBh0t3jYcYjpMzkAJKldPpHBBXxSy1tiycS2I3ubTC4SKY6-2la0g/exec';
 
@@ -289,7 +308,7 @@ const ICONOS = { 'Vivienda':'🏠','Alimentación':'🍽️','Transporte':'🚗'
 const icono = n => ICONOS[n] || '🏷️';
 
 function badge(txt) {
-  const ok = ['Dentro','Cumplida','Pagada','Ok','Sí'], warn = ['Alerta','Ajustar','Por debajo','Pendiente','En progreso','Atención'];
+  const ok = ['Dentro','Cumplida','Pagada','Ok','Sí'], warn = ['Alerta','Ajustar','Por debajo','Pendiente','En progreso','Atención','Sin aportes','Por aportar'];
   const red = ['Excedido','Vencida','Crítico'];
   const cls = ok.includes(txt) ? 'b-ok' : warn.includes(txt) ? 'b-warn' : red.includes(txt) ? 'b-red' : 'b-gray';
   return `<span class="badge ${cls}">${esc(txt)}</span>`;
@@ -301,9 +320,9 @@ function ring(p, color, valor, etiqueta, small) {
   return `<div class="ring ${small ? 'ring-sm' : ''}"><svg viewBox="0 0 120 120">
     <defs><linearGradient id="g${color.replace('#','')}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${color}"/><stop offset="1" stop-color="${color}99"/></linearGradient></defs>
     <circle cx="60" cy="60" r="${r}" fill="none" stroke="#e6edf6" stroke-width="13"/>
-    <circle cx="60" cy="60" r="${r}" fill="none" stroke="url(#g${color.replace('#','')})" stroke-width="13" stroke-linecap="round"
-      stroke-dasharray="${w.toFixed(1)} ${c.toFixed(1)}"/></svg>
-    <div class="val">${valor}<small>${etiqueta}</small></div></div>`;
+    ${w >= 1 ? `<circle cx="60" cy="60" r="${r}" fill="none" stroke="url(#g${color.replace('#','')})" stroke-width="13" stroke-linecap="round"
+      stroke-dasharray="${w.toFixed(1)} ${c.toFixed(1)}"/>` : ''}</svg>
+    <div class="val">${valor}${small ? '' : '<small>' + etiqueta + '</small>'}</div></div>`;
 }
 
 /* ================= MODELO DE CÁLCULO (única fuente de verdad) =================
@@ -311,11 +330,12 @@ function ring(p, color, valor, etiqueta, small) {
    ajusteMes   = ajustes sobrantes (en Ingresos) − ajustes faltantes (en Gastos)
    gastosMes   = gastos del mes sin aportes a metas y sin ajustes (incluye pagos de deudas)
    apartado    = lo reservado para la meta: mayor entre min(meta, ingReal) y los aportes del mes
-                 (la meta solo se descuenta de lo que va entrando; el arrastre siempre se puede gastar)
-   arrastre    = saldo de caja al cierre del mes anterior
+                 (la meta solo se descuenta de lo que va entrando; el saldo anterior siempre se puede gastar)
+   arrastre    = "Saldo anterior": saldo de caja al cierre del mes anterior
    gastoMax    = arrastre + ingReal + ajusteMes − apartado
    disponible  = gastoMax − gastosMes   ("Para gastar"; negativo = te pasaste)
-   ahorroMes   = sin ingresos: null ("Pendiente"); con ingresos: máx(0, ingReal − gastosMes)
+   ahorroMes   = aportes reales a metas registrados en el mes (categoría Ahorro). Sin aportes = $0
+   sobrante    = ingReal − gastosMes (lo que queda del mes; pasa como saldo anterior, NO es ahorro)
    saldo       = saldo inicial + todos los ingresos − todos los gastos hasta el cierre del mes
 ============================================================================ */
 const SISTEMA = ['Ahorro', 'Deudas', 'Ajustes'];
@@ -356,11 +376,12 @@ function calc(ym) {
   const saldo = (D.config.saldoInicial || 0)
     + sum(D.ingresos.filter(m => m.fecha <= fin)) - sum(D.gastos.filter(m => m.fecha <= fin));
   const sumaLimites = gastosOp().reduce((s, c) => s + (c.limite || 0), 0);
-  const ahorroMes = ingReal > 0 ? Math.max(0, ingReal - gastosMes) : null;
+  const ahorroMes = a.ahorro;
+  const sobrante = ingReal - gastosMes;
   return Object.assign(a, {
     ym, esperado, ingReal, ajusteMes, gastosMes, apartado, arrastre, gastoMax,
     disponible: gastoMax - gastosMes,
-    ahorroMes, tasa: ingReal > 0 ? ahorroMes / ingReal : 0,
+    ahorroMes, sobrante, tasa: ingReal > 0 ? ahorroMes / ingReal : 0,
     saldo, sumaLimites, meta
   });
 }
@@ -370,7 +391,8 @@ function estadoGasto(c) {
   if (c.gastoMax > 0 && c.gastosMes >= 0.8 * c.gastoMax) return 'Alerta';
   return 'Dentro';
 }
-const ahorroTxt = c => c.ahorroMes === null ? 'Pendiente' : cop(c.ahorroMes);
+const ahorroTxt = c => cop(c.ahorroMes);
+const pctEntero = x => Math.round((Number(x) || 0) * 100) + '%';
 const saldoRealCargado = () => !!(D.config.saldoCuenta || D.config.efectivo);
 const signo = v => v < 0 ? 'neg' : v > 0 ? 'pos' : '';
 const fmtFecha = iso => { const p = String(iso || '').split('-'); return p.length === 3 ? p[2] + '/' + p[1] + '/' + p[0] : String(iso || ''); };
@@ -430,6 +452,20 @@ function asesor(c) {
     items.push({ n: 'good', i: '✅', t: 'Vas dentro de lo disponible', x: 'Te quedan ' + cop(c.disponible) + ' para gastar este mes.' });
   }
 
+  // Ahorro real (aportes) y sobrante: va primero entre las alertas de su nivel
+  const mesN = mesTexto(c.ym).split(' ')[0].toLowerCase();
+  if (c.ahorroMes <= 0) {
+    items.push({ n: esActual ? 'warn' : 'crit', i: '🐷', t: esActual ? 'No has aportado nada a tu ahorro este mes' : 'En ' + mesN + ' no aportaste nada a tu ahorro',
+      x: 'No hay aportes registrados a tus metas' + (c.meta ? ' y tu meta mínima es ' + cop(c.meta) : '') + '.' + (c.sobrante > 0 ? ' Te sobraron ' + cop(c.sobrante) + ', pero eso pasa como saldo anterior; no cuenta como ahorro hasta que lo aportes a una meta.' : '') });
+  } else if (c.ahorroMes >= c.meta) {
+    items.push({ n: 'good', i: '🐷', t: 'Meta de ahorro cumplida', x: 'Aportaste ' + cop(c.ahorroMes) + ' a tus metas, por encima de tu mínimo de ' + cop(c.meta) + '.' });
+  } else {
+    items.push({ n: 'warn', i: '🐷', t: 'Te falta para tu meta de ahorro', x: 'Llevas ' + cop(c.ahorroMes) + ' en aportes; faltan ' + cop(c.meta - c.ahorroMes) + ' para llegar a ' + cop(c.meta) + '.' });
+  }
+  if (c.sobrante < 0 && c.ingReal > 0) {
+    items.push({ n: 'warn', i: '📉', t: 'Gastaste más de lo que te entró', x: 'Tus gastos superaron tus ingresos del mes en ' + cop(-c.sobrante) + '. La diferencia salió de tu saldo anterior.' });
+  }
+
   // 2. Proyección de cierre (solo mes actual, con días restantes)
   if (esActual && c.gastosMes > 0) {
     const hoy = new Date().getDate(), dias = diasDelMes(c.ym), restantes = dias - hoy + 1;
@@ -456,14 +492,6 @@ function asesor(c) {
   }
 
   // 5. Ahorro frente a la meta
-  if (c.ahorroMes === null) {
-    items.push({ n: 'info', i: '🐷', t: 'Ahorro del mes pendiente', x: 'Aún no registras ingresos este mes. Estás gastando lo que traes del mes anterior; cuando entren tus ingresos se apartarán hasta ' + cop(c.meta) + ' para tu meta.' });
-  } else if (c.ahorroMes >= c.meta) {
-    items.push({ n: 'good', i: '🐷', t: 'Meta de ahorro cumplida', x: 'Este mes ahorras ' + cop(c.ahorroMes) + ', por encima de tu mínimo de ' + cop(c.meta) + '.' });
-  } else {
-    items.push({ n: 'warn', i: '🐷', t: 'Te falta para tu meta de ahorro', x: 'Llevas ' + cop(c.ahorroMes) + '; faltan ' + cop(c.meta - c.ahorroMes) + ' para llegar a ' + cop(c.meta) + '.' });
-  }
-
   // 6. Ingreso esperado
   if (esActual && c.esperado > c.ingReal) {
     items.push({ n: 'info', i: '💼', t: 'Ingresos por registrar', x: 'Tu ingreso esperado es ' + cop(c.esperado) + ' y llevas ' + cop(c.ingReal) + '. Cuando lo registres, tu disponible se actualiza.' });
@@ -508,7 +536,7 @@ function asesor(c) {
 function partesSalud(c) {
   const conLim = gastosOp().filter(x => x.limite > 0);
   const okCat = conLim.filter(x => (c.porCat[x.nombre] || 0) <= x.limite).length;
-  const pTasa = c.ahorroMes === null ? 0.6 : (c.meta > 0 ? Math.min(1, c.ahorroMes / c.meta) : 1);
+  const pTasa = c.meta > 0 ? Math.min(1, c.ahorroMes / c.meta) : 1;
   const pLim = conLim.length ? okCat / conLim.length : 1;
   const pDisp = c.disponible < 0 ? 0 : (c.gastoMax > 0 && c.disponible < 0.2 * c.gastoMax ? 0.5 : 1);
   const real = (D.config.saldoCuenta || 0) + (D.config.efectivo || 0);
@@ -539,7 +567,9 @@ const VIEWS = {
 function render() {
   if (!D) return;
   $('#mesLabel').textContent = mesTexto(YM);
-  $('#titulo').innerHTML = VIEWS[TAB][0] + '<small>' + mesTexto(YM) + '</small>';
+  $('#titulo').innerHTML = TAB === 'inicio'
+    ? 'Hola, ' + esc(PERFIL.corto) + ' 👋<small>Panel del mes · ' + mesTexto(YM) + '</small>'
+    : VIEWS[TAB][0] + '<small>' + mesTexto(YM) + '</small>';
   document.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === TAB));
   VIEWS[TAB][1]();
 }
@@ -611,7 +641,7 @@ function viewInicio() {
   const hs = scoreSalud(c);
   const top3 = asesor(c).slice(0, 3);
   const conIng = serie.filter(s => s.ingReal > 0);
-  const mesesMeta = conIng.filter(s => s.ahorroMes >= s.meta).length;
+  const mesesMeta = conIng.filter(s => s.meta > 0 && s.ahorroMes >= s.meta).length;
   const cargado = saldoRealCargado();
   const real = (D.config.saldoCuenta || 0) + (D.config.efectivo || 0);
   const dona = datosDona(c), totDona = sumN(dona.map(x => x.v));
@@ -621,13 +651,19 @@ function viewInicio() {
   const ind = [
     ['Ingresos del mes (sin ajustes)', cop(c.ingReal), c.esperado ? cop(c.esperado) : '—', c.esperado ? cop(c.ingReal - c.esperado) : '—', c.esperado ? pctTxt(c.ingReal, c.esperado) : '—', c.esperado ? badge(c.ingReal >= c.esperado ? 'Ok' : 'Pendiente') : ''],
     ['Gastos del mes vs disponible total', cop(c.gastosMes), cop(Math.max(0, c.gastoMax)), cop(c.disponible), pctTxt(c.gastosMes, c.gastoMax), badge(estadoGasto(c))],
-    ['Ahorro del mes vs meta mínima', ahorroTxt(c), cop(c.meta), c.ahorroMes === null ? '—' : cop(c.ahorroMes - c.meta), c.ahorroMes === null ? '—' : pctTxt(c.ahorroMes, c.meta), badge(c.ahorroMes === null ? 'Pendiente' : c.ahorroMes >= c.meta ? 'Cumplida' : 'Por debajo')],
-    ['Apartado para la meta', cop(c.apartado), cop(c.meta), cop(c.apartado - c.meta), pctTxt(c.apartado, c.meta), badge(c.apartado >= c.meta ? 'Cumplida' : 'En progreso')],
+    ['Ahorro del mes (aportes) vs meta mínima', ahorroTxt(c), cop(c.meta), cop(c.ahorroMes - c.meta), pctTxt(c.ahorroMes, c.meta), badge(c.ahorroMes >= c.meta && c.meta > 0 ? 'Cumplida' : c.ahorroMes > 0 ? 'Por debajo' : 'Sin aportes')],
+    ['Sobrante del mes (ingresos − gastos)', cop(c.sobrante), '—', '—', pctTxt(c.sobrante, c.ingReal), badge(c.sobrante >= 0 ? 'Ok' : 'Atención')],
+    ['Reservado de tus ingresos para la meta', cop(c.apartado), cop(c.meta), cop(c.ahorroMes - c.apartado), pctTxt(c.ahorroMes, c.apartado), badge(c.apartado === 0 ? 'Pendiente' : c.ahorroMes >= c.apartado ? 'Ok' : 'Por aportar')],
     ['Suma de límites vs disponible total', cop(c.sumaLimites), cop(Math.max(0, c.gastoMax)), cop(c.gastoMax - c.sumaLimites), pctTxt(c.sumaLimites, c.gastoMax), badge(c.sumaLimites <= c.gastoMax ? 'Dentro' : 'Ajustar')],
     ['Saldo de caja al cierre', cop(c.saldo), '—', '—', '—', ''],
     ['Meses con meta cumplida / con ingresos', mesesMeta + ' / ' + conIng.length, '—', '—', '—', '']
   ];
-  const indHtml = ind.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td class="${r[3].startsWith('-') ? 'neg' : ''}">${r[3]}</td><td>${r[4]}</td><td>${r[5]}</td></tr>`).join('');
+  const etq = ['', 'Valor', 'Meta', 'Diferencia', '%', 'Estado'];
+  const indHtml = ind.map(r => '<tr>' + r.map((v, k) => {
+    const vacio = k > 0 && (v === '—' || v === '');
+    const cls = (k === 1 || k === 3) && String(v).startsWith('-') ? 'neg' : '';
+    return `<td class="${cls} ${vacio ? 'vacio' : ''}" ${k ? 'data-l="' + etq[k] + '"' : ''}>${v}</td>`;
+  }).join('') + '</tr>').join('');
 
   const leyenda = dona.map(x => `<li><i style="background:${x.color}"></i><span>${icono(x.n)} ${esc(x.n)}</span><span class="lv">${cop(x.v)}</span><span class="lp">${pct(x.v / totDona)}</span></li>`).join('');
 
@@ -640,8 +676,8 @@ function viewInicio() {
         <div class="sub">${cargado ? 'Saldo real (cuenta + efectivo) · la app dice ' + cop(c.saldo) : 'Saldo según la app · sin cuadrar. Registra tu saldo real en Cuadre de caja.'}</div>
         <div class="row">
           <div class="chip-h">Para gastar<b>${cop(c.disponible)}</b></div>
-          <div class="chip-h">Arrastre<b>${cop(c.arrastre)}</b></div>
-          <div class="chip-h">Utilidad del mes<b>${cop(c.utilidad)}</b></div>
+          <div class="chip-h">Saldo anterior<b>${cop(c.arrastre)}</b></div>
+          <div class="chip-h">Sobrante del mes<b>${cop(c.sobrante)}</b></div>
         </div>
       </div>
       <div class="ring-wrap" style="justify-content:flex-end">
@@ -653,22 +689,20 @@ function viewInicio() {
     <div class="grid g-kpi" style="margin-bottom:18px">
       ${kpi('g-blue', '💼', 'Ingresos', cop(c.ingReal), c.esperado > c.ingReal ? 'esperado ' + cop(c.esperado) : enMes(D.ingresos, YM).filter(m => m.categoria !== 'Ajustes').length + ' registros', 'movs')}
       ${kpi('g-red', '🧾', 'Gastos', cop(c.gastosMes), c.ingReal > 0 ? pct(c.gastosMes / c.ingReal) + ' de ingresos' : 'pagados con saldo anterior', 'movs')}
-      ${kpi('g-green', '🐷', 'Ahorro del mes', ahorroTxt(c), c.ahorroMes === null ? 'sin ingresos este mes' : 'meta ' + cop(c.meta), 'metas')}
+      ${kpi('g-green', '🐷', 'Ahorro del mes', ahorroTxt(c), c.ahorroMes > 0 ? pctEntero(c.meta ? c.ahorroMes / c.meta : 1) + ' de la meta ' + cop(c.meta) : 'no has aportado nada', 'metas')}
       ${kpi('g-purple', '🏦', 'Saldo de caja', cop(c.saldo), 'acumulado al cierre', 'resultados')}
-      ${kpi('g-orange', '⏪', 'Arrastre', cop(c.arrastre), 'saldo del mes anterior', 'resultados')}
+      ${kpi('g-orange', '⏪', 'Saldo anterior', cop(c.arrastre), 'con lo que empezaste el mes', 'resultados')}
       ${kpi('g-teal', '🎯', 'Para gastar', cop(c.disponible), c.apartado > 0 ? 'tras apartar ' + cop(c.apartado) : 'sin apartado aún', 'limites')}
     </div>
-    <div class="grid g-3">
-      <div class="card"><h2><span class="emo">🧠</span>Lo más importante ahora</h2>
-        ${top3.map(a => `<div class="adv ${a.n}"><span class="ai">${a.i}</span><div><b>${esc(a.t)}</b><span>${esc(a.x)}</span></div></div>`).join('')}
-        <button class="btn sec full" data-go="asesor">Ver todo el análisis</button>
-      </div>
-      <div class="card"><h2><span class="emo">📋</span>Indicadores clave</h2>
-        <div class="scroll"><table>
-          <thead><tr><th>Indicador</th><th>Valor</th><th>Meta</th><th>Dif.</th><th>%</th><th>Estado</th></tr></thead>
-          <tbody>${indHtml}</tbody>
-        </table></div>
-      </div>
+    <div class="card"><h2><span class="emo">🧠</span>Lo más importante ahora</h2>
+      <div class="adv-grid">${top3.map(a => `<div class="adv ${a.n}"><span class="ai">${a.i}</span><div><b>${esc(a.t)}</b><span>${esc(a.x)}</span></div></div>`).join('')}</div>
+      <button class="btn sec full" data-go="asesor">Ver todo el análisis</button>
+    </div>
+    <div class="card"><h2><span class="emo">📋</span>Indicadores clave · ${mesTexto(YM)}</h2>
+      <table class="ind">
+        <thead><tr><th>Indicador</th><th>Valor</th><th>Meta</th><th>Diferencia</th><th>%</th><th>Estado</th></tr></thead>
+        <tbody>${indHtml}</tbody>
+      </table>
     </div>
     <div class="grid g-donut">
       <div class="card"><h2><span class="emo">📊</span>Ingresos, gastos y utilidad por mes</h2><div class="chart"><canvas id="chFlujo"></canvas></div>
@@ -728,12 +762,12 @@ function viewAsesor() {
       </div>
       <div class="card">
         <h2><span class="emo">📐</span>Indicadores de salud</h2>
-        <div class="ring-wrap" style="margin-bottom:14px">${ring(c.ahorroMes === null ? 0 : (c.meta > 0 ? Math.min(1, c.ahorroMes / c.meta) : 1), '#1e8e3e', c.ahorroMes === null ? '—' : pct(c.tasa), 'tasa ahorro', true)}
-          <div><b>Ahorro del mes: ${ahorroTxt(c)}</b><div class="muted">${c.ahorroMes === null ? 'Se calcula cuando registres ingresos del mes.' : 'Meta mínima ' + cop(c.meta) + '.'}</div></div></div>
-        <div class="ring-wrap" style="margin-bottom:14px">${ring(ps.totCat ? ps.okCat / ps.totCat : 1, '#2E75B6', ps.okCat + '/' + ps.totCat, 'dentro', true)}
+        <div class="ring-wrap" style="margin-bottom:16px">${ring(c.meta > 0 ? Math.min(1, c.ahorroMes / c.meta) : 1, '#1e8e3e', c.meta > 0 ? pctEntero(c.ahorroMes / c.meta) : '—', '', true)}
+          <div><b>Ahorro del mes: ${ahorroTxt(c)}</b><div class="muted">${c.ahorroMes > 0 ? 'Aportes a tus metas frente a tu meta mínima de ' + cop(c.meta) + '.' : 'No has aportado nada a tus metas. Meta mínima ' + cop(c.meta) + '.'}</div></div></div>
+        <div class="ring-wrap" style="margin-bottom:16px">${ring(ps.totCat ? ps.okCat / ps.totCat : 1, '#2E75B6', ps.okCat + '/' + ps.totCat, '', true)}
           <div><b>Categorías dentro del límite</b><div class="muted">Cuenta solo las categorías con límite definido.</div></div></div>
-        <div class="ring-wrap">${ring(c.gastoMax > 0 ? Math.min(1, c.gastosMes / c.gastoMax) : 1, c.disponible < 0 ? '#d93025' : '#16a3c8', c.gastoMax > 0 ? pct(c.gastosMes / c.gastoMax) : '—', 'usado', true)}
-          <div><b>Disponible del mes usado</b><div class="muted">Para gastar: ${cop(c.disponible)}</div></div></div>
+        <div class="ring-wrap">${ring(Math.min(1, c.gastoMax > 0 ? c.gastosMes / c.gastoMax : (c.gastosMes > 0 ? 1 : 0)), c.disponible < 0 ? '#d93025' : '#16a3c8', c.gastoMax > 0 ? pctEntero(c.gastosMes / c.gastoMax) : '—', '', true)}
+          <div><b>Disponible del mes usado</b><div class="muted">Para gastar: <b class="${signo(c.disponible)}">${cop(c.disponible)}</b></div></div></div>
       </div>
     </div>
     ${grupos.map(([n, t]) => {
@@ -760,7 +794,7 @@ function viewLimites() {
   setView(`
     <div class="adv ${c.disponible < 0 ? 'crit' : 'good'}"><span class="ai">${c.disponible < 0 ? '🚨' : '✅'}</span><div>
       <b>${c.disponible < 0 ? 'Gastaste ' + cop(-c.disponible) + ' más de lo disponible' : 'Te quedan ' + cop(c.disponible) + ' para gastar'}</b>
-      <span>Disponible total del mes: ${cop(c.gastoMax)} (arrastre ${cop(c.arrastre)} + ingresos ${cop(c.ingReal)}${c.ajusteMes ? ' + ajustes ' + cop(c.ajusteMes) : ''} − apartado para la meta ${cop(c.apartado)}) · gastado: ${cop(c.gastosMes)}</span></div></div>
+      <span>Disponible total del mes: ${cop(c.gastoMax)} (saldo anterior ${cop(c.arrastre)} + ingresos ${cop(c.ingReal)}${c.ajusteMes ? ' + ajustes ' + cop(c.ajusteMes) : ''} − apartado para la meta ${cop(c.apartado)}) · gastado: ${cop(c.gastosMes)}</span></div></div>
     <div class="card"><h2><span class="emo">🎯</span>Gasto por categoría frente a su límite</h2>
       <div class="scroll"><table>
         <thead><tr><th>Categoría</th><th>Gastado</th><th>Límite</th><th>Disponible</th><th>Uso</th><th>Estado</th></tr></thead>
@@ -1204,7 +1238,7 @@ function descItem(i) {
 
 /* ---- Respuestas de consulta ---- */
 function bienvenida() {
-  return 'Hola 👋 Soy tu asistente financiero. Puedo registrar uno o varios movimientos en un mismo mensaje, crear metas y deudas, cambiar límites y responder cómo vas.\n\nSiempre te muestro lo que voy a guardar y tú confirmas. Escribe "ayuda" para ver ejemplos.';
+  return 'Hola, ' + PERFIL.corto + ' 👋 Soy tu asistente financiero. Puedo registrar uno o varios movimientos en un mismo mensaje, crear metas y deudas, cambiar límites y responder cómo vas.\n\nSiempre te muestro lo que voy a guardar y tú confirmas. Escribe "ayuda" para ver ejemplos.';
 }
 function ayudaTxt() {
   return '**Ejemplos que entiendo:**\n• "Gasté 50 mil en mercado hoy"\n• "Hoy me ingresaron 100.000 de un préstamo, también gasté 7.600 en pasajes y 10.000 en entretenimiento"\n• "Registra ingreso de 1.500.000 por salario el 15"\n• "Aporte de 300 mil a Paseo a sincelejo ayer"\n• "Pagué 200 mil de la tarjeta hoy"\n• "Ajuste faltante de 5 mil hoy"\n• "Crea meta Viaje a Cartagena de 3 millones en 6 meses"\n• "Crea deuda Préstamo banco de 2 millones"\n• "Crea categoría Mascotas de gasto con límite 200 mil"\n• "Cambia la meta de ahorro a 1,5 millones"\n• "Pon límite de Transporte en 300 mil"\n• "Elimina el último gasto"\n\nSi no dices la fecha, te la pregunto. Si escribes "¿por qué?", te explico cómo leí tu mensaje.\n\n**Preguntas:** "¿Cuánto saldo tengo?", "¿Cuánto puedo gastar?", "¿Cómo van mis gastos?", "¿Cómo voy este mes?", "¿Qué metas tengo?", "¿Qué deudas tengo?", "¿Qué límites estoy pasando?", "¿Cómo va la proyección?"';
@@ -1218,14 +1252,14 @@ function saldoTxt() {
 function disponibleTxt() {
   const c = calc(YM);
   return `**Te quedan ${cop(c.disponible)} para gastar** en ${mesTexto(YM)}${c.disponible < 0 ? ' (te pasaste).' : '.'}\n` +
-    `Disponible total: ${cop(c.gastoMax)} = arrastre ${cop(c.arrastre)} + ingresos ${cop(c.ingReal)}${c.ajusteMes ? ' + ajustes ' + cop(c.ajusteMes) : ''} − apartado para la meta ${cop(c.apartado)}.\nYa gastaste ${cop(c.gastosMes)}.` +
+    `Disponible total: ${cop(c.gastoMax)} = saldo anterior ${cop(c.arrastre)} + ingresos ${cop(c.ingReal)}${c.ajusteMes ? ' + ajustes ' + cop(c.ajusteMes) : ''} − apartado para la meta ${cop(c.apartado)}.\nYa gastaste ${cop(c.gastosMes)}.` +
     (c.ingReal === 0 ? `\nAún no hay ingresos este mes: cuando entren se apartarán hasta ${cop(c.meta)} para tu ahorro.` : '');
 }
 function gastosTxt() {
   const c = calc(YM);
   const top = gastosOp().map(x => ({ n: x.nombre, v: c.porCat[x.nombre] || 0 })).filter(x => x.v > 0).sort((a, b) => b.v - a.v).slice(0, 5);
   if (!top.length) return 'Este mes aún no tienes gastos registrados.';
-  return `**Gastos de ${mesTexto(YM)}:** ${cop(c.gastosMes)}${c.ingReal > 0 ? ' (' + pct(c.gastosMes / c.ingReal) + ' de tus ingresos)' : ', pagados con lo que traías del mes anterior'}\n` +
+  return `**Gastos de ${mesTexto(YM)}:** ${cop(c.gastosMes)}${c.ingReal > 0 ? ' (' + pct(c.gastosMes / c.ingReal) + ' de tus ingresos)' : ', pagados con tu saldo anterior'}\n` +
     top.map(x => `• ${icono(x.n)} ${x.n}: ${cop(x.v)}`).join('\n');
 }
 function ingresosTxt() {
@@ -1250,7 +1284,7 @@ function deudasTxt() {
 }
 function analisisTxt() {
   const c = calc(YM), items = asesor(c).slice(0, 4);
-  return `**Resumen de ${mesTexto(YM)}**\nIngresos ${cop(c.ingReal)} · Gastos ${cop(c.gastosMes)} · Ahorro ${ahorroTxt(c)} · Para gastar ${cop(c.disponible)}\n` +
+  return `**Resumen de ${mesTexto(YM)}**\nIngresos ${cop(c.ingReal)} · Gastos ${cop(c.gastosMes)} · Ahorro (aportes) ${ahorroTxt(c)} · Sobrante ${cop(c.sobrante)} · Para gastar ${cop(c.disponible)}\n` +
     items.map(a => `• ${a.t}: ${a.x}`).join('\n');
 }
 function limitesTxt() {
