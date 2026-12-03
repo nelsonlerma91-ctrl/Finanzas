@@ -151,6 +151,7 @@ input:focus,select:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 
 .mcard .hd{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
 .muted{color:var(--muted);font-size:12px}
 .chart{position:relative;height:260px}
+.dl.ren{background:#e6f0fb;color:var(--navy)}
 .dl{border:0;background:#fde9e7;color:var(--red);cursor:pointer;font-size:12px;font-weight:700;padding:5px 10px;border-radius:999px}
 #modal{position:fixed;inset:0;background:rgba(10,22,38,.5);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;z-index:20;padding:16px}
 #modal .box{background:#fff;border-radius:20px;padding:22px;max-width:440px;width:100%;box-shadow:0 30px 60px -20px rgba(0,0,0,.5)}
@@ -991,7 +992,8 @@ function viewAjustes() {
     </div>`);
 }
 function catAcciones(c) {
-  return ['Ahorro','Deudas','Ajustes'].includes(c.nombre) ? '<span class="muted">sistema</span>' : `<button class="dl" data-delcat="${esc(c.nombre)}">Eliminar</button>`;
+  return SISTEMA.includes(c.nombre) ? '<span class="muted">sistema</span>'
+    : `<button class="dl ren" data-rencat="${esc(c.nombre)}">Renombrar</button> <button class="dl" data-delcat="${esc(c.nombre)}">Eliminar</button>`;
 }
 
 /* ================= ASISTENTE (lenguaje natural + confirmación) =================
@@ -1015,19 +1017,21 @@ function ymdOk(y, mo, d) {
   return f.getMonth() === mo ? isoD(f) : null;
 }
 
-const SIN_GASTO = {
-  'Alimentación': ['mercado','supermercado','comida','almuerzo','cena','restaurante','domicilio','alimento','desayuno','onces','tienda'],
-  'Vivienda': ['arriendo','alquiler','administracion','predial','apartamento','hipoteca'],
-  'Transporte': ['uber','taxi','bus','buseta','pasaje','transmilenio','peaje','transporte','parqueadero','metro'],
-  'Gasolina': ['gasolina','combustible','acpm','tanqueo','tanquee'],
-  'Servicios públicos': ['luz','energia','agua','gas natural','internet','celular','plan de datos','servicios','acueducto'],
-  'Salud': ['medico','salud','farmacia','droga','medicina','medicamento','clinica','odontolog','consulta','eps'],
-  'Entretenimiento': ['cine','salida','fiesta','bar','rumba','asado','entretenimiento','netflix','spotify','regalo','paseo'],
-  'Educación': ['curso','colegio','universidad','libro','educacion','matricula','semestre'],
-  'Mantenimiento moto': ['moto','mecanico','revision','llanta','aceite','repuesto'],
-  'Gastos bancarios': ['banco','comision','cuota de manejo','cuota manejo','gmf','4x1000','bancario'],
-  'Otros': []
-};
+/* Palabras clave por grupo: se usa la PRIMERA categoría del grupo que exista (sirve aunque renombres) */
+const SIN_GASTO = [
+  [['Comida en la calle', 'Comidas fuera de casa', 'Comida fuera', 'Comidas afuera', 'Comida comprada', 'Domicilios y restaurantes', 'Domicilios', 'Restaurantes', 'Alimentación'],
+    ['almuerzo','almorce','almorzamos','comida','comidas','cena','cene','desayuno','desayune','restaurante','domicilio','onces','corrientazo','hamburguesa','pizza','empanada','perro caliente','salchipapa','comidas rapidas','pollo']],
+  [['Mercado', 'Mercado de la casa', 'Alimentación'], ['mercado','supermercado','mercar','merque','plaza','tienda','viveres','fruver','d1','ara','exito','olimpica']],
+  [['Vivienda'], ['arriendo','alquiler','administracion','predial','apartamento','hipoteca']],
+  [['Transporte'], ['uber','taxi','bus','buseta','pasaje','transmilenio','peaje','transporte','parqueadero','metro','didi','indriver']],
+  [['Gasolina'], ['gasolina','combustible','acpm','tanqueo','tanquee']],
+  [['Servicios públicos'], ['luz','energia','agua','gas natural','internet','celular','plan de datos','servicios','acueducto']],
+  [['Salud'], ['medico','salud','farmacia','droga','medicina','medicamento','clinica','odontolog','consulta','eps']],
+  [['Entretenimiento'], ['cine','salida','fiesta','bar','rumba','asado','entretenimiento','netflix','spotify','regalo','paseo']],
+  [['Educación'], ['curso','colegio','universidad','libro','educacion','matricula','semestre']],
+  [['Mantenimiento moto'], ['moto','mecanico','revision','llanta','aceite','repuesto']],
+  [['Gastos bancarios'], ['banco','comision','cuota de manejo','cuota manejo','gmf','4x1000','bancario']]
+];
 const SIN_ING = {
   'Salario': ['salario','sueldo','quincena','nomina','prima'],
   'Independiente': ['honorarios','freelance','independiente','asesoria','consultoria'],
@@ -1051,7 +1055,7 @@ function quitarFechas(t) {
 }
 function parseAmount(texto) {
   const t = quitarFechas(norm(texto));
-  const re = /(\d{1,3}(?:[.,]\d{3})+|\d+(?:[.,]\d+)?)\s*(millones?|millon|mil|k\b)?/g;
+  const re = /(?<![a-z\d])(\d{1,3}(?:[.,]\d{3})+|\d+(?:[.,]\d+)?)(?![a-jl-z\d]|k[a-z])\s*(millones?|millon|mil|k\b)?/g;
   let total = 0, m, found = false;
   while ((m = re.exec(t))) {
     found = true;
@@ -1110,9 +1114,10 @@ function findCategoria(t, tipo) {
   const cands = tipo === 'ingreso' ? ingCatsReg() : gastosOp();
   const genericas = ['Otros', 'Otros ingresos'];
   for (const c of cands) if (!genericas.includes(c.nombre) && new RegExp('\\b' + escRe(norm(c.nombre)) + '\\b').test(n)) return { nombre: c.nombre, explicita: true };
-  const mapa = tipo === 'ingreso' ? SIN_ING : SIN_GASTO;
-  for (const k of Object.keys(mapa)) {
-    if (cands.some(c => c.nombre === k) && mapa[k].some(w => tieneClave(n, w))) return { nombre: k, explicita: false };
+  const grupos = tipo === 'ingreso' ? Object.keys(SIN_ING).map(k => [[k], SIN_ING[k]]) : SIN_GASTO;
+  for (const [nombres, claves] of grupos) {
+    const destino = nombres.find(x => cands.some(c => c.nombre === x));
+    if (destino && claves.some(w => tieneClave(n, w))) return { nombre: destino, explicita: false };
   }
   return null;
 }
@@ -1127,13 +1132,13 @@ function findNamed(t, lista) {
 }
 
 /* ---- Concepto: quita montos, fechas y palabras de relleno ---- */
-const VERBOS = new Set(['ingresaron','ingreso','ingrese','ingresar','ingresa','entraron','entro','llego','llegaron','pagaron','pagan','recibi','recibo','gaste','gasto','gastos','compre','pague','pagar','agrega','agregar','agregalos','agregalo','agregame','anota','anotar','anotalo','registra','registrar','registralo','registrame','vas','voy','fue','fueron','tambien','ademas','sumale','pon','ponme','me','hice','tuve','di','gastado','aporte','aporta','abone','abono','metele','mete','consignaron','depositaron','almorce','cene','tanquee']);
+const VERBOS = new Set(['pedi','pedimos','pido','ingresaron','ingreso','ingrese','ingresar','ingresa','entraron','entro','llego','llegaron','pagaron','pagan','recibi','recibo','gaste','gasto','gastos','compre','pague','pagar','agrega','agregar','agregalos','agregalo','agregame','anota','anotar','anotalo','registra','registrar','registralo','registrame','vas','voy','fue','fueron','tambien','ademas','sumale','pon','ponme','me','hice','tuve','di','gastado','aporte','aporta','abone','abono','metele','mete','consignaron','depositaron','almorce','cene','tanquee']);
 const RELLENO = new Set(['a','al','de','del','el','la','los','las','en','por','para','que','y','un','una','unos','unas','con','mi','mis','concepto','otro','otra','otros','es','era','se','lo','le','les','eso','esto','pesos','plata','valor','monto','total','como','o','todo','toda','todos','todas','esto','ese','esa']);
 function conceptoDe(texto, quitar) {
   let s = String(texto)
     .replace(/\b\d{1,2}\/\d{1,2}(?:\/\d{2,4})?\b/g, ' ')
     .replace(new RegExp('\\b(?:el\\s+)?\\d{1,2}\\s+de\\s+' + MES_RE + '(?:\\s+(?:de|del)\\s+\\d{4})?', 'gi'), ' ')
-    .replace(new RegExp('\\$?\\s*\\d[\\d.,]*\\s*(millones|millón|millon|mil|k)?\\b', 'gi'), ' ')
+    .replace(new RegExp('(?<![a-zA-Z\\d])\\$?\\s*\\d[\\d.,]*(?![a-jl-zA-JL-Z\\d]|[kK][a-zA-Z])\\s*(millones|millón|millon|mil|k)?\\b', 'gi'), ' ')
     .replace(/\b(antier|ayer|hoy)\b/gi, ' ')
     .replace(new RegExp('\\b(el|del?|dia)\\s+' + MES_RE + '\\b', 'gi'), ' ')
     .replace(new RegExp('\\b' + MES_RE + '\\b', 'gi'), ' ')
@@ -1241,7 +1246,7 @@ function bienvenida() {
   return 'Hola, ' + PERFIL.corto + ' 👋 Soy tu asistente financiero. Puedo registrar uno o varios movimientos en un mismo mensaje, crear metas y deudas, cambiar límites y responder cómo vas.\n\nSiempre te muestro lo que voy a guardar y tú confirmas. Escribe "ayuda" para ver ejemplos.';
 }
 function ayudaTxt() {
-  return '**Ejemplos que entiendo:**\n• "Gasté 50 mil en mercado hoy"\n• "Hoy me ingresaron 100.000 de un préstamo, también gasté 7.600 en pasajes y 10.000 en entretenimiento"\n• "Registra ingreso de 1.500.000 por salario el 15"\n• "Aporte de 300 mil a Paseo a sincelejo ayer"\n• "Pagué 200 mil de la tarjeta hoy"\n• "Ajuste faltante de 5 mil hoy"\n• "Crea meta Viaje a Cartagena de 3 millones en 6 meses"\n• "Crea deuda Préstamo banco de 2 millones"\n• "Crea categoría Mascotas de gasto con límite 200 mil"\n• "Cambia la meta de ahorro a 1,5 millones"\n• "Pon límite de Transporte en 300 mil"\n• "Elimina el último gasto"\n\nSi no dices la fecha, te la pregunto. Si escribes "¿por qué?", te explico cómo leí tu mensaje.\n\n**Preguntas:** "¿Cuánto saldo tengo?", "¿Cuánto puedo gastar?", "¿Cómo van mis gastos?", "¿Cómo voy este mes?", "¿Qué metas tengo?", "¿Qué deudas tengo?", "¿Qué límites estoy pasando?", "¿Cómo va la proyección?"';
+  return '**Ejemplos que entiendo:**\n• "Gasté 50 mil en mercado hoy"\n• "Hoy me ingresaron 100.000 de un préstamo, también gasté 7.600 en pasajes y 10.000 en entretenimiento"\n• "Registra ingreso de 1.500.000 por salario el 15"\n• "Aporte de 300 mil a Paseo a sincelejo ayer"\n• "Pagué 200 mil de la tarjeta hoy"\n• "Ajuste faltante de 5 mil hoy"\n• "Crea meta Viaje a Cartagena de 3 millones en 6 meses"\n• "Crea deuda Préstamo banco de 2 millones"\n• "Crea la categoría Comida en la calle con límite de 300 mil"\n• "Cambia el nombre de la categoría Alimentación a Mercado"\n• "Cambia la meta de ahorro a 1,5 millones"\n• "Pon límite de Transporte en 300 mil"\n• "Elimina el último gasto"\n\nSi no dices la fecha, te la pregunto. Si escribes "¿por qué?", te explico cómo leí tu mensaje.\n\n**Preguntas:** "¿Cuánto saldo tengo?", "¿Cuánto puedo gastar?", "¿Cómo van mis gastos?", "¿Cómo voy este mes?", "¿Qué metas tengo?", "¿Qué deudas tengo?", "¿Qué límites estoy pasando?", "¿Cómo va la proyección?"';
 }
 function saldoTxt() {
   const c = calc(YM), real = (D.config.saldoCuenta || 0) + (D.config.efectivo || 0);
@@ -1332,14 +1337,29 @@ function crearDeudaFinal(datos, saldo) {
   return accion('Revisa la deuda:', `Crear deuda "${datos.nombre}" con saldo de ${cop(saldo)}`,
     () => rpc('apiAddDeuda', PIN, { nombre: datos.nombre, saldoInicial: saldo, fecha: hoyIso() }), 'deuda creada');
 }
+const capital = x => x ? x.charAt(0).toUpperCase() + x.slice(1) : x;
 function crearCategoria(t, monto) {
-  const m = t.match(/categor[ií]a\s+(?:de\s+(?:gasto|ingreso)\s+)?(?:llamada\s+)?(.+?)(?=\s+(?:de\s+l[ií]mite|con\s+l[ií]mite|l[ií]mite)\b|\s+(?:de|con)\s+\$?\d|\s+\$?\d|$)/i);
-  const nombre = m ? m[1].trim().replace(/\s+de\s+(gasto|ingreso)$/i, '') : '';
-  if (!nombre) return { texto: '¿Cómo se llama la categoría? Por ejemplo: "Crea categoría Mascotas de gasto con límite 200 mil".' };
-  const tipo = /de ingreso/i.test(t) ? 'ingreso' : 'gasto';
+  const m = t.match(/categor[ií]as?\s+(?:nueva\s+)?(?:(?:de|para)\s+(?:gastos?|ingresos?)\s+)?(?:que\s+se\s+llame\s+|llamada\s+|llamado\s+|de\s+nombre\s+|con\s+el\s+nombre\s+(?:de\s+)?)?["“']?(.+?)["”']?(?=\s+(?:con\s+(?:un\s+)?l[ií]mite|de\s+l[ií]mite|l[ií]mite|(?:de|para)\s+(?:gastos?|ingresos?)\b|(?:de|con|por|en)\s+\$?\d)|\s+\$?\d|\s*[.,;!]?\s*$)/i);
+  let nombre = m ? m[1].trim().replace(/\s+(?:de|para)\s+(?:gastos?|ingresos?)$/i, '').trim() : '';
+  if (!nombre || /^(de|para|nueva|que)$/i.test(nombre)) return { texto: '¿Cómo se llama la categoría? Por ejemplo: "Crea la categoría Comida en la calle con límite de 300 mil".' };
+  nombre = capital(nombre);
+  if (D.categorias.some(c => norm(c.nombre) === norm(nombre))) return { texto: `Ya existe una categoría llamada "${nombre}".` };
+  const tipo = /\b(?:de|para)\s+ingresos?\b|categorias?\s+de\s+ingresos?/.test(norm(t)) ? 'ingreso' : 'gasto';
   const limite = tipo === 'gasto' ? (monto || 0) : 0;
-  return accion('Revisa la categoría:', `Crear categoría de ${tipo} "${nombre}"` + (tipo === 'gasto' ? ` con límite de ${cop(limite)}` : ''),
-    () => rpc('apiAddCategoria', PIN, { tipo: tipo, nombre: nombre, limite: limite }), 'categoría creada');
+  return accion('Revisa la categoría:', `Crear categoría de ${tipo} "${nombre}"` + (tipo === 'gasto' ? ` con límite mensual de ${cop(limite)}` : ''),
+    () => rpc('apiAddCategoria', PIN, { tipo: tipo, nombre: nombre, limite: limite }), 'categoría "' + nombre + '" creada');
+}
+function renombrarCategoria(t) {
+  const m = t.match(/categor[ií]a\s+["“']?(.+?)["”']?\s+(?:a|por|como|para que se llame)\s+["“']?(.+?)["”']?\s*[.!]?$/i);
+  if (!m) return { texto: 'Dime el nombre actual y el nuevo. Por ejemplo: "Cambia el nombre de la categoría Alimentación a Mercado".' };
+  const cat = D.categorias.find(c => norm(c.nombre) === norm(m[1].trim()));
+  if (!cat) return { texto: `No encontré la categoría "${m[1].trim()}". Categorías: ${D.categorias.filter(c => !SISTEMA.includes(c.nombre)).map(c => c.nombre).join(', ')}.` };
+  if (SISTEMA.includes(cat.nombre)) return { texto: `"${cat.nombre}" es una categoría del sistema y no se puede renombrar.` };
+  const nuevo = capital(m[2].trim());
+  if (D.categorias.some(c => norm(c.nombre) === norm(nuevo) && c.nombre !== cat.nombre)) return { texto: `Ya existe una categoría llamada "${nuevo}".` };
+  const usos = D.ingresos.concat(D.gastos).filter(x => x.categoria === cat.nombre).length;
+  return accion('Revisa el cambio de nombre:', `Cambiar el nombre de la categoría "${cat.nombre}" a "${nuevo}"` + (usos ? ` (se actualizan también sus ${usos} movimientos)` : ''),
+    () => rpc('apiRenameCategoria', PIN, cat.nombre, nuevo), 'categoría renombrada a "' + nuevo + '"');
 }
 function eliminar(t) {
   const n = norm(t);
@@ -1435,6 +1455,12 @@ function interpretar(texto) {
 
   const monto = parseAmount(t);
 
+  // Categorías: crear o renombrar (va antes de límites para que "con límite" no la confunda)
+  if (/\bcategorias?\b/.test(n) && !/^(elimina|eliminar|borra|borrar|quita|quitar)\b/.test(n)) {
+    if (/(renombr|cambia(r)?\s+(el\s+)?nombre|ponle\s+(otro\s+)?nombre|cambia(r)?\s+la\s+categoria\s+.+\s+(a|por)\s)/.test(n)) return renombrarCategoria(t);
+    if (/\b(crea|crear|creame|agrega|agregar|agregame|anade|anadir|anademe|nueva|nuevo|haz|hazme|hacer|quiero|necesito|abre|abrir|ponme|registra|registrar|adiciona)\b/.test(n)) return crearCategoria(t, monto);
+  }
+
   // Configuración
   if (/meta de ahorro|meta minima|meta mensual/.test(n) && monto > 0)
     return accion('Revisa lo que voy a cambiar:', `Cambiar la meta de ahorro mensual a ${cop(monto)}`, () => rpc('apiSaveConfig', PIN, { metaAhorro: monto }), 'meta de ahorro actualizada');
@@ -1455,7 +1481,6 @@ function interpretar(texto) {
   const crea = /\b(crea|crear|nueva|nuevo|agrega una|agregar una|agrega un|agregar un)\b/.test(n);
   if (crea && /\bmeta\b/.test(n)) return crearMeta(t, monto);
   if (crea && /\bdeuda\b/.test(n)) return crearDeuda(t, monto);
-  if (crea && /\bcategoria\b/.test(n)) return crearCategoria(t, monto);
   if (/^(elimina|eliminar|borra|borrar|quita|quitar)\b/.test(n)) return eliminar(t);
 
   // Movimientos (una pregunta sin monto NO es un movimiento)
@@ -1657,6 +1682,23 @@ document.addEventListener('click', async e => {
       <p class="muted">Se borra de ${hoja}. Los movimientos asociados se conservan.</p>
       <button class="btn danger full" data-confirm-item="${hoja}|${row}">Sí, eliminar</button>
       <button class="btn sec full" data-cancel>Cancelar</button>`);
+    return;
+  }
+  const rc = t.closest('[data-rencat]');
+  if (rc) {
+    openModal(`<h2 style="margin:0 0 8px;color:var(--navy);font-size:17px">Renombrar "${esc(rc.dataset.rencat)}"</h2>
+      <p class="muted">El nombre nuevo también se aplica a todos sus movimientos.</p>
+      <label>Nombre nuevo</label><input id="ren_nuevo" value="${esc(rc.dataset.rencat)}">
+      <button class="btn full" data-confirm-ren="${esc(rc.dataset.rencat)}">Guardar nombre</button>
+      <button class="btn sec full" data-cancel>Cancelar</button>`);
+    setTimeout(() => { const i = $('#ren_nuevo'); if (i) { i.focus(); i.select(); } }, 50);
+    return;
+  }
+  if (t.dataset.confirmRen) {
+    const nuevo = $('#ren_nuevo').value.trim();
+    if (!nuevo) return toast('Escribe el nombre nuevo');
+    try { t.disabled = true; await rpc('apiRenameCategoria', PIN, t.dataset.confirmRen, nuevo); closeModal(); await refrescar('Categoría renombrada'); }
+    catch (err) { t.disabled = false; toast(err.message); }
     return;
   }
   const dc = t.closest('[data-delcat]');
