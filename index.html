@@ -22,9 +22,9 @@ body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-s
 .side{position:fixed;left:0;top:0;bottom:0;width:236px;background:linear-gradient(180deg,#0f2f4d,#1F4E78);color:#fff;padding:20px 14px;display:flex;flex-direction:column;gap:4px;box-shadow:8px 0 30px -12px rgba(0,0,0,.35);z-index:4}
 .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:17px;padding:4px 8px 20px}
 .brand i{width:38px;height:38px;border-radius:12px;background:linear-gradient(145deg,#4aa3e0,#16a3c8);display:flex;align-items:center;justify-content:center;font-style:normal;font-size:20px;box-shadow:0 6px 14px -4px rgba(0,0,0,.5),inset 0 2px 0 rgba(255,255,255,.35)}
-.side button{background:none;border:0;color:#cfe0f0;text-align:left;padding:11px 12px;border-radius:12px;cursor:pointer;font-size:14px;display:flex;gap:10px;align-items:center;transition:.2s}
+.side button{background:none;border:0;color:#cfe0f0;text-align:left;padding:11px 12px;border-radius:12px;cursor:pointer;font-size:14px;display:flex;gap:10px;align-items:center;transition:background .2s,color .2s}
 .side button span.ic{font-size:17px;width:24px;text-align:center}
-.side button:hover{background:rgba(255,255,255,.1);color:#fff;transform:translateX(3px)}
+.side button:hover{background:rgba(255,255,255,.1);color:#fff}
 .side button.on{background:linear-gradient(90deg,rgba(255,255,255,.22),rgba(255,255,255,.06));color:#fff;font-weight:700;box-shadow:inset 3px 0 0 #7fd0ff}
 .main{margin-left:236px;min-height:100vh}
 header.top{position:sticky;top:0;z-index:5;background:linear-gradient(120deg,#0f2f4d,#1F4E78 60%,#2E75B6);color:#fff;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 26px;box-shadow:0 10px 30px -12px rgba(15,47,77,.6)}
@@ -49,17 +49,16 @@ main#view{padding:22px 26px 44px;max-width:1420px}
 }
 /* ---------- Tarjetas 3D ---------- */
 .grid{display:grid;gap:18px}
-.g-kpi{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
+.grid>*{min-width:0}
+.g-kpi{grid-template-columns:repeat(3,1fr)}
+@media(max-width:600px){.g-kpi{grid-template-columns:repeat(2,1fr)}.kpi .kv{font-size:19px}}
 .g-2{grid-template-columns:1fr 1fr}
 .g-3{grid-template-columns:1.3fr 1fr}
 @media(max-width:1100px){.g-3{grid-template-columns:1fr}}
 @media(max-width:900px){.g-2{grid-template-columns:1fr}}
-.card{background:linear-gradient(180deg,#fff,#fbfcfe);border:1px solid #dfe7f1;border-radius:18px;padding:18px;margin-bottom:18px;box-shadow:var(--sh);transition:transform .25s,box-shadow .25s}
-.card:hover{box-shadow:0 1px 0 rgba(255,255,255,.8) inset,0 20px 36px -14px rgba(15,47,77,.35)}
+.card{background:linear-gradient(180deg,#fff,#fbfcfe);border:1px solid #dfe7f1;border-radius:18px;padding:18px;margin-bottom:18px;box-shadow:var(--sh)}
 .card h2{font-size:12px;margin:0 0 14px;color:var(--navy);text-transform:uppercase;letter-spacing:.6px;display:flex;align-items:center;gap:8px}
 .card h2 .emo{font-size:16px}
-.tilt{transition:transform .25s,box-shadow .25s;transform-style:preserve-3d}
-.tilt:hover{transform:perspective(700px) rotateX(4deg) rotateY(-3deg) translateY(-4px)}
 .kpi{border:0;border-radius:18px;padding:16px 16px 14px;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:6px;color:#fff;font:inherit;position:relative;overflow:hidden;box-shadow:0 14px 26px -12px rgba(0,0,0,.45),inset 0 2px 0 rgba(255,255,255,.35)}
 .kpi::after{content:"";position:absolute;right:-22px;top:-22px;width:90px;height:90px;border-radius:50%;background:rgba(255,255,255,.14);box-shadow:inset 0 -6px 14px rgba(0,0,0,.12)}
 .kpi .ki{font-size:26px;filter:drop-shadow(0 4px 4px rgba(0,0,0,.25))}
@@ -130,17 +129,16 @@ input,select{width:100%;padding:11px 12px;border:1px solid #d6dfeb;border-radius
 input:focus,select:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 4px rgba(46,117,182,.15)}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 @media(max-width:900px){.row2{grid-template-columns:1fr}}
-.btn{background:linear-gradient(145deg,#2E75B6,#1F4E78);color:#fff;border:0;border-radius:12px;padding:11px 18px;font-weight:700;cursor:pointer;font-size:14px;box-shadow:0 10px 18px -8px rgba(31,78,120,.7),inset 0 2px 0 rgba(255,255,255,.3);transition:transform .15s,box-shadow .15s}
-.btn:hover{transform:translateY(-2px);box-shadow:0 14px 22px -8px rgba(31,78,120,.8),inset 0 2px 0 rgba(255,255,255,.3)}
-.btn:active{transform:translateY(1px)}
+.btn{background:linear-gradient(145deg,#2E75B6,#1F4E78);color:#fff;border:0;border-radius:12px;padding:11px 18px;font-weight:700;cursor:pointer;font-size:14px;box-shadow:0 10px 18px -8px rgba(31,78,120,.7),inset 0 2px 0 rgba(255,255,255,.3);transition:filter .15s}
+.btn:hover{filter:brightness(1.08)}
+.btn:disabled{opacity:.6;cursor:wait}
 .btn.sec{background:#fff;color:var(--navy);border:1px solid #c9d7e8;box-shadow:0 6px 12px -8px rgba(15,47,77,.4)}
 .btn.danger{background:linear-gradient(145deg,#ff6b5e,#c62828)}
 .btn.full{width:100%;margin-top:14px}
 .seg{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:12px}
 @media(max-width:900px){.seg{grid-template-columns:repeat(3,1fr)}}
-.seg button{border:0;background:linear-gradient(180deg,#fff,#eef4fb);border-radius:16px;padding:14px 6px;cursor:pointer;font-size:12px;font-weight:700;color:var(--muted);box-shadow:0 8px 14px -10px rgba(15,47,77,.5),inset 0 1px 0 #fff;transition:transform .2s}
+.seg button{border:0;background:linear-gradient(180deg,#fff,#eef4fb);border-radius:16px;padding:14px 6px;cursor:pointer;font-size:12px;font-weight:700;color:var(--muted);box-shadow:0 8px 14px -10px rgba(15,47,77,.5),inset 0 1px 0 #fff}
 .seg button .si{display:block;font-size:24px;margin-bottom:4px;filter:drop-shadow(0 3px 3px rgba(0,0,0,.18))}
-.seg button:hover{transform:translateY(-3px)}
 .seg button.on{background:linear-gradient(145deg,#2E75B6,#1F4E78);color:#fff;box-shadow:0 14px 22px -10px rgba(31,78,120,.8),inset 0 2px 0 rgba(255,255,255,.3)}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
 .chip{border:0;background:#fff;border-radius:999px;padding:7px 13px;font-size:12px;cursor:pointer;box-shadow:0 4px 8px -5px rgba(15,47,77,.5);font-weight:600;color:var(--navy)}
@@ -156,6 +154,22 @@ input:focus,select:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 
 #modal .box{background:#fff;border-radius:20px;padding:22px;max-width:440px;width:100%;box-shadow:0 30px 60px -20px rgba(0,0,0,.5)}
 #toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%) translateY(10px);background:linear-gradient(145deg,#1F4E78,#0f2f4d);color:#fff;padding:12px 18px;border-radius:999px;opacity:0;transition:all .3s;z-index:30;pointer-events:none;font-size:13px;font-weight:600;box-shadow:0 14px 26px -8px rgba(0,0,0,.5)}
 #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.neg{color:var(--red)}.pos{color:var(--ok)}
+td.neg,td.pos{font-weight:700}
+.kpi .kv.neg,.kpi .kv.pos,.hero .neg,.hero .pos{color:#fff}
+.g-donut{grid-template-columns:1.2fr 1fr}
+@media(max-width:1100px){.g-donut{grid-template-columns:1fr}}
+.donut-wrap{display:grid;grid-template-columns:1fr;gap:16px}
+.donut-box{position:relative;height:210px;width:100%;max-width:260px;margin:0 auto}
+.donut-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none}
+.donut-center b{font-size:18px;color:var(--text)}
+.donut-center small{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+.leg{list-style:none;margin:0;padding:0;display:grid;gap:7px}
+.leg li{display:grid;grid-template-columns:12px 1fr auto auto;gap:8px;align-items:center;font-size:13px}
+.leg i{width:12px;height:12px;border-radius:4px;display:block}
+.leg .lv{font-weight:700}
+.leg .lp{color:var(--muted);font-size:12px;min-width:46px;text-align:right}
+.chart-note{font-size:12px;color:var(--muted);margin:8px 0 0}
 .avisos{background:#fff8e1;border-left:5px solid #f9a825;border-radius:12px;padding:12px 14px;margin-bottom:14px;font-size:13px}
 
 .chat{padding:18px}
@@ -169,7 +183,13 @@ input:focus,select:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 
 .qr button:hover{background:#eaf3fd}
 .inputbar{display:flex;gap:8px;margin-top:12px}
 .inputbar input{flex:1}
-.confirm{border:2px solid var(--blue);border-radius:14px;padding:14px;background:#f2f8ff;margin-top:12px;box-shadow:0 10px 20px -12px rgba(31,78,120,.5)}
+.confirm{align-self:stretch;border:2px solid var(--blue);border-radius:14px;padding:14px;background:#f2f8ff;box-shadow:0 10px 20px -12px rgba(31,78,120,.5);white-space:normal}
+.citem{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0}
+.citem .ct{font-size:13px;line-height:1.45}
+.citem select{width:auto;max-width:200px;padding:6px 8px;font-size:12px;margin-top:4px}
+.tag{display:inline-block;font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;margin-right:6px}
+.tag.ingreso,.tag.ajuste-mas{background:#dcf5e4;color:var(--ok)}.tag.gasto,.tag.ajuste-menos{background:#fde0dd;color:var(--red)}.tag.aporte{background:#e6f0fb;color:var(--navy)}.tag.pago{background:#efe8fb;color:var(--purple)}
+.qr2{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 </style>
 </head>
 <body>
@@ -287,58 +307,73 @@ function ring(p, color, valor, etiqueta, small) {
 }
 
 /* ================= MODELO DE CÁLCULO (única fuente de verdad) =================
-   ingresoBase     = máximo entre ingreso real del mes e ingreso esperado (Ajustes)
-   arrastre        = saldo de caja al cierre del mes anterior
-   gastoMax        = arrastre + ingresoBase − meta de ahorro
-   gastosSinAhorro = gastos del mes sin aportes a metas
-   disponible      = gastoMax − gastosSinAhorro   (negativo = te pasaste)
-   ahorroMes       = ingreso real − gastos sin ahorro
+   ingReal     = ingresos del mes SIN ajustes de cuadre
+   ajusteMes   = ajustes sobrantes (en Ingresos) − ajustes faltantes (en Gastos)
+   gastosMes   = gastos del mes sin aportes a metas y sin ajustes (incluye pagos de deudas)
+   apartado    = lo reservado para la meta: mayor entre min(meta, ingReal) y los aportes del mes
+                 (la meta solo se descuenta de lo que va entrando; el arrastre siempre se puede gastar)
+   arrastre    = saldo de caja al cierre del mes anterior
+   gastoMax    = arrastre + ingReal + ajusteMes − apartado
+   disponible  = gastoMax − gastosMes   ("Para gastar"; negativo = te pasaste)
+   ahorroMes   = sin ingresos: null ("Pendiente"); con ingresos: máx(0, ingReal − gastosMes)
+   saldo       = saldo inicial + todos los ingresos − todos los gastos hasta el cierre del mes
 ============================================================================ */
-const gastoCats = () => D.categorias.filter(c => c.tipo === 'gasto');
-const ingCats = () => D.categorias.filter(c => c.tipo === 'ingreso');
+const SISTEMA = ['Ahorro', 'Deudas', 'Ajustes'];
+const gastoCats = () => D.categorias.filter(c => c.tipo === 'gasto' && c.nombre !== 'Ajustes');
+const ingCats = () => {
+  const l = D.categorias.filter(c => c.tipo === 'ingreso');
+  return l.some(c => c.nombre === 'Ajustes') ? l : l.concat([{ tipo: 'ingreso', nombre: 'Ajustes', limite: 0 }]);
+};
+const ingCatsReg = () => ingCats().filter(c => c.nombre !== 'Ajustes');
 const gastosOp = () => gastoCats().filter(c => c.nombre !== 'Ahorro' && c.nombre !== 'Deudas');
+const enMes = (arr, ym) => arr.filter(m => m.fecha.slice(0, 7) === ym);
 
 function aggArr(ing, gas) {
   const totIng = sum(ing), totGas = sum(gas);
   const ahorro = sumCat(gas, 'Ahorro'), deudas = sumCat(gas, 'Deudas');
+  const ajIng = sumCat(ing, 'Ajustes'), ajGas = sumCat(gas, 'Ajustes');
   const porCat = {}, ingCat = {};
   gastoCats().forEach(c => porCat[c.nombre] = sumCat(gas, c.nombre));
   ingCats().forEach(c => ingCat[c.nombre] = sumCat(ing, c.nombre));
-  return { ing, gas, totIng, totGas, ahorro, deudas, porCat, ingCat,
+  return { ing, gas, totIng, totGas, ahorro, deudas, ajIng, ajGas, porCat, ingCat,
     otrosIng: totIng - sumN(Object.values(ingCat)),
-    otrosGas: totGas - sumN(Object.values(porCat)),
+    otrosGas: totGas - sumN(Object.values(porCat)) - ajGas,
     utilidad: totIng - totGas };
 }
 
 function calc(ym) {
   const inicio = ym + '-01', fin = ym + '-31';
-  const ing = D.ingresos.filter(m => m.fecha.slice(0, 7) === ym);
-  const gas = D.gastos.filter(m => m.fecha.slice(0, 7) === ym);
-  const a = aggArr(ing, gas);
+  const a = aggArr(enMes(D.ingresos, ym), enMes(D.gastos, ym));
   const meta = D.config.metaAhorro || 0;
   const esperado = D.config.ingresoEsperado || 0;
-  const ingresoBase = Math.max(a.totIng, esperado);
-  const gastosSinAhorro = a.totGas - a.ahorro;
+  const ingReal = a.totIng - a.ajIng;
+  const ajusteMes = a.ajIng - a.ajGas;
+  const gastosMes = a.totGas - a.ahorro - a.ajGas;
+  const apartado = Math.max(Math.min(meta, Math.max(0, ingReal)), a.ahorro);
   const arrastre = (D.config.saldoInicial || 0)
     + sum(D.ingresos.filter(m => m.fecha < inicio)) - sum(D.gastos.filter(m => m.fecha < inicio));
-  const gastoMax = arrastre + ingresoBase - meta;
+  const gastoMax = arrastre + ingReal + ajusteMes - apartado;
   const saldo = (D.config.saldoInicial || 0)
     + sum(D.ingresos.filter(m => m.fecha <= fin)) - sum(D.gastos.filter(m => m.fecha <= fin));
   const sumaLimites = gastosOp().reduce((s, c) => s + (c.limite || 0), 0);
+  const ahorroMes = ingReal > 0 ? Math.max(0, ingReal - gastosMes) : null;
   return Object.assign(a, {
-    ym, esperado, ingresoBase, gastosSinAhorro, arrastre, gastoMax,
-    disponible: gastoMax - gastosSinAhorro,
-    ahorroMes: a.totIng - gastosSinAhorro,
-    tasa: a.totIng ? a.ahorro / a.totIng : 0,
+    ym, esperado, ingReal, ajusteMes, gastosMes, apartado, arrastre, gastoMax,
+    disponible: gastoMax - gastosMes,
+    ahorroMes, tasa: ingReal > 0 ? ahorroMes / ingReal : 0,
     saldo, sumaLimites, meta
   });
 }
 
 function estadoGasto(c) {
-  if (c.gastosSinAhorro > c.gastoMax) return 'Excedido';
-  if (c.gastoMax > 0 && c.gastosSinAhorro >= 0.8 * c.gastoMax) return 'Alerta';
+  if (c.disponible < 0) return 'Excedido';
+  if (c.gastoMax > 0 && c.gastosMes >= 0.8 * c.gastoMax) return 'Alerta';
   return 'Dentro';
 }
+const ahorroTxt = c => c.ahorroMes === null ? 'Pendiente' : cop(c.ahorroMes);
+const saldoRealCargado = () => !!(D.config.saldoCuenta || D.config.efectivo);
+const signo = v => v < 0 ? 'neg' : v > 0 ? 'pos' : '';
+const fmtFecha = iso => { const p = String(iso || '').split('-'); return p.length === 3 ? p[2] + '/' + p[1] + '/' + p[0] : String(iso || ''); };
 
 function metaEstado(m) {
   const ahorrado = sum(D.gastos.filter(g => g.categoria === 'Ahorro' && g.asociado === m.nombre));
@@ -363,8 +398,21 @@ function deudaEstado(d) {
   return { pagado, pendiente, avance, estado: pendiente === 0 ? 'Pagada' : 'Pendiente' };
 }
 
-const inicioSerie = () => D.config.fechaInicio ? D.config.fechaInicio.slice(0, 7) : YM;
-const meses12 = () => [...Array(12)].map((_, i) => addMonths(inicioSerie(), i));
+/* Meses activos: desde el primer mes con datos (o la fecha de inicio) hasta el mes actual, máximo 12 */
+function mesesActivos() {
+  const todos = D.ingresos.concat(D.gastos).map(m => m.fecha.slice(0, 7)).sort();
+  let desde = todos[0] || (D.config.fechaInicio ? D.config.fechaInicio.slice(0, 7) : ymNow());
+  if (D.config.fechaInicio && D.config.fechaInicio.slice(0, 7) > desde) desde = D.config.fechaInicio.slice(0, 7);
+  const hasta = ymNow() > YM ? ymNow() : YM;
+  const out = [];
+  for (let m = desde; m <= hasta && out.length < 60; m = addMonths(m, 1)) out.push(m);
+  return out.slice(-12);
+}
+/* Meses con movimientos de un año (para el estado de resultados) */
+function mesesConDatos(anio) {
+  return [...new Set(D.ingresos.concat(D.gastos).map(m => m.fecha.slice(0, 7)))]
+    .filter(m => m.slice(0, 4) === anio).sort();
+}
 
 /* ================= ASESOR FINANCIERO ================= */
 function asesor(c) {
@@ -373,24 +421,23 @@ function asesor(c) {
   const real = (D.config.saldoCuenta || 0) + (D.config.efectivo || 0);
   const dif = real - c.saldo;
 
-  // 1. Estado del gasto máximo
+  // 1. Estado frente a lo que puedes gastar
   if (c.disponible < 0) {
-    items.push({ n: 'crit', i: '🚨', t: 'Te pasaste del gasto máximo', x: 'Estás ' + cop(-c.disponible) + ' por encima. Para volver al equilibrio necesitas recortar ese monto en el resto del mes.' });
+    items.push({ n: 'crit', i: '🚨', t: 'Gastaste más de lo disponible', x: 'Estás ' + cop(-c.disponible) + ' por encima de lo que podías gastar este mes sin tocar lo apartado para tu meta.' });
   } else if (c.gastoMax > 0 && c.disponible < 0.2 * c.gastoMax) {
-    items.push({ n: 'warn', i: '⚠️', t: 'Margen de gasto muy bajo', x: 'Solo te quedan ' + cop(c.disponible) + ' para gastar sin afectar tu meta de ahorro.' });
+    items.push({ n: 'warn', i: '⚠️', t: 'Margen de gasto bajo', x: 'Te quedan ' + cop(c.disponible) + ' para gastar sin afectar tu ahorro.' });
   } else {
-    items.push({ n: 'good', i: '✅', t: 'Vas dentro del presupuesto', x: 'Te quedan ' + cop(c.disponible) + ' para gastar este mes.' });
+    items.push({ n: 'good', i: '✅', t: 'Vas dentro de lo disponible', x: 'Te quedan ' + cop(c.disponible) + ' para gastar este mes.' });
   }
 
-  // 2. Proyección de cierre (solo mes actual)
-  if (esActual && c.gastosSinAhorro > 0) {
-    const hoy = new Date().getDate(), dias = diasDelMes(c.ym);
-    const proyec = c.gastosSinAhorro / Math.max(1, hoy) * dias;
-    const diario = Math.max(0, c.disponible) / Math.max(1, dias - hoy + 1);
-    if (proyec > c.gastoMax) {
-      items.push({ n: 'warn', i: '📈', t: 'Al ritmo actual vas a pasarte', x: 'Proyección de cierre: ' + cop(proyec) + ' frente a un máximo de ' + cop(c.gastoMax) + '. Limita tus gastos a ' + cop(diario) + ' por día.' });
-    } else {
-      items.push({ n: 'info', i: '🧭', t: 'Proyección de cierre', x: 'Con tu ritmo actual cerrarías en ' + cop(proyec) + ' de gasto, dentro del máximo.' });
+  // 2. Proyección de cierre (solo mes actual, con días restantes)
+  if (esActual && c.gastosMes > 0) {
+    const hoy = new Date().getDate(), dias = diasDelMes(c.ym), restantes = dias - hoy + 1;
+    const proyec = c.gastosMes / Math.max(1, hoy) * dias;
+    if (proyec > c.gastoMax && c.disponible > 0) {
+      items.push({ n: 'warn', i: '📈', t: 'A este ritmo te pasarías', x: 'Proyección de gasto al cierre: ' + cop(proyec) + ' frente a ' + cop(c.gastoMax) + ' disponibles en el mes. Para no pasarte, gasta máximo ' + cop(c.disponible / restantes) + ' por día.' });
+    } else if (c.disponible > 0) {
+      items.push({ n: 'info', i: '🧭', t: 'Proyección de cierre', x: 'A tu ritmo actual cerrarías con ' + cop(proyec) + ' de gasto. Puedes gastar en promedio ' + cop(c.disponible / restantes) + ' por día.' });
     }
   }
 
@@ -402,30 +449,41 @@ function asesor(c) {
   });
 
   // 4. Mayor gasto del mes
-  const totG = c.totGas - c.ahorro - c.deudas;
+  const totG = c.gastosMes - c.deudas;
   const top = gastosOp().map(cat => ({ n: cat.nombre, v: c.porCat[cat.nombre] || 0 })).sort((a, b) => b.v - a.v)[0];
   if (top && top.v > 0 && totG > 0) {
-    const share = top.v / totG;
-    items.push({ n: 'info', i: icono(top.n), t: 'Tu mayor gasto es ' + top.n, x: 'Representa el ' + pct(share) + ' de tus gastos. Reducirlo un 10% liberaría ' + cop(top.v * 0.1) + ' al mes.' });
+    items.push({ n: 'info', i: icono(top.n), t: 'Tu mayor gasto es ' + top.n, x: 'Representa el ' + pct(top.v / totG) + ' de tus gastos del mes. Reducirlo un 10% liberaría ' + cop(top.v * 0.1) + '.' });
   }
 
   // 5. Ahorro frente a la meta
-  if (c.ahorroMes >= c.meta) items.push({ n: 'good', i: '🐷', t: 'Meta de ahorro cumplida', x: 'Este mes ahorras ' + cop(c.ahorroMes) + ', por encima de tu mínimo de ' + cop(c.meta) + '.' });
-  else if (c.totIng > 0) items.push({ n: 'warn', i: '🐷', t: 'Te faltan para tu meta de ahorro', x: 'Faltan ' + cop(c.meta - c.ahorroMes) + ' para llegar a ' + cop(c.meta) + ' este mes.' });
-
-  // 6. Cuadre de caja
-  if (Math.abs(dif) >= 1 && (D.config.saldoCuenta || D.config.efectivo)) {
-    items.push({ n: 'warn', i: '⚖️', t: 'Tu saldo real no coincide con la app', x: 'Diferencia de ' + cop(dif) + '. Revisa si falta registrar algo o regístrala como ajuste en Cuadre.' });
+  if (c.ahorroMes === null) {
+    items.push({ n: 'info', i: '🐷', t: 'Ahorro del mes pendiente', x: 'Aún no registras ingresos este mes. Estás gastando lo que traes del mes anterior; cuando entren tus ingresos se apartarán hasta ' + cop(c.meta) + ' para tu meta.' });
+  } else if (c.ahorroMes >= c.meta) {
+    items.push({ n: 'good', i: '🐷', t: 'Meta de ahorro cumplida', x: 'Este mes ahorras ' + cop(c.ahorroMes) + ', por encima de tu mínimo de ' + cop(c.meta) + '.' });
+  } else {
+    items.push({ n: 'warn', i: '🐷', t: 'Te falta para tu meta de ahorro', x: 'Llevas ' + cop(c.ahorroMes) + '; faltan ' + cop(c.meta - c.ahorroMes) + ' para llegar a ' + cop(c.meta) + '.' });
   }
 
-  // 7. Deudas: estrategia (pagar primero la de menor saldo para ganar impulso)
+  // 6. Ingreso esperado
+  if (esActual && c.esperado > c.ingReal) {
+    items.push({ n: 'info', i: '💼', t: 'Ingresos por registrar', x: 'Tu ingreso esperado es ' + cop(c.esperado) + ' y llevas ' + cop(c.ingReal) + '. Cuando lo registres, tu disponible se actualiza.' });
+  }
+
+  // 7. Cuadre de caja
+  if (Math.abs(dif) >= 1 && saldoRealCargado()) {
+    items.push({ n: 'warn', i: '⚖️', t: 'Tu saldo real no coincide con la app', x: 'Diferencia de ' + cop(dif) + '. Revisa si falta registrar algo o regístrala como ajuste en Cuadre.' });
+  } else if (!saldoRealCargado()) {
+    items.push({ n: 'info', i: '⚖️', t: 'Registra tu saldo real', x: 'Escribe tu saldo en cuenta y tu efectivo en Cuadre de caja para comprobar que la app cuadra con tu dinero.' });
+  }
+
+  // 8. Deudas: pagar primero la de menor saldo
   const deudasPend = D.deudas.map(d => ({ ...d, e: deudaEstado(d) })).filter(d => d.e.pendiente > 0).sort((a, b) => a.e.pendiente - b.e.pendiente);
   if (deudasPend.length) {
     const d = deudasPend[0];
     items.push({ n: 'info', i: '💳', t: 'Prioridad de deudas: ' + d.nombre, x: 'Saldo pendiente de ' + cop(d.e.pendiente) + '. Es la más pequeña: liquidarla te libera cuotas para tus metas.' + (deudasPend.length > 1 ? ' Luego sigue ' + deudasPend[1].nombre + '.' : '') });
   }
 
-  // 8. Metas sin aportes
+  // 9. Metas
   D.metas.forEach(m => {
     const e = metaEstado(m);
     if (e.estado === 'Cumplida') return;
@@ -433,32 +491,35 @@ function asesor(c) {
     else items.push({ n: 'info', i: '🎯', t: 'Avance en ' + m.nombre, x: 'Llevas ' + pct(e.avance) + '. Te faltan ' + cop(e.faltante) + (e.meses ? ', unos ' + cop(e.mensual) + ' al mes.' : '.') });
   });
 
-  // 9. Tendencia de gasto frente a meses anteriores con datos
-  const previos = meses12().filter(m => m < c.ym).map(m => calc(m)).filter(s => s.totGas > 0);
-  if (previos.length >= 1 && c.totGas > 0) {
-    const prom = sumN(previos.map(s => s.gastosSinAhorro)) / previos.length;
-    if (prom > 0) {
-      const cambio = (c.gastosSinAhorro - prom) / prom;
-      if (cambio > 0.1) items.push({ n: 'warn', i: '📉', t: 'Tus gastos subieron ' + pct(cambio), x: 'Este mes llevas ' + cop(c.gastosSinAhorro) + ' frente a un promedio de ' + cop(prom) + ' en meses anteriores.' });
-      else if (cambio < -0.1) items.push({ n: 'good', i: '🌱', t: 'Gastas menos que tu promedio', x: 'Estás ' + pct(-cambio) + ' por debajo de tu promedio anterior.' });
-    }
+  // 10. Tendencia frente a meses anteriores con datos
+  const previos = mesesActivos().filter(m => m < c.ym).map(m => calc(m)).filter(s => s.gastosMes > 0);
+  if (previos.length >= 1 && c.gastosMes > 0 && !esActual) {
+    const prom = sumN(previos.map(s => s.gastosMes)) / previos.length;
+    const cambio = (c.gastosMes - prom) / prom;
+    if (cambio > 0.1) items.push({ n: 'warn', i: '📉', t: 'Tus gastos subieron ' + pct(cambio), x: 'Este mes gastaste ' + cop(c.gastosMes) + ' frente a un promedio de ' + cop(prom) + ' en meses anteriores.' });
+    else if (cambio < -0.1) items.push({ n: 'good', i: '🌱', t: 'Gastaste menos que tu promedio', x: 'Estás ' + pct(-cambio) + ' por debajo de tu promedio anterior.' });
   }
 
-  // Orden: críticos primero
   const orden = { crit: 0, warn: 1, info: 2, good: 3 };
   return items.sort((a, b) => orden[a.n] - orden[b.n]);
 }
 
+/* Salud financiera 0-100: ahorro 35% · límites 25% · disponible 25% · cuadre 15% */
+function partesSalud(c) {
+  const conLim = gastosOp().filter(x => x.limite > 0);
+  const okCat = conLim.filter(x => (c.porCat[x.nombre] || 0) <= x.limite).length;
+  const pTasa = c.ahorroMes === null ? 0.6 : (c.meta > 0 ? Math.min(1, c.ahorroMes / c.meta) : 1);
+  const pLim = conLim.length ? okCat / conLim.length : 1;
+  const pDisp = c.disponible < 0 ? 0 : (c.gastoMax > 0 && c.disponible < 0.2 * c.gastoMax ? 0.5 : 1);
+  const real = (D.config.saldoCuenta || 0) + (D.config.efectivo || 0);
+  const pCuadre = saldoRealCargado() ? (Math.abs(real - c.saldo) < 1 ? 1 : 0.4) : 0.6;
+  return { pTasa, pLim, pDisp, pCuadre, okCat, totCat: conLim.length };
+}
 function scoreSalud(c) {
-  const totalCat = gastosOp().filter(x => x.limite > 0).length;
-  const okCat = gastosOp().filter(x => x.limite > 0 && (c.porCat[x.nombre] || 0) <= x.limite).length;
-  const pTasa = Math.min(1, c.tasa / Math.max(0.0001, c.meta / Math.max(1, c.ingresoBase)));
-  const pLim = totalCat ? okCat / totalCat : 1;
-  const pCuadre = (D.config.saldoCuenta || D.config.efectivo) ? (Math.abs((D.config.saldoCuenta || 0) + (D.config.efectivo || 0) - c.saldo) < 1 ? 1 : 0.4) : 0.6;
-  const pArr = c.arrastre > 0 ? 1 : 0.3;
-  const score = Math.round(100 * (0.4 * pTasa + 0.3 * pLim + 0.15 * pCuadre + 0.15 * pArr));
+  const p = partesSalud(c);
+  const score = Math.round(100 * (0.35 * p.pTasa + 0.25 * p.pLim + 0.25 * p.pDisp + 0.15 * p.pCuadre));
   const txt = score >= 80 ? 'Excelente' : score >= 60 ? 'Bien' : score >= 40 ? 'Atención' : 'Crítico';
-  return { score, txt, color: score >= 80 ? '#1e8e3e' : score >= 60 ? '#1F4E78' : score >= 40 ? '#e07a1f' : '#d93025' };
+  return { score, txt, color: score >= 80 ? '#1e8e3e' : score >= 60 ? '#2E75B6' : score >= 40 ? '#e07a1f' : '#d93025' };
 }
 
 /* ================= VISTAS ================= */
@@ -491,70 +552,114 @@ function avisosHtml() {
 
 function cuadreCard(c) {
   const real = (D.config.saldoCuenta || 0) + (D.config.efectivo || 0);
+  const cargado = saldoRealCargado();
   const dif = real - c.saldo, cuadra = Math.abs(dif) < 1;
-  return `<div class="card tilt"><h2><span class="emo">⚖️</span>Cuadre · tu saldo real</h2>
+  return `<div class="card"><h2><span class="emo">⚖️</span>Cuadre · tu saldo real</h2>
     <div class="row2">
       <div><label>Saldo en cuenta bancaria</label><input id="q_cuenta" type="text" inputmode="numeric" class="money" value="${fmtMoney(D.config.saldoCuenta || 0)}"></div>
       <div><label>Efectivo en mano</label><input id="q_efectivo" type="text" inputmode="numeric" class="money" value="${fmtMoney(D.config.efectivo || 0)}"></div>
     </div>
     <button class="btn full" id="btnCuadre">Guardar saldos reales</button>
-    <table style="margin-top:14px"><tbody>
+    ${cargado ? `<table style="margin-top:14px"><tbody>
       <tr><td>Saldo según la app</td><td>${cop(c.saldo)}</td></tr>
       <tr><td>Saldo real (cuenta + efectivo)</td><td>${cop(real)}</td></tr>
-      <tr class="tot"><td>Diferencia</td><td class="${cuadra ? '' : 'neg'}">${cop(dif)}</td></tr>
+      <tr class="tot"><td>Diferencia</td><td class="${signo(dif)}">${cop(dif)}</td></tr>
     </tbody></table>
     <p style="margin:12px 0 0">${cuadra ? badge('Ok') + ' <span class="muted">Tu saldo cuadra con la app.</span>'
-      : '<span class="muted">Hay una diferencia. Revísala en Cuadre de caja.</span>'}</p></div>`;
+      : '<span class="muted">Hay una diferencia. Revísala en Cuadre de caja.</span>'}</p>`
+    : `<p class="muted" style="margin:12px 0 0">La app dice que tienes ${cop(c.saldo)}. Escribe cuánto tienes en tu cuenta y en efectivo para comprobar que cuadra.</p>`}</div>`;
+}
+
+/* ---------- Gráficas: paleta categórica validada (orden fijo) ---------- */
+const PAL = ['#257de0', '#f47230', '#00b894', '#f2a600', '#ee7fac', '#008a17', '#6a4ce2', '#ec4647'];
+const C_ING = '#257de0', C_GAS = '#f47230', C_UTI = '#008a17', C_SALDO = '#1F4E78';
+const copCorto = v => {
+  const n = Number(v) || 0, a = Math.abs(n), s = n < 0 ? '-$' : '$';
+  if (a >= 1e6) return s + (a / 1e6).toFixed(a >= 1e7 ? 0 : 1).replace('.', ',').replace(',0', '') + ' M';
+  if (a >= 1e3) return s + Math.round(a / 1e3) + ' mil';
+  return s + Math.round(a);
+};
+function baseOpts() {
+  return {
+    maintainAspectRatio: false,
+    interaction: { mode: 'index', intersect: false },
+    plugins: {
+      legend: { position: 'top', align: 'end', labels: { sort: (a, b) => a.datasetIndex - b.datasetIndex, usePointStyle: true, pointStyle: 'rectRounded', boxWidth: 10, boxHeight: 10, color: '#334155', font: { size: 12, weight: '600' } } },
+      tooltip: { backgroundColor: '#0f2f4d', padding: 10, cornerRadius: 10, titleFont: { weight: '700' }, itemSort: (a, b) => a.datasetIndex - b.datasetIndex,
+        callbacks: { label: ctx => ' ' + ctx.dataset.label + ': ' + cop(ctx.parsed.y) } }
+    },
+    scales: {
+      x: { grid: { display: false }, border: { display: false }, ticks: { color: '#6b7788', font: { size: 12 } } },
+      y: { beginAtZero: true, grid: { color: '#edf1f6' }, border: { display: false }, ticks: { color: '#6b7788', font: { size: 11 }, maxTicksLimit: 6, callback: v => copCorto(v) } }
+    }
+  };
+}
+function datosDona(c) {
+  let items = gastosOp().map(cat => ({ n: cat.nombre, v: c.porCat[cat.nombre] || 0 }));
+  if (c.deudas > 0) items.push({ n: 'Pagos de deudas', v: c.deudas });
+  if (c.otrosGas > 0) items.push({ n: 'Sin categoría', v: c.otrosGas });
+  items = items.filter(x => x.v > 0).sort((a, b) => b.v - a.v);
+  if (items.length > 8) {
+    const resto = items.slice(7);
+    items = items.slice(0, 7).concat([{ n: 'Resto', v: sumN(resto.map(x => x.v)) }]);
+  }
+  return items.map((x, i) => ({ ...x, color: PAL[i] }));
 }
 
 function viewInicio() {
-  const c = calc(YM), meses = meses12(), serie = meses.map(calc);
+  const c = calc(YM), meses = mesesActivos(), serie = meses.map(calc);
   const hs = scoreSalud(c);
   const top3 = asesor(c).slice(0, 3);
-  const conDatos = serie.filter(s => s.totIng || s.totGas);
-  const mesesMeta = conDatos.filter(s => s.ahorroMes >= c.meta).length;
+  const conIng = serie.filter(s => s.ingReal > 0);
+  const mesesMeta = conIng.filter(s => s.ahorroMes >= s.meta).length;
+  const cargado = saldoRealCargado();
   const real = (D.config.saldoCuenta || 0) + (D.config.efectivo || 0);
+  const dona = datosDona(c), totDona = sumN(dona.map(x => x.v));
 
-  const kpi = (g, ico, l, v, s, tab) => `<button class="kpi tilt ${g}" data-go="${tab}"><span class="ki">${ico}</span><span class="kl">${l}</span><span class="kv">${v}</span><span class="ks">${s}</span></button>`;
+  const kpi = (g, ico, l, v, s, tab) => `<button class="kpi ${g}" data-go="${tab}"><span class="ki">${ico}</span><span class="kl">${l}</span><span class="kv">${v}</span><span class="ks">${s}</span></button>`;
+  const pctTxt = (a, b) => b > 0 ? pct(a / b) : '—';
   const ind = [
-    ['Ingresos del mes', cop(c.totIng), '—', '—', '—', ''],
-    ['Gastos sin ahorro vs gasto máximo', cop(c.gastosSinAhorro), cop(Math.max(0, c.gastoMax)), cop(c.disponible), pct(c.gastoMax > 0 ? c.gastosSinAhorro / c.gastoMax : 0), badge(estadoGasto(c))],
-    ['Ahorro del mes vs meta mínima', cop(c.ahorroMes), cop(c.meta), cop(c.ahorroMes - c.meta), pct(c.meta ? c.ahorroMes / c.meta : 0), badge(c.ahorroMes >= c.meta ? 'Cumplida' : 'Por debajo')],
-    ['Suma de límites vs gasto máximo', cop(c.sumaLimites), cop(Math.max(0, c.gastoMax)), cop(c.gastoMax - c.sumaLimites), pct(c.gastoMax > 0 ? c.sumaLimites / c.gastoMax : 0), badge(c.sumaLimites <= c.gastoMax ? 'Dentro' : 'Ajustar')],
+    ['Ingresos del mes (sin ajustes)', cop(c.ingReal), c.esperado ? cop(c.esperado) : '—', c.esperado ? cop(c.ingReal - c.esperado) : '—', c.esperado ? pctTxt(c.ingReal, c.esperado) : '—', c.esperado ? badge(c.ingReal >= c.esperado ? 'Ok' : 'Pendiente') : ''],
+    ['Gastos del mes vs disponible total', cop(c.gastosMes), cop(Math.max(0, c.gastoMax)), cop(c.disponible), pctTxt(c.gastosMes, c.gastoMax), badge(estadoGasto(c))],
+    ['Ahorro del mes vs meta mínima', ahorroTxt(c), cop(c.meta), c.ahorroMes === null ? '—' : cop(c.ahorroMes - c.meta), c.ahorroMes === null ? '—' : pctTxt(c.ahorroMes, c.meta), badge(c.ahorroMes === null ? 'Pendiente' : c.ahorroMes >= c.meta ? 'Cumplida' : 'Por debajo')],
+    ['Apartado para la meta', cop(c.apartado), cop(c.meta), cop(c.apartado - c.meta), pctTxt(c.apartado, c.meta), badge(c.apartado >= c.meta ? 'Cumplida' : 'En progreso')],
+    ['Suma de límites vs disponible total', cop(c.sumaLimites), cop(Math.max(0, c.gastoMax)), cop(c.gastoMax - c.sumaLimites), pctTxt(c.sumaLimites, c.gastoMax), badge(c.sumaLimites <= c.gastoMax ? 'Dentro' : 'Ajustar')],
     ['Saldo de caja al cierre', cop(c.saldo), '—', '—', '—', ''],
-    ['Meses con meta cumplida / con datos', mesesMeta + ' / ' + conDatos.length, '—', '—', '—', '']
+    ['Meses con meta cumplida / con ingresos', mesesMeta + ' / ' + conIng.length, '—', '—', '—', '']
   ];
-  const indHtml = ind.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td><td>${r[5]}</td></tr>`).join('');
+  const indHtml = ind.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td class="${r[3].startsWith('-') ? 'neg' : ''}">${r[3]}</td><td>${r[4]}</td><td>${r[5]}</td></tr>`).join('');
+
+  const leyenda = dona.map(x => `<li><i style="background:${x.color}"></i><span>${icono(x.n)} ${esc(x.n)}</span><span class="lv">${cop(x.v)}</span><span class="lp">${pct(x.v / totDona)}</span></li>`).join('');
 
   setView(`
     ${avisosHtml()}
     <div class="hero">
       <div>
         <div class="lbl">Tu dinero hoy</div>
-        <div class="big">${cop(real)}</div>
-        <div class="sub">Saldo real (cuenta + efectivo) · la app dice ${cop(c.saldo)}</div>
+        <div class="big">${cop(cargado ? real : c.saldo)}</div>
+        <div class="sub">${cargado ? 'Saldo real (cuenta + efectivo) · la app dice ' + cop(c.saldo) : 'Saldo según la app · sin cuadrar. Registra tu saldo real en Cuadre de caja.'}</div>
         <div class="row">
           <div class="chip-h">Para gastar<b>${cop(c.disponible)}</b></div>
           <div class="chip-h">Arrastre<b>${cop(c.arrastre)}</b></div>
-          <div class="chip-h">Utilidad<b>${cop(c.utilidad)}</b></div>
+          <div class="chip-h">Utilidad del mes<b>${cop(c.utilidad)}</b></div>
         </div>
       </div>
       <div class="ring-wrap" style="justify-content:flex-end">
         ${ring(hs.score / 100, hs.color, hs.score, 'salud', false)}
         <div><div class="lbl">Salud financiera</div><div style="font-size:20px;font-weight:800;margin-top:4px">${hs.txt}</div>
-        <div class="sub">Basado en ahorro, límites, cuadre y arrastre.</div></div>
+        <div class="sub">Ahorro, límites, disponible y cuadre.</div></div>
       </div>
     </div>
     <div class="grid g-kpi" style="margin-bottom:18px">
-      ${kpi('g-blue', '💼', 'Ingresos', cop(c.totIng), c.totIng < c.esperado ? 'esperado ' + cop(c.esperado) : c.ing.length + ' registros', 'movs')}
-      ${kpi('g-red', '🧾', 'Gastos', cop(c.totGas), pct(c.totIng ? c.totGas / c.totIng : 0) + ' de ingresos', 'movs')}
-      ${kpi('g-green', '🐷', 'Ahorro del mes', cop(c.ahorroMes), 'meta ' + cop(c.meta), 'metas')}
+      ${kpi('g-blue', '💼', 'Ingresos', cop(c.ingReal), c.esperado > c.ingReal ? 'esperado ' + cop(c.esperado) : enMes(D.ingresos, YM).filter(m => m.categoria !== 'Ajustes').length + ' registros', 'movs')}
+      ${kpi('g-red', '🧾', 'Gastos', cop(c.gastosMes), c.ingReal > 0 ? pct(c.gastosMes / c.ingReal) + ' de ingresos' : 'pagados con saldo anterior', 'movs')}
+      ${kpi('g-green', '🐷', 'Ahorro del mes', ahorroTxt(c), c.ahorroMes === null ? 'sin ingresos este mes' : 'meta ' + cop(c.meta), 'metas')}
       ${kpi('g-purple', '🏦', 'Saldo de caja', cop(c.saldo), 'acumulado al cierre', 'resultados')}
       ${kpi('g-orange', '⏪', 'Arrastre', cop(c.arrastre), 'saldo del mes anterior', 'resultados')}
-      ${kpi('g-teal', '🎯', 'Para gastar', cop(c.disponible), 'tras apartar la meta', 'limites')}
+      ${kpi('g-teal', '🎯', 'Para gastar', cop(c.disponible), c.apartado > 0 ? 'tras apartar ' + cop(c.apartado) : 'sin apartado aún', 'limites')}
     </div>
     <div class="grid g-3">
-      <div class="card tilt"><h2><span class="emo">🧠</span>Lo más importante ahora</h2>
+      <div class="card"><h2><span class="emo">🧠</span>Lo más importante ahora</h2>
         ${top3.map(a => `<div class="adv ${a.n}"><span class="ai">${a.i}</span><div><b>${esc(a.t)}</b><span>${esc(a.x)}</span></div></div>`).join('')}
         <button class="btn sec full" data-go="asesor">Ver todo el análisis</button>
       </div>
@@ -565,49 +670,70 @@ function viewInicio() {
         </table></div>
       </div>
     </div>
-    <div class="grid g-2">
-      <div class="card"><h2><span class="emo">🌊</span>Saldo de caja por mes</h2><div class="chart"><canvas id="chSaldo"></canvas></div></div>
-      <div class="card"><h2><span class="emo">📊</span>Ingresos, gastos y utilidad</h2><div class="chart"><canvas id="chFlujo"></canvas></div></div>
+    <div class="grid g-donut">
+      <div class="card"><h2><span class="emo">📊</span>Ingresos, gastos y utilidad por mes</h2><div class="chart"><canvas id="chFlujo"></canvas></div>
+        <p class="chart-note">Los gastos incluyen aportes a metas y pagos de deudas. Toca una barra para ver los valores.</p></div>
+      <div class="card"><h2><span class="emo">🍩</span>¿En qué se va tu dinero? · ${mesTexto(YM)}</h2>
+        ${dona.length ? `<div class="donut-wrap"><div class="donut-box"><canvas id="chDona"></canvas><div class="donut-center"><small>Gastado</small><b>${cop(totDona)}</b></div></div><ul class="leg">${leyenda}</ul></div>`
+          : '<p class="muted">Aún no hay gastos este mes.</p>'}
+        <p class="chart-note">Sin aportes a metas ni ajustes de cuadre.</p></div>
     </div>
+    <div class="card"><h2><span class="emo">🏦</span>Saldo de caja al cierre de cada mes</h2><div class="chart"><canvas id="chSaldo"></canvas></div></div>
     ${cuadreCard(c)}`);
 
   if (typeof Chart === 'undefined') return;
   const labels = meses.map(mesCorto);
+  const idxSel = meses.indexOf(YM);
+
+  const oF = baseOpts();
+  charts.flujo = new Chart(document.getElementById('chFlujo'), {
+    data: { labels, datasets: [
+      { type: 'bar', label: 'Ingresos', data: serie.map(s => s.totIng), backgroundColor: C_ING, borderRadius: 4, borderSkipped: 'start', maxBarThickness: 34, categoryPercentage: .6, barPercentage: .9, order: 2 },
+      { type: 'bar', label: 'Gastos', data: serie.map(s => s.totGas), backgroundColor: C_GAS, borderRadius: 4, borderSkipped: 'start', maxBarThickness: 34, categoryPercentage: .6, barPercentage: .9, order: 2 },
+      { type: 'line', label: 'Utilidad', data: serie.map(s => s.utilidad), borderColor: C_UTI, backgroundColor: C_UTI, borderWidth: 2, pointRadius: 5, pointHoverRadius: 7, pointBackgroundColor: '#fff', pointBorderWidth: 2, tension: 0, order: 1 }] },
+    options: oF
+  });
+
+  if (dona.length) {
+    charts.dona = new Chart(document.getElementById('chDona'), {
+      type: 'doughnut',
+      data: { labels: dona.map(x => x.n), datasets: [{ data: dona.map(x => x.v), backgroundColor: dona.map(x => x.color), borderColor: '#fff', borderWidth: 2, hoverOffset: 6 }] },
+      options: { maintainAspectRatio: false, cutout: '68%', plugins: { legend: { display: false },
+        tooltip: { backgroundColor: '#0f2f4d', padding: 10, cornerRadius: 10, callbacks: { label: ctx => ' ' + ctx.label + ': ' + cop(ctx.parsed) + ' (' + pct(ctx.parsed / totDona) + ')' } } } }
+    });
+  }
+
+  const oS = baseOpts();
+  oS.plugins.legend.display = false;
+  oS.plugins.tooltip.callbacks.label = ctx => ' Saldo: ' + cop(ctx.parsed.y);
   charts.saldo = new Chart(document.getElementById('chSaldo'), {
     type: 'line',
-    data: { labels, datasets: [{ label: 'Saldo de caja', data: serie.map(s => s.saldo), borderColor: '#2E75B6', borderWidth: 3,
-      backgroundColor: (ctx) => { const g = ctx.chart.ctx.createLinearGradient(0, 0, 0, 260); g.addColorStop(0, 'rgba(46,117,182,.45)'); g.addColorStop(1, 'rgba(46,117,182,0)'); return g; },
-      fill: true, tension: .35, pointRadius: 4, pointBackgroundColor: '#fff', pointBorderWidth: 3 }] },
-    options: { maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { ticks: { callback: v => cop(v) } } } }
-  });
-  charts.flujo = new Chart(document.getElementById('chFlujo'), {
-    type: 'bar',
-    data: { labels, datasets: [
-      { label: 'Ingresos', data: serie.map(s => s.totIng), backgroundColor: '#2E75B6', borderRadius: 8 },
-      { label: 'Gastos', data: serie.map(s => s.totGas), backgroundColor: '#e07a1f', borderRadius: 8 },
-      { label: 'Utilidad', data: serie.map(s => s.utilidad), backgroundColor: '#1e8e3e', borderRadius: 8 }] },
-    options: { maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } }, scales: { y: { ticks: { callback: v => cop(v) } } } }
+    data: { labels, datasets: [{ label: 'Saldo de caja', data: serie.map(s => s.saldo), borderColor: C_SALDO, borderWidth: 2,
+      backgroundColor: (ctx) => { const g = ctx.chart.ctx.createLinearGradient(0, 0, 0, 260); g.addColorStop(0, 'rgba(46,117,182,.28)'); g.addColorStop(1, 'rgba(46,117,182,0)'); return g; },
+      fill: true, tension: 0, pointRadius: meses.map((_, i) => i === idxSel ? 7 : 5), pointHoverRadius: 8,
+      pointBackgroundColor: meses.map((_, i) => i === idxSel ? C_SALDO : '#fff'), pointBorderColor: C_SALDO, pointBorderWidth: 2 }] },
+    options: oS
   });
 }
 
 function viewAsesor() {
-  const c = calc(YM), items = asesor(c), hs = scoreSalud(c);
+  const c = calc(YM), items = asesor(c), hs = scoreSalud(c), ps = partesSalud(c);
   const grupos = [['crit', '🚨 Urgente'], ['warn', '⚠️ Atención'], ['info', '🧭 Para tener en cuenta'], ['good', '✅ Lo que vas bien']];
   setView(`
     <div class="grid g-3" style="align-items:stretch">
-      <div class="card tilt" style="display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center">
+      <div class="card" style="display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center">
         ${ring(hs.score / 100, hs.color, hs.score, 'de 100', false)}
         <div style="font-size:22px;font-weight:900;color:${hs.color};margin-top:12px">${hs.txt}</div>
-        <div class="muted" style="max-width:340px;margin-top:6px">Tu salud financiera combina tu tasa de ahorro, el cumplimiento de límites, el cuadre con tu banco y tu saldo arrastrado.</div>
+        <div class="muted" style="max-width:340px;margin-top:6px">Combina tu ahorro frente a la meta, el cumplimiento de límites, si vas dentro de lo disponible y el cuadre con tu dinero real.</div>
       </div>
       <div class="card">
         <h2><span class="emo">📐</span>Indicadores de salud</h2>
-        <div class="ring-wrap" style="margin-bottom:14px">${ring(c.tasa / Math.max(0.0001, c.meta / Math.max(1, c.ingresoBase)) > 1 ? 1 : c.tasa / Math.max(0.0001, c.meta / Math.max(1, c.ingresoBase)), '#1e8e3e', pct(c.tasa), 'tasa ahorro', true)}
-          <div><b>Tasa de ahorro</b><div class="muted">Necesitas ${pct(c.meta / Math.max(1, c.ingresoBase))} para cumplir tu meta.</div></div></div>
-        <div class="ring-wrap" style="margin-bottom:14px">${ring(Math.min(1, gastosOp().filter(x => x.limite > 0 && (c.porCat[x.nombre] || 0) <= x.limite).length / Math.max(1, gastosOp().filter(x => x.limite > 0).length)), '#2E75B6', gastosOp().filter(x => x.limite > 0 && (c.porCat[x.nombre] || 0) <= x.limite).length + '/' + gastosOp().filter(x => x.limite > 0).length, 'dentro', true)}
+        <div class="ring-wrap" style="margin-bottom:14px">${ring(c.ahorroMes === null ? 0 : (c.meta > 0 ? Math.min(1, c.ahorroMes / c.meta) : 1), '#1e8e3e', c.ahorroMes === null ? '—' : pct(c.tasa), 'tasa ahorro', true)}
+          <div><b>Ahorro del mes: ${ahorroTxt(c)}</b><div class="muted">${c.ahorroMes === null ? 'Se calcula cuando registres ingresos del mes.' : 'Meta mínima ' + cop(c.meta) + '.'}</div></div></div>
+        <div class="ring-wrap" style="margin-bottom:14px">${ring(ps.totCat ? ps.okCat / ps.totCat : 1, '#2E75B6', ps.okCat + '/' + ps.totCat, 'dentro', true)}
           <div><b>Categorías dentro del límite</b><div class="muted">Cuenta solo las categorías con límite definido.</div></div></div>
-        <div class="ring-wrap">${ring(c.gastoMax > 0 ? Math.min(1, c.gastosSinAhorro / c.gastoMax) : 1, c.disponible < 0 ? '#d93025' : '#16a3c8', pct(c.gastoMax > 0 ? c.gastosSinAhorro / c.gastoMax : 0), 'usado', true)}
-          <div><b>Gasto máximo usado</b><div class="muted">Disponible: ${cop(c.disponible)}</div></div></div>
+        <div class="ring-wrap">${ring(c.gastoMax > 0 ? Math.min(1, c.gastosMes / c.gastoMax) : 1, c.disponible < 0 ? '#d93025' : '#16a3c8', c.gastoMax > 0 ? pct(c.gastosMes / c.gastoMax) : '—', 'usado', true)}
+          <div><b>Disponible del mes usado</b><div class="muted">Para gastar: ${cop(c.disponible)}</div></div></div>
       </div>
     </div>
     ${grupos.map(([n, t]) => {
@@ -629,54 +755,59 @@ function viewLimites() {
       <td style="min-width:160px">${lim ? pct(uso) + barHtml(uso, claseUso(uso)) : '—'}</td>
       <td>${badge(est)}</td></tr>`;
   }).join('');
-  const usoT = c.sumaLimites ? c.gastosSinAhorro / c.sumaLimites : 0;
+  const gOp = sumN(gastosOp().map(x => c.porCat[x.nombre] || 0));
+  const usoT = c.sumaLimites ? gOp / c.sumaLimites : 0;
   setView(`
     <div class="adv ${c.disponible < 0 ? 'crit' : 'good'}"><span class="ai">${c.disponible < 0 ? '🚨' : '✅'}</span><div>
-      <b>${c.disponible < 0 ? 'Gastaste ' + cop(-c.disponible) + ' más del máximo permitido' : 'Te quedan ' + cop(c.disponible) + ' de gasto máximo'}</b>
-      <span>Gasto máximo del mes: ${cop(c.gastoMax)} · gastado sin ahorro: ${cop(c.gastosSinAhorro)}</span></div></div>
-    <div class="card tilt"><h2><span class="emo">🎯</span>Gasto por categoría frente a su límite</h2>
+      <b>${c.disponible < 0 ? 'Gastaste ' + cop(-c.disponible) + ' más de lo disponible' : 'Te quedan ' + cop(c.disponible) + ' para gastar'}</b>
+      <span>Disponible total del mes: ${cop(c.gastoMax)} (arrastre ${cop(c.arrastre)} + ingresos ${cop(c.ingReal)}${c.ajusteMes ? ' + ajustes ' + cop(c.ajusteMes) : ''} − apartado para la meta ${cop(c.apartado)}) · gastado: ${cop(c.gastosMes)}</span></div></div>
+    <div class="card"><h2><span class="emo">🎯</span>Gasto por categoría frente a su límite</h2>
       <div class="scroll"><table>
         <thead><tr><th>Categoría</th><th>Gastado</th><th>Límite</th><th>Disponible</th><th>Uso</th><th>Estado</th></tr></thead>
         <tbody>${filas}
-          <tr class="tot"><td>TOTAL</td><td>${cop(c.gastosSinAhorro)}</td><td>${cop(c.sumaLimites)}</td>
-          <td class="${c.sumaLimites - c.gastosSinAhorro < 0 ? 'neg' : ''}">${cop(c.sumaLimites - c.gastosSinAhorro)}</td>
+          <tr class="tot"><td>TOTAL</td><td>${cop(gOp)}</td><td>${cop(c.sumaLimites)}</td>
+          <td class="${c.sumaLimites - gOp < 0 ? 'neg' : ''}">${cop(c.sumaLimites - gOp)}</td>
           <td>${pct(usoT)}${barHtml(usoT, claseUso(usoT))}</td><td>${badge(c.sumaLimites <= c.gastoMax ? 'Dentro' : 'Ajustar')}</td></tr>
         </tbody></table></div>
-      <p class="muted" style="margin:12px 0 0">Los aportes a metas y los pagos de deudas no cuentan contra los límites. Toca una categoría para ver sus movimientos.</p>
+      <p class="muted" style="margin:12px 0 0">Los aportes a metas, los pagos de deudas y los ajustes de cuadre no cuentan contra los límites. Toca una categoría para ver sus movimientos.</p>
     </div>`);
 }
 
 function viewResultados() {
-  const meses = meses12(), datos = meses.map(calc);
-  const todos = aggArr(D.ingresos, D.gastos);
-  const fin = YM + '-31';
-  const acum = aggArr(D.ingresos.filter(m => m.fecha <= fin), D.gastos.filter(m => m.fecha <= fin));
-  const cols = [...datos.map((d, i) => ({ m: meses[i], d, s: d })), { m: 'TOTAL', d: todos, total: true }, { m: 'ACUM.', d: acum, acu: true }];
-  const celda = (val, tot, cls) => `<td class="${cls || ''}">${cop(val)}</td><td class="${cls || ''}">${pct(tot ? val / tot : 0)}</td>`;
+  const anio = YM.slice(0, 4);
+  const meses = mesesConDatos(anio);
+  if (!meses.length) {
+    setView(`<div class="card"><h2><span class="emo">📊</span>Estado de resultados · ${anio}</h2><p class="muted">No hay movimientos en ${anio}. Cambia el mes con las flechas para ver otro año.</p></div>`);
+    return;
+  }
+  const datos = meses.map(calc);
+  const acum = aggArr(D.ingresos.filter(m => m.fecha.slice(0, 4) === anio), D.gastos.filter(m => m.fecha.slice(0, 4) === anio));
+  const cols = [...datos.map((d, i) => ({ m: meses[i], d })), { m: 'Acumulado ' + anio, d: acum, acu: true }];
+  const celda = (val, tot, cls) => `<td class="${cls} ${signo(val) === 'neg' ? 'neg' : ''}">${cop(val)}</td><td class="${cls}">${tot > 0 ? pct(val / tot) : '—'}</td>`;
   const fila = (label, fn, cls) => {
-    const celdas = cols.map(c => {
-      const sel = !c.total && !c.acu && c.m === YM ? 'sel' : '';
-      return celda(fn(c.d, c), c.d.totIng, sel);
-    }).join('');
+    const celdas = cols.map(c => celda(fn(c.d), c.d.totIng - c.d.ajIng > 0 ? c.d.totIng : 0, !c.acu && c.m === YM ? 'sel' : '')).join('');
     return `<tr class="${cls || ''}"><td>${label}</td>${celdas}</tr>`;
   };
   const sec = t => `<tr class="sec"><td colspan="${cols.length * 2 + 1}">${t}</td></tr>`;
   let rows = sec('INGRESOS');
-  ingCats().forEach(cat => rows += fila(icono(cat.nombre) + ' ' + esc(cat.nombre), d => d.ingCat[cat.nombre] || 0));
+  ingCatsReg().forEach(cat => rows += fila(icono(cat.nombre) + ' ' + esc(cat.nombre), d => d.ingCat[cat.nombre] || 0));
   rows += fila('Otros ingresos (sin categoría)', d => d.otrosIng);
+  rows += fila('⚖️ Ajustes de cuadre (sobrantes)', d => d.ajIng);
   rows += fila('TOTAL INGRESOS', d => d.totIng, 'tot');
   rows += sec('GASTOS');
   gastoCats().forEach(cat => rows += fila(icono(cat.nombre) + ' ' + esc(cat.nombre), d => d.porCat[cat.nombre] || 0));
   rows += fila('Otros gastos (sin categoría)', d => d.otrosGas);
+  rows += fila('⚖️ Ajustes de cuadre (faltantes)', d => d.ajGas);
   rows += fila('TOTAL GASTOS', d => d.totGas, 'tot');
   rows += fila('UTILIDAD NETA', d => d.utilidad, 'gan');
-  rows += fila('Aportes a metas', d => d.ahorro);
-  rows += fila('Pagos a deudas', d => d.deudas);
-  const head = cols.map(c => `<th colspan="2" class="${!c.total && !c.acu && c.m === YM ? 'sel' : ''}">${c.total || c.acu ? c.m : mesCorto(c.m)}</th>`).join('');
+  rows += sec('DETALLE');
+  rows += fila('Aportes a metas (incluidos en gastos)', d => d.ahorro);
+  rows += fila('Pagos a deudas (incluidos en gastos)', d => d.deudas);
+  const head = cols.map(c => `<th colspan="2" class="${!c.acu && c.m === YM ? 'sel' : ''}">${c.acu ? c.m : mesCorto(c.m)}</th>`).join('');
   const sub = cols.map(() => '<th>Valor</th><th>%</th>').join('');
   setView(`
-    <div class="card tilt"><h2><span class="emo">📊</span>Estado de resultados · 12 meses</h2>
-      <p class="muted" style="margin:0 0 12px">Valores en COP. El % es la proporción sobre el ingreso de cada periodo. El mes seleccionado está resaltado.</p>
+    <div class="card"><h2><span class="emo">📊</span>Estado de resultados · ${anio}</h2>
+      <p class="muted" style="margin:0 0 12px">Valores en COP. Solo se muestran los meses con movimientos. El % es la proporción sobre los ingresos de cada periodo ("—" si no hubo ingresos, sin contar ajustes). El mes seleccionado está resaltado.</p>
       <div class="scroll"><table class="pl">
         <thead><tr><th>Concepto</th>${head}</tr><tr><th></th>${sub}</tr></thead>
         <tbody>${rows}</tbody>
@@ -687,7 +818,7 @@ function viewCuadre() {
   const c = calc(YM), real = (D.config.saldoCuenta || 0) + (D.config.efectivo || 0), dif = real - c.saldo;
   setView(`
     <div class="grid g-2">
-      <div class="card tilt"><h2><span class="emo">🏦</span>Lo que tienes realmente</h2>
+      <div class="card"><h2><span class="emo">🏦</span>Lo que tienes realmente</h2>
         <label>Saldo en cuenta bancaria</label><input id="q_cuenta" type="text" inputmode="numeric" class="money" value="${fmtMoney(D.config.saldoCuenta || 0)}">
         <label>Efectivo en mano</label><input id="q_efectivo" type="text" inputmode="numeric" class="money" value="${fmtMoney(D.config.efectivo || 0)}">
         <button class="btn full" id="btnCuadre">Guardar saldos</button>
@@ -696,11 +827,11 @@ function viewCuadre() {
         <table><tbody>
           <tr><td>Saldo que dice la app</td><td>${cop(c.saldo)}</td></tr>
           <tr><td>Total real (cuenta + efectivo)</td><td>${cop(real)}</td></tr>
-          <tr class="tot"><td>Diferencia por cuadrar</td><td class="${Math.abs(dif) < 1 ? '' : 'neg'}">${cop(dif)}</td></tr>
+          <tr class="tot"><td>Diferencia por cuadrar</td><td class="${saldoRealCargado() ? signo(dif) : ''}">${saldoRealCargado() ? cop(dif) : '—'}</td></tr>
         </tbody></table>
-        <p style="margin:14px 0 0">${Math.abs(dif) < 1 ? badge('Ok') + ' <span class="muted">Tu saldo cuadra con la app.</span>'
-          : '<span class="muted">Si no encuentras el motivo, regístrala como ajuste.</span>'}</p>
-        ${Math.abs(dif) >= 1 ? '<button class="btn sec full" data-ajuste="' + dif + '">Registrar ajuste de ' + cop(dif) + '</button>' : ''}
+        <p style="margin:14px 0 0">${!saldoRealCargado() ? '<span class="muted">Escribe tu saldo en cuenta y tu efectivo para comparar con la app.</span>' : Math.abs(dif) < 1 ? badge('Ok') + ' <span class="muted">Tu saldo cuadra con la app.</span>'
+          : '<span class="muted">' + (dif > 0 ? 'Tienes más dinero del que dice la app. Si no encuentras el motivo, regístralo como ajuste: entra como ingreso (sobrante).' : 'Tienes menos dinero del que dice la app. Si no encuentras el motivo, regístralo como ajuste: entra como gasto (faltante).') + '</span>'}</p>
+        ${Math.abs(dif) >= 1 && saldoRealCargado() ? '<button class="btn sec full" data-ajuste="' + dif + '">Registrar ajuste ' + (dif > 0 ? 'sobrante' : 'faltante') + ' de ' + cop(Math.abs(dif)) + '</button>' : ''}
       </div>
     </div>`);
 }
@@ -709,7 +840,7 @@ function viewRegistrar() {
   const tipos = [['gasto','🧾','Gasto'],['ingreso','💼','Ingreso'],['aporte','🐷','Aporte meta'],['pago','💳','Pago deuda'],['ajuste','⚖️','Ajuste']];
   let catHtml = '', asocHtml = '';
   if (TIPO_REG === 'gasto') catHtml = `<div><label>Categoría</label><select id="f_cat">${gastosOp().map(c => `<option>${esc(c.nombre)}</option>`).join('')}</select></div>`;
-  if (TIPO_REG === 'ingreso') catHtml = `<div><label>Categoría</label><select id="f_cat">${ingCats().map(c => `<option>${esc(c.nombre)}</option>`).join('')}</select></div>`;
+  if (TIPO_REG === 'ingreso') catHtml = `<div><label>Categoría</label><select id="f_cat">${ingCatsReg().map(c => `<option>${esc(c.nombre)}</option>`).join('')}</select></div>`;
   if (TIPO_REG === 'aporte') asocHtml = `<div><label>Meta</label><select id="f_asoc">${D.metas.map(m => `<option>${esc(m.nombre)}</option>`).join('') || '<option value="">Crea una meta primero</option>'}</select></div>`;
   if (TIPO_REG === 'pago') asocHtml = `<div><label>Deuda</label><select id="f_asoc">${D.deudas.map(d => `<option>${esc(d.nombre)}</option>`).join('') || '<option value="">Crea una deuda primero</option>'}</select></div>`;
   const ayuda = {
@@ -717,10 +848,11 @@ function viewRegistrar() {
     ingreso: 'Aumenta tu saldo y amplía el gasto máximo del mes.',
     aporte: 'Pasa dinero a una meta de ahorro. No cuenta contra tus límites.',
     pago: 'Reduce el saldo de la deuda. No cuenta contra tus límites.',
-    ajuste: 'Usa negativo si tu saldo real es menor que el de la app, o positivo si es mayor.'
+    ajuste: 'Sobrante: tienes más dinero del que dice la app (entra como ingreso). Faltante: tienes menos (entra como gasto). No cuenta como ingreso ni gasto del mes para tu ahorro.'
   }[TIPO_REG];
+  if (TIPO_REG === 'ajuste') catHtml = `<div><label>Tipo de ajuste</label><select id="f_signo"><option value="1" ${PRE.signo === -1 ? '' : 'selected'}>Sobrante (+) · me sobra dinero</option><option value="-1" ${PRE.signo === -1 ? 'selected' : ''}>Faltante (−) · me falta dinero</option></select></div>`;
   setView(`
-    <div class="card tilt" style="max-width:720px"><h2><span class="emo">➕</span>¿Qué quieres registrar?</h2>
+    <div class="card" style="max-width:720px"><h2><span class="emo">➕</span>¿Qué quieres registrar?</h2>
       <div class="seg">${tipos.map(([k, i, t]) => `<button data-tipo="${k}" class="${TIPO_REG === k ? 'on' : ''}"><span class="si">${i}</span>${t}</button>`).join('')}</div>
       <p class="muted" style="margin:4px 0 14px">${ayuda}</p>
       <div class="row2">
@@ -734,19 +866,17 @@ function viewRegistrar() {
 }
 
 function viewMovs() {
-  const ing = D.ingresos.filter(m => m.fecha.slice(0, 7) === YM);
-  const gas = D.gastos.filter(m => m.fecha.slice(0, 7) === YM);
-  const todos = [...ing, ...gas].sort((a, b) => b.fecha.localeCompare(a.fecha));
+  const todos = [...enMes(D.ingresos, YM), ...enMes(D.gastos, YM)].sort((a, b) => b.fecha.localeCompare(a.fecha) || b.row - a.row);
   const cats = [...new Set(todos.map(m => m.categoria).filter(Boolean))];
   const lista = FILTRO ? todos.filter(m => m.categoria === FILTRO) : todos;
   const filas = lista.map(m => {
-    const pos = m.tipo === 'ingreso';
-    return `<tr><td>${m.fecha}</td><td>${icono(m.categoria)} ${esc(m.concepto || m.categoria)}<div class="muted">${esc(m.categoria)}${m.asociado ? ' · ' + esc(m.asociado) : ''}</div></td>
-      <td class="${pos ? 'pos' : 'neg'}" style="font-weight:800">${pos ? '+' : '−'}${cop(Math.abs(m.monto)).replace('-', '')}</td>
+    const pos = m.tipo === 'ingreso' ? m.monto >= 0 : m.monto < 0;
+    return `<tr><td>${fmtFecha(m.fecha)}</td><td>${icono(m.categoria)} ${esc(m.concepto || m.categoria)}<div class="muted">${esc(m.categoria)}${m.asociado ? ' · ' + esc(m.asociado) : ''}</div></td>
+      <td class="${pos ? 'pos' : 'neg'}" style="font-weight:800">${pos ? '+' : '−'}${cop(Math.abs(m.monto))}</td>
       <td><button class="dl" data-del="${m.tipo}|${m.row}|${esc(m.concepto || m.categoria)}|${m.monto}">Eliminar</button></td></tr>`;
   }).join('');
   setView(`
-    <div class="card tilt"><div class="chips">
+    <div class="card"><div class="chips">
       <button class="chip ${!FILTRO ? 'on' : ''}" data-chip="">Todos</button>
       ${cats.map(c => `<button class="chip ${FILTRO === c ? 'on' : ''}" data-chip="${esc(c)}">${icono(c)} ${esc(c)}</button>`).join('')}
     </div>
@@ -759,7 +889,7 @@ function viewMovs() {
 function viewMetas() {
   const metas = D.metas.map(m => {
     const e = metaEstado(m);
-    return `<div class="mcard tilt"><div class="mi">🎯</div>
+    return `<div class="mcard"><div class="mi">🎯</div>
       <div class="body"><div class="hd"><b>${esc(m.nombre)}</b>${badge(e.estado)}</div>
       <div class="muted">Objetivo ${cop(m.objetivo)} · ahorrado ${cop(e.ahorrado)} · faltan ${cop(e.faltante)}</div>
       <div style="margin:8px 0">${barHtml(e.avance, e.avance >= 1 ? 'ok' : '')}</div>
@@ -769,7 +899,7 @@ function viewMetas() {
   }).join('') || '<p class="muted">Aún no tienes metas.</p>';
   const deudas = D.deudas.map(d => {
     const e = deudaEstado(d);
-    return `<div class="mcard tilt"><div class="mi">💳</div>
+    return `<div class="mcard"><div class="mi">💳</div>
       <div class="body"><div class="hd"><b>${esc(d.nombre)}</b>${badge(e.estado)}</div>
       <div class="muted">Saldo inicial ${cop(d.saldoInicial)} · pagado ${cop(e.pagado)} · pendiente ${cop(e.pendiente)}</div>
       <div style="margin:8px 0">${barHtml(e.avance, e.avance >= 1 ? 'ok' : '')}</div>
@@ -830,54 +960,71 @@ function catAcciones(c) {
   return ['Ahorro','Deudas','Ajustes'].includes(c.nombre) ? '<span class="muted">sistema</span>' : `<button class="dl" data-delcat="${esc(c.nombre)}">Eliminar</button>`;
 }
 
-/* ================= ASISTENTE (lenguaje natural + confirmación) ================= */
-let CHAT = [], PENDING = null, PEND = null;
+/* ================= ASISTENTE (lenguaje natural + confirmación) =================
+   Funciona con reglas en español, sin IA externa. Nunca guarda sin confirmación.
+   Un mensaje puede traer varios movimientos: se separa por comas, "también", "y", etc.
+   Fecha: la que digas en el mensaje; si no dices ninguna, pregunta.
+============================================================================ */
+let CHAT = [], PENDING = null, PEND = null, EXPLICA = '';
 const MESES_N = { enero:0, febrero:1, marzo:2, abril:3, mayo:4, junio:5, julio:6, agosto:7, septiembre:8, setiembre:8, octubre:9, noviembre:10, diciembre:11 };
-const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+const MES_RE = '(?:enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre)';
+const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+const escRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const isoD = d => d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
-const ymdN = (y, mo, d) => isoD(new Date(y, mo, d));
 const addChat = (r, t) => CHAT.push({ r: r, t: t });
+const ETIQ = { gasto: 'Gasto', ingreso: 'Ingreso', aporte: 'Aporte a meta', pago: 'Pago de deuda', ajuste: 'Ajuste' };
+
+/* Fecha válida (rechaza 31/02, día 0, etc.) */
+function ymdOk(y, mo, d) {
+  if (!(d >= 1 && d <= 31 && mo >= 0 && mo <= 11 && y >= 2000 && y <= 2100)) return null;
+  const f = new Date(y, mo, d);
+  return f.getMonth() === mo ? isoD(f) : null;
+}
 
 const SIN_GASTO = {
-  'Alimentación': ['mercado','supermercado','comida','almuerzo','cena','restaurante','domicilio','alimento','tienda','desayuno'],
+  'Alimentación': ['mercado','supermercado','comida','almuerzo','cena','restaurante','domicilio','alimento','desayuno','onces','tienda'],
   'Vivienda': ['arriendo','alquiler','administracion','predial','apartamento','hipoteca'],
-  'Transporte': ['uber','taxi','bus','pasaje','pasajes','transmilenio','peaje','transporte','parqueadero'],
-  'Gasolina': ['gasolina','combustible','acpm'],
-  'Servicios públicos': ['luz','energia','agua','gas natural','internet','celular','servicios','acueducto'],
-  'Salud': ['medico','salud','farmacia','droga','drogas','medicina','clinica','odontolog','consulta'],
-  'Entretenimiento': ['cine','salida','fiesta','bar','rumba','asado','entretenimiento','netflix','regalo'],
-  'Educación': ['curso','colegio','universidad','libro','libros','educacion','matricula'],
-  'Mantenimiento moto': ['moto','mecanico','revision','llanta','aceite'],
+  'Transporte': ['uber','taxi','bus','buseta','pasaje','transmilenio','peaje','transporte','parqueadero','metro'],
+  'Gasolina': ['gasolina','combustible','acpm','tanqueo','tanquee'],
+  'Servicios públicos': ['luz','energia','agua','gas natural','internet','celular','plan de datos','servicios','acueducto'],
+  'Salud': ['medico','salud','farmacia','droga','medicina','medicamento','clinica','odontolog','consulta','eps'],
+  'Entretenimiento': ['cine','salida','fiesta','bar','rumba','asado','entretenimiento','netflix','spotify','regalo','paseo'],
+  'Educación': ['curso','colegio','universidad','libro','educacion','matricula','semestre'],
+  'Mantenimiento moto': ['moto','mecanico','revision','llanta','aceite','repuesto'],
   'Gastos bancarios': ['banco','comision','cuota de manejo','cuota manejo','gmf','4x1000','bancario'],
   'Otros': []
 };
 const SIN_ING = {
-  'Salario': ['salario','sueldo','quincena','nomina'],
+  'Salario': ['salario','sueldo','quincena','nomina','prima'],
   'Independiente': ['honorarios','freelance','independiente','asesoria','consultoria'],
-  'Arriendo recibido': ['arriendo recibido','me pagaron arriendo'],
+  'Arriendo recibido': ['arriendo recibido','me pagaron arriendo','me pagaron el arriendo'],
   'Aguinaldo': ['aguinaldo'],
-  'Prestamos': ['prestamo','prestaron'],
+  'Prestamos': ['prestamo','prestaron','prestado','me devolvieron','me pagaron lo que'],
   'Otros ingresos': ['otro ingreso']
 };
+/* Palabra clave: corta = palabra completa; larga = inicio de palabra (pasaje -> pasajes) */
+const tieneClave = (n, w) => new RegExp('\\b' + escRe(w) + (w.length <= 4 ? '\\b' : '')).test(n);
 
-/* ---- Lectura de montos: 1.500.000 · 1,5 millones · 50 mil · 2 millones 500 mil · $350.000 ---- */
+/* ---- Montos: 1.500.000 · 1,5 millones · 50 mil · 2 millones 500 mil · $350.000 ---- */
+const DIA_RE = '\\d{1,2}(?![\\d.,])(?!\\s*(?:mil|millon|millones|k)\\b)';
 function quitarFechas(t) {
   return t
-    .replace(/\bayer\b|\bhoy\b/g, ' ')
-    .replace(/\b(el )?\d{1,2}\s+de\s+[a-z]+(\s+de\s+\d{4})?\b/g, ' ')
-    .replace(/\b\d{1,2}\/\d{1,2}(\/\d{2,4})?\b/g, ' ')
-    .replace(/\bel\s+\d{1,2}\b/g, ' ')
+    .replace(/\bantier\b|\bayer\b|\bhoy\b/g, ' ')
+    .replace(new RegExp('\\b(?:el\\s+)?\\d{1,2}\\s+de\\s+' + MES_RE + '(?:\\s+(?:de|del)\\s+\\d{4})?\\b', 'g'), ' ')
+    .replace(/\b\d{1,2}\/\d{1,2}(?:\/\d{2,4})?\b/g, ' ')
+    .replace(new RegExp('\\b(?:el|dia)\\s+' + DIA_RE, 'g'), ' ')
     .replace(/\b\d+\s+mes(es)?\b/g, ' ');
 }
 function parseAmount(texto) {
   const t = quitarFechas(norm(texto));
-  const re = /(\d{1,3}(?:[.,]\d{3})+|\d+(?:[.,]\d+)?)\s*(millones?|millon|mil|k)?/g;
+  const re = /(\d{1,3}(?:[.,]\d{3})+|\d+(?:[.,]\d+)?)\s*(millones?|millon|mil|k\b)?/g;
   let total = 0, m, found = false;
   while ((m = re.exec(t))) {
     found = true;
     const raw = m[1], unit = m[2] || '';
     let v;
     if (/^\d{1,3}([.,]\d{3})+$/.test(raw) && !unit) v = Number(raw.replace(/[.,]/g, ''));
+    else if (/^\d{1,3}(\.\d{3})+$/.test(raw)) v = Number(raw.replace(/\./g, ''));
     else v = Number(raw.replace(',', '.'));
     if (/^mill/.test(unit)) v *= 1e6;
     else if (unit === 'mil' || unit === 'k') v *= 1e3;
@@ -886,34 +1033,52 @@ function parseAmount(texto) {
   return found ? Math.round(total) : 0;
 }
 
-/* ---- Lectura de fechas: hoy · ayer · el 15 · 15 de noviembre · 15/11 · 15/11/2026 ---- */
+/* ---- Fechas: hoy · ayer · antier · el 15 · 15 de noviembre · 15/11 · 15/11/2026 ---- */
 function parseFecha(texto) {
   const t = norm(texto), hoy = new Date();
+  if (/\bantier\b|\bantes de ayer\b/.test(t)) { const d = new Date(hoy); d.setDate(d.getDate() - 2); return isoD(d); }
   if (/\bayer\b/.test(t)) { const d = new Date(hoy); d.setDate(d.getDate() - 1); return isoD(d); }
   if (/\bhoy\b/.test(t)) return hoyIso();
-  let m = t.match(/(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?/);
+  let m = t.match(/\b(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?\b/);
   if (m) {
     const y = m[3] ? (m[3].length === 2 ? 2000 + Number(m[3]) : Number(m[3])) : hoy.getFullYear();
-    return ymdN(y, Number(m[2]) - 1, Number(m[1]));
+    return ymdOk(y, Number(m[2]) - 1, Number(m[1]));
   }
-  m = t.match(/(\d{1,2}) de ([a-z]+)(?: de (\d{4}))?/);
-  if (m && MESES_N[m[2]] !== undefined) {
-    const y = m[3] ? Number(m[3]) : Number(YM.slice(0, 4));
-    return ymdN(y, MESES_N[m[2]], Number(m[1]));
-  }
-  m = t.match(/\bel (\d{1,2})\b/);
-  if (m) { const [y, mo] = YM.split('-').map(Number); return ymdN(y, mo - 1, Number(m[1])); }
+  m = t.match(new RegExp('\\b(\\d{1,2}) de (' + MES_RE + ')(?: (?:de|del) (\\d{4}))?'));
+  if (m) return ymdOk(m[3] ? Number(m[3]) : hoy.getFullYear(), MESES_N[m[2]], Number(m[1]));
+  m = t.match(new RegExp('\\b(?:el|dia) (' + DIA_RE + ')'));
+  if (m) { const [y, mo] = YM.split('-').map(Number); return ymdOk(y, mo - 1, Number(m[1])); }
   return null;
 }
 
-/* ---- Categorías y nombres ---- */
+/* ---- Tipo de movimiento ---- */
+function tipoMovimiento(n) {
+  if (/\bajuste\b|\bsobrante\b|\bfaltante\b/.test(n)) return 'ajuste';
+  if (/(abon|pagu|pague|\bpago\b|cuota)/.test(n) && /(deuda|tarjeta|credito|siste|cuota)/.test(n) && !/me pag/.test(n)) return 'pago';
+  if (/(aport|ahorr|guarde|\bmeta\b)/.test(n)) return 'aporte';
+  if (/(ingres|me pagaron|me pagan|me entro|me entraron|me llego|me llegaron|recib|consign|me deposit|cobre|honorarios|sueldo|salario|quincena|aguinaldo|me devolvieron|me prestaron)/.test(n)) return 'ingreso';
+  if (/(gast|pagu|pague|compr|almorc|mercad|cene|pagar|domicilio|factura|tanque)/.test(n)) return 'gasto';
+  return null;
+}
+function tipoDeRespuesta(t) {
+  const n = norm(t).trim();
+  if (/^(un |una |es |era |fue )?(gasto|gastos)\b/.test(n)) return 'gasto';
+  if (/^(un |una |es |era |fue )?(ingreso|ingresos)\b/.test(n)) return 'ingreso';
+  if (/^(un |una |es |era |fue )?(aporte|ahorro)\b/.test(n)) return 'aporte';
+  if (/^(un |una |es |era |fue )?(pago|abono)\b/.test(n)) return 'pago';
+  if (/^(un |una |es |era |fue )?ajuste\b/.test(n)) return 'ajuste';
+  return tipoMovimiento(n);
+}
+
+/* ---- Categorías: el nombre que escribas manda; si no, palabras clave ---- */
 function findCategoria(t, tipo) {
   const n = norm(t);
-  const cands = tipo === 'ingreso' ? ingCats() : gastosOp();
-  for (const c of cands) if (n.includes(norm(c.nombre))) return c.nombre;
+  const cands = tipo === 'ingreso' ? ingCatsReg() : gastosOp();
+  const genericas = ['Otros', 'Otros ingresos'];
+  for (const c of cands) if (!genericas.includes(c.nombre) && new RegExp('\\b' + escRe(norm(c.nombre)) + '\\b').test(n)) return { nombre: c.nombre, explicita: true };
   const mapa = tipo === 'ingreso' ? SIN_ING : SIN_GASTO;
   for (const k of Object.keys(mapa)) {
-    if (cands.some(c => c.nombre === k) && mapa[k].some(w => n.includes(w))) return k;
+    if (cands.some(c => c.nombre === k) && mapa[k].some(w => tieneClave(n, w))) return { nombre: k, explicita: false };
   }
   return null;
 }
@@ -922,48 +1087,152 @@ function findNamed(t, lista) {
   for (const it of lista) { const nn = norm(it.nombre); if (nn && n.includes(nn)) return it; }
   for (const it of lista) {
     const palabras = norm(it.nombre).split(/\s+/).filter(w => w.length > 3);
-    if (palabras.some(w => n.includes(w))) return it;
+    if (palabras.some(w => new RegExp('\\b' + escRe(w)).test(n))) return it;
   }
   return null;
 }
-function conceptoDe(t) {
-  let s = String(t).replace(/\$?\s*\d[\d.,]*\s*(millones?|mill[oó]n|mil|k)?/gi, ' ').replace(/\b(ayer|hoy)\b/gi, ' ');
-  const m = s.match(/\b(?:por|concepto|en|de|para)\s+(.+)$/i);
-  let c = m ? m[1] : '';
-  c = c.replace(/^(por|de|en|para)\s+/i, '').replace(/\s+/g, ' ').trim();
-  c = c.replace(/\b(el|la|los|las|un|una)$/i, '').trim();
-  return c ? c.charAt(0).toUpperCase() + c.slice(1, 60) : '';
+
+/* ---- Concepto: quita montos, fechas y palabras de relleno ---- */
+const VERBOS = new Set(['ingresaron','ingreso','ingrese','ingresar','ingresa','entraron','entro','llego','llegaron','pagaron','pagan','recibi','recibo','gaste','gasto','gastos','compre','pague','pagar','agrega','agregar','agregalos','agregalo','agregame','anota','anotar','anotalo','registra','registrar','registralo','registrame','vas','voy','fue','fueron','tambien','ademas','sumale','pon','ponme','me','hice','tuve','di','gastado','aporte','aporta','abone','abono','metele','mete','consignaron','depositaron','almorce','cene','tanquee']);
+const RELLENO = new Set(['a','al','de','del','el','la','los','las','en','por','para','que','y','un','una','unos','unas','con','mi','mis','concepto','otro','otra','otros','es','era','se','lo','le','les','eso','esto','pesos','plata','valor','monto','total','como','o','todo','toda','todos','todas','esto','ese','esa']);
+function conceptoDe(texto, quitar) {
+  let s = String(texto)
+    .replace(/\b\d{1,2}\/\d{1,2}(?:\/\d{2,4})?\b/g, ' ')
+    .replace(new RegExp('\\b(?:el\\s+)?\\d{1,2}\\s+de\\s+' + MES_RE + '(?:\\s+(?:de|del)\\s+\\d{4})?', 'gi'), ' ')
+    .replace(new RegExp('\\$?\\s*\\d[\\d.,]*\\s*(millones|millón|millon|mil|k)?\\b', 'gi'), ' ')
+    .replace(/\b(antier|ayer|hoy)\b/gi, ' ')
+    .replace(new RegExp('\\b(el|del?|dia)\\s+' + MES_RE + '\\b', 'gi'), ' ')
+    .replace(new RegExp('\\b' + MES_RE + '\\b', 'gi'), ' ')
+    .replace(/[¿?¡!"]/g, ' ');
+  let w = s.split(/\s+/).filter(Boolean).filter(x => !VERBOS.has(norm(x).replace(/[.,;:]/g, '')));
+  if (quitar) { const q = norm(quitar); w = w.filter(x => norm(x).replace(/[.,;:]/g, '') !== q); }
+  const limpio = x => norm(x).replace(/[.,;:]/g, '');
+  while (w.length && RELLENO.has(limpio(w[0]))) w.shift();
+  while (w.length && RELLENO.has(limpio(w[w.length - 1]))) w.pop();
+  const c = w.join(' ').replace(/[.,;:]+$/, '').trim();
+  return c ? (c.charAt(0).toUpperCase() + c.slice(1)).slice(0, 60) : '';
+}
+
+/* ---- Separar un mensaje en movimientos ---- */
+function segmentar(texto) {
+  let t = String(texto).normalize('NFC');
+  let n = norm(t);
+  if (n.length !== t.length) t = n;
+  const corte = /\s*;\s*|\s*,(?!\d)\s*|\.\s+|\s+(?:tambien|ademas|luego|despues|aparte)\b\s*|\s+y\s+(?=\$?\d|otro|otra|gast|pagu|compr|me\s|ingres|recib|aport|abon|tanque)/g;
+  const piezas = [];
+  let ini = 0, m;
+  while ((m = corte.exec(n))) { piezas.push(t.slice(ini, m.index)); ini = m.index + m[0].length; if (!m[0].length) corte.lastIndex++; }
+  piezas.push(t.slice(ini));
+  const ps = piezas.map(x => x.trim()).filter(x => x && /[a-z0-9]/i.test(norm(x)))
+    .map(x => ({ texto: x, monto: parseAmount(x), tipo: tipoMovimiento(norm(x)) }));
+  // Une las piezas sin monto con su vecina
+  const out = [];
+  ps.forEach((p, i) => {
+    if (p.monto > 0) {
+      if (out.length && out[out.length - 1].espera) {
+        const prev = out.pop();
+        out.push({ texto: prev.texto + ' ' + p.texto, monto: p.monto, tipo: p.tipo || prev.tipo });
+      } else out.push(p);
+      return;
+    }
+    const sig = ps[i + 1];
+    const vaAdelante = !out.length || (p.tipo && sig && sig.monto > 0 && !sig.tipo);
+    if (vaAdelante) out.push({ texto: p.texto, monto: 0, tipo: p.tipo, espera: true });
+    else { const prev = out[out.length - 1]; prev.texto += ' ' + p.texto; if (!prev.tipo) prev.tipo = p.tipo; }
+  });
+  return out.filter(x => !x.espera || x.monto > 0);
+}
+
+/* ---- Construye la propuesta de movimientos ---- */
+function construirItems(texto) {
+  const segs = segmentar(texto);
+  const fechaGlobal = parseFecha(texto);
+  let tipoPrev = null;
+  return segs.map(s => {
+    const n = norm(s.texto);
+    const tipo = s.tipo || tipoPrev;
+    if (tipo) tipoPrev = tipo;
+    const it = { tipo: tipo, monto: s.monto, fecha: parseFecha(s.texto) || fechaGlobal, origen: s.texto, categoria: '', asociado: '', concepto: '' };
+    completarItem(it);
+    return it;
+  });
+}
+function completarItem(it) {
+  const n = norm(it.origen);
+  let quitar = '';
+  if (it.tipo === 'gasto' || it.tipo === 'ingreso') {
+    const c = findCategoria(it.origen, it.tipo);
+    it.categoria = c ? c.nombre : (it.tipo === 'gasto' ? 'Otros' : 'Otros ingresos');
+    if (c && c.explicita) quitar = c.nombre.split(' ')[0];
+  } else { it.categoria = ''; }
+  if (it.tipo === 'aporte' || it.tipo === 'pago') {
+    const lista = it.tipo === 'pago' ? D.deudas : D.metas;
+    const f = findNamed(it.origen, lista) || (lista.length === 1 ? lista[0] : null);
+    it.asociado = f ? f.nombre : '';
+  } else it.asociado = '';
+  if (it.tipo === 'ajuste') {
+    const neg = /(negativ|faltante|falta|menos|resta|reduc|baj)/.test(n);
+    it.monto = (neg ? -1 : 1) * Math.abs(it.monto);
+  } else it.monto = Math.abs(it.monto);
+  it.concepto = conceptoDe(it.origen, quitar);
+}
+
+/* Revisa qué falta y pregunta; si no falta nada, deja la propuesta lista para confirmar */
+function proponer(items, reemplazo) {
+  if (!items.length) return { texto: 'No encontré ningún monto. Escribe, por ejemplo: "gasté 50 mil en mercado hoy".' };
+  const sinTipo = items.filter(i => !i.tipo);
+  if (sinTipo.length) {
+    PEND = { need: 'tipo', items: items };
+    return { texto: (sinTipo.length === 1 ? 'Detecté ' + cop(sinTipo[0].monto) : 'Detecté ' + sinTipo.length + ' montos (' + sinTipo.map(i => cop(i.monto)).join(', ') + ')') + ' sin saber qué son. ¿Es un gasto, un ingreso, un aporte a una meta o un pago de deuda?', opciones: ['Gasto', 'Ingreso', 'Aporte', 'Pago de deuda'] };
+  }
+  const faltaLista = items.find(i => (i.tipo === 'aporte' && !D.metas.length) || (i.tipo === 'pago' && !D.deudas.length));
+  if (faltaLista) return { texto: faltaLista.tipo === 'pago' ? 'Primero crea la deuda. Ejemplo: "Crea deuda Tarjeta de 2 millones".' : 'Primero crea la meta. Ejemplo: "Crea meta Viaje de 3 millones en 6 meses".' };
+  if (items.some(i => !i.fecha)) {
+    PEND = { need: 'fecha', items: items };
+    return { texto: (items.length > 1 ? 'Entendí ' + items.length + ' movimientos' : 'Entendí el movimiento') + ', pero no me dijiste la fecha. ¿Qué fecha ' + (items.length > 1 ? 'les' : 'le') + ' pongo? Escribe por ejemplo "hoy", "ayer", "el 15" o "15/12".', opciones: ['Hoy', 'Ayer'] };
+  }
+  EXPLICA = 'Así leí tu mensaje:\n' + items.map(i => `• ${cop(i.monto)} → ${ETIQ[i.tipo].toLowerCase()}${i.categoria ? ' en ' + i.categoria : ''}${i.asociado ? ' a ' + i.asociado : ''}, porque escribiste: "${i.origen.trim()}"`).join('\n');
+  PENDING = { items: items };
+  const pre = reemplazo ? 'Reemplacé la propuesta anterior. ' : '';
+  return { texto: pre + (items.length > 1 ? `Entendí **${items.length} movimientos**. Revísalos, corrige la categoría si hace falta y confirma:` : 'Revisa lo que voy a registrar y confirma:'), conservar: true };
+}
+
+function descItem(i) {
+  const destino = i.tipo === 'ajuste' ? (i.monto < 0 ? 'faltante' : 'sobrante') : (i.categoria || i.asociado || 'sin asignar');
+  return `${ETIQ[i.tipo]} de ${cop(Math.abs(i.monto))} · ${destino} · ${fmtFecha(i.fecha)}${i.concepto ? ' · "' + i.concepto + '"' : ''}`;
 }
 
 /* ---- Respuestas de consulta ---- */
 function bienvenida() {
-  return 'Hola 👋 Soy tu asistente financiero. Puedo registrar movimientos, crear metas y deudas, cambiar límites y responder cómo vas.\n\nTe muestro siempre lo que voy a guardar y tú confirmas. Escribe "ayuda" para ver ejemplos.';
+  return 'Hola 👋 Soy tu asistente financiero. Puedo registrar uno o varios movimientos en un mismo mensaje, crear metas y deudas, cambiar límites y responder cómo vas.\n\nSiempre te muestro lo que voy a guardar y tú confirmas. Escribe "ayuda" para ver ejemplos.';
 }
 function ayudaTxt() {
-  return '**Ejemplos que entiendo:**\n• "Gasté 50 mil en mercado ayer"\n• "Registra ingreso de 1.500.000 por salario"\n• "Aporte de 300 mil a Paseo a sincelejo"\n• "Pagué 200 mil de la tarjeta"\n• "Crea meta Viaje a Cartagena de 3 millones en 6 meses"\n• "Crea deuda Préstamo banco de 2 millones"\n• "Crea categoría Mascotas de gasto con límite 200 mil"\n• "Cambia la meta de ahorro a 1,5 millones"\n• "Pon límite de Transporte en 300 mil"\n• "Elimina el último gasto"\n\n**Preguntas:** "¿Cuánto saldo tengo?", "¿Cuánto puedo gastar?", "¿Cómo van mis gastos?", "¿Cómo voy este mes?", "¿Qué metas tengo?", "¿Qué deudas tengo?", "¿Qué límites estoy pasando?", "¿Cómo va la proyección?"';
+  return '**Ejemplos que entiendo:**\n• "Gasté 50 mil en mercado hoy"\n• "Hoy me ingresaron 100.000 de un préstamo, también gasté 7.600 en pasajes y 10.000 en entretenimiento"\n• "Registra ingreso de 1.500.000 por salario el 15"\n• "Aporte de 300 mil a Paseo a sincelejo ayer"\n• "Pagué 200 mil de la tarjeta hoy"\n• "Ajuste faltante de 5 mil hoy"\n• "Crea meta Viaje a Cartagena de 3 millones en 6 meses"\n• "Crea deuda Préstamo banco de 2 millones"\n• "Crea categoría Mascotas de gasto con límite 200 mil"\n• "Cambia la meta de ahorro a 1,5 millones"\n• "Pon límite de Transporte en 300 mil"\n• "Elimina el último gasto"\n\nSi no dices la fecha, te la pregunto. Si escribes "¿por qué?", te explico cómo leí tu mensaje.\n\n**Preguntas:** "¿Cuánto saldo tengo?", "¿Cuánto puedo gastar?", "¿Cómo van mis gastos?", "¿Cómo voy este mes?", "¿Qué metas tengo?", "¿Qué deudas tengo?", "¿Qué límites estoy pasando?", "¿Cómo va la proyección?"';
 }
 function saldoTxt() {
   const c = calc(YM), real = (D.config.saldoCuenta || 0) + (D.config.efectivo || 0);
-  if (!D.config.saldoCuenta && !D.config.efectivo) return 'Aún no has registrado tu saldo real. Dime, por ejemplo: "Mi saldo en cuenta es 900 mil".\n\nSegún la app, tu saldo al cierre es ' + cop(c.saldo) + '.';
+  if (!saldoRealCargado()) return 'Aún no has registrado tu saldo real. Dime, por ejemplo: "Mi saldo en cuenta es 900 mil".\n\n**Saldo según la app:** ' + cop(c.saldo) + '\n**Para gastar este mes:** ' + cop(c.disponible);
   const dif = real - c.saldo;
   return `**Saldo real (cuenta + efectivo):** ${cop(real)}\n**Saldo según la app:** ${cop(c.saldo)}\n**Diferencia:** ${cop(dif)}\n**Para gastar este mes:** ${cop(c.disponible)}\n` + (Math.abs(dif) < 1 ? 'Tu saldo cuadra con la app.' : 'Hay diferencia: revisa el cuadre o regístrala como ajuste.');
 }
 function disponibleTxt() {
   const c = calc(YM);
-  return `**Puedes gastar hasta ${cop(Math.max(0, c.gastoMax))}** este mes para cumplir tu meta de ${cop(c.meta)}.\nYa llevas ${cop(c.gastosSinAhorro)} sin contar aportes.\n**Te quedan ${cop(c.disponible)}**${c.disponible < 0 ? ', te pasaste.' : '.'}`;
+  return `**Te quedan ${cop(c.disponible)} para gastar** en ${mesTexto(YM)}${c.disponible < 0 ? ' (te pasaste).' : '.'}\n` +
+    `Disponible total: ${cop(c.gastoMax)} = arrastre ${cop(c.arrastre)} + ingresos ${cop(c.ingReal)}${c.ajusteMes ? ' + ajustes ' + cop(c.ajusteMes) : ''} − apartado para la meta ${cop(c.apartado)}.\nYa gastaste ${cop(c.gastosMes)}.` +
+    (c.ingReal === 0 ? `\nAún no hay ingresos este mes: cuando entren se apartarán hasta ${cop(c.meta)} para tu ahorro.` : '');
 }
 function gastosTxt() {
   const c = calc(YM);
   const top = gastosOp().map(x => ({ n: x.nombre, v: c.porCat[x.nombre] || 0 })).filter(x => x.v > 0).sort((a, b) => b.v - a.v).slice(0, 5);
   if (!top.length) return 'Este mes aún no tienes gastos registrados.';
-  return `**Gastos de ${mesTexto(YM)}:** ${cop(c.totGas)} (${pct(c.totIng ? c.totGas / c.totIng : 0)} de tus ingresos)\n` +
+  return `**Gastos de ${mesTexto(YM)}:** ${cop(c.gastosMes)}${c.ingReal > 0 ? ' (' + pct(c.gastosMes / c.ingReal) + ' de tus ingresos)' : ', pagados con lo que traías del mes anterior'}\n` +
     top.map(x => `• ${icono(x.n)} ${x.n}: ${cop(x.v)}`).join('\n');
 }
 function ingresosTxt() {
   const c = calc(YM);
-  const lista = Object.keys(c.ingCat).map(k => ({ n: k, v: c.ingCat[k] })).filter(x => x.v > 0);
-  let txt = `**Ingresos de ${mesTexto(YM)}:** ${cop(c.totIng)}`;
-  if (c.totIng < c.esperado) txt += `\nTu ingreso esperado es ${cop(c.esperado)}; te faltan ${cop(c.esperado - c.totIng)} por registrar.`;
+  const lista = ingCatsReg().map(k => ({ n: k.nombre, v: c.ingCat[k.nombre] || 0 })).filter(x => x.v > 0);
+  let txt = `**Ingresos de ${mesTexto(YM)}:** ${cop(c.ingReal)}`;
+  if (c.ingReal < c.esperado) txt += `\nTu ingreso esperado es ${cop(c.esperado)}; te faltan ${cop(c.esperado - c.ingReal)} por registrar.`;
   if (lista.length) txt += '\n' + lista.map(x => `• ${icono(x.n)} ${x.n}: ${cop(x.v)}`).join('\n');
   return txt;
 }
@@ -977,12 +1246,11 @@ function metasTxt() {
 function deudasTxt() {
   if (!D.deudas.length) return 'No tienes deudas registradas.';
   const lista = D.deudas.map(d => ({ d: d, e: deudaEstado(d) }));
-  const tot = sumN(lista.map(x => x.e.pendiente));
-  return `**Deudas pendientes en total:** ${cop(tot)}\n` + lista.map(x => `💳 ${x.d.nombre}: pendiente ${cop(x.e.pendiente)} (${pct(x.e.avance)} pagado)`).join('\n');
+  return `**Deudas pendientes en total:** ${cop(sumN(lista.map(x => x.e.pendiente)))}\n` + lista.map(x => `💳 ${x.d.nombre}: pendiente ${cop(x.e.pendiente)} (${pct(x.e.avance)} pagado)`).join('\n');
 }
 function analisisTxt() {
   const c = calc(YM), items = asesor(c).slice(0, 4);
-  return `**Resumen de ${mesTexto(YM)}**\nIngresos ${cop(c.totIng)} · Gastos ${cop(c.totGas)} · Utilidad ${cop(c.utilidad)}\n` +
+  return `**Resumen de ${mesTexto(YM)}**\nIngresos ${cop(c.ingReal)} · Gastos ${cop(c.gastosMes)} · Ahorro ${ahorroTxt(c)} · Para gastar ${cop(c.disponible)}\n` +
     items.map(a => `• ${a.t}: ${a.x}`).join('\n');
 }
 function limitesTxt() {
@@ -995,69 +1263,14 @@ function limitesTxt() {
 }
 function proyeccionTxt() {
   if (YM !== ymNow()) return 'La proyección solo aplica al mes actual. Cambia el mes a ' + mesTexto(ymNow()) + '.';
-  const c = calc(YM), hoy = new Date().getDate(), dias = diasDelMes(YM);
-  const proy = c.gastosSinAhorro / Math.max(1, hoy) * dias;
-  return `Con tu ritmo actual cerrarías el mes con ${cop(proy)} de gasto (sin ahorro).\nTu máximo es ${cop(Math.max(0, c.gastoMax))}. ` +
-    (proy > c.gastoMax ? `Vas a pasarte por ${cop(proy - c.gastoMax)}.` : 'Vas dentro del máximo.');
+  const c = calc(YM), hoy = new Date().getDate(), dias = diasDelMes(YM), restantes = dias - hoy + 1;
+  const proy = c.gastosMes / Math.max(1, hoy) * dias;
+  return `A tu ritmo actual cerrarías el mes con ${cop(proy)} de gasto.\nDisponible total del mes: ${cop(c.gastoMax)}. ` +
+    (c.disponible <= 0 ? 'Ya no te queda disponible este mes.' : proy > c.gastoMax ? `A este ritmo te pasarías por ${cop(proy - c.gastoMax)}. Gasta máximo ${cop(c.disponible / restantes)} por día.` : `Vas dentro. Puedes gastar en promedio ${cop(c.disponible / restantes)} por día.`);
 }
 
-/* ---- Tipo de movimiento según la frase ---- */
-function tipoMovimiento(n) {
-  if (/\bajuste\b/.test(n)) return 'ajuste';
-  if (/(abon|pagu|pague|pago)/.test(n) && /(deuda|tarjeta|credito|prestamo|siste|cuota)/.test(n)) return 'pago';
-  if (/(aport|ahorr|guard|meta)/.test(n)) return 'aporte';
-  if (/(ingres|me pagaron|me pagan|me entro|me entraron|me llego|me llegaron|recib|consign|deposit|cobr|honorarios|sueldo|salario|quincena|aguinaldo)/.test(n)) return 'ingreso';
-  if (/(gast|gaste|pagu|pague|compr|almorc|mercad|cene|pagar|domicilio|factura)/.test(n)) return 'gasto';
-  return null;
-}
-
-/* ---- Constructores de acciones (siempre piden confirmación) ---- */
-function accionConfig(obj, desc, hecho) {
-  return { texto: 'Revisa lo que voy a cambiar:', accion: { desc: desc, run: () => rpc('apiSaveConfig', PIN, obj), hecho: hecho } };
-}
-function accionMovimiento(t, tipo, monto, asocPreset) {
-  const n = norm(t);
-  const fecha = parseFecha(t) || hoyIso();
-  const concepto = conceptoDe(t);
-  if (tipo === 'ajuste') {
-    const signo = /(negativ|menos|resta|reduc|baj)/.test(n) ? -1 : 1;
-    const valor = signo * monto;
-    return { texto: 'Revisa el ajuste:', accion: { desc: `Registrar ajuste de ${cop(valor)} el ${fecha}${concepto ? ' · ' + concepto : ''}`,
-      run: async () => { await rpc('apiAddMovement', PIN, { tipo: 'ajuste', fecha: fecha, monto: valor, concepto: concepto || 'Ajuste de cuadre' }); YM = fecha.slice(0, 7); },
-      hecho: 'ajuste registrado' } };
-  }
-  let categoria = '', asociado = '';
-  if (tipo === 'gasto' || tipo === 'ingreso') categoria = findCategoria(t, tipo) || (tipo === 'gasto' ? 'Otros' : 'Otros ingresos');
-  if (tipo === 'pago' || tipo === 'aporte') {
-    const lista = tipo === 'pago' ? D.deudas : D.metas;
-    if (!lista.length) return { texto: tipo === 'pago' ? 'Primero crea la deuda: "Crea deuda Tarjeta de 2 millones".' : 'Primero crea la meta: "Crea meta Viaje de 3 millones en 6 meses".' };
-    const it = asocPreset || findNamed(t, lista) || (lista.length === 1 ? lista[0] : null);
-    if (!it) {
-      PEND = { need: 'asociado', tipo: tipo, monto: monto, t: t };
-      return { texto: `¿A cuál ${tipo === 'pago' ? 'deuda' : 'meta'} corresponde? Opciones: ${lista.map(x => x.nombre).join(', ')}.` };
-    }
-    asociado = it.nombre;
-  }
-  const etiqueta = { gasto: 'Gasto', ingreso: 'Ingreso', aporte: 'Aporte a meta', pago: 'Pago de deuda' }[tipo];
-  const destino = categoria || asociado;
-  const payload = { tipo: tipo, fecha: fecha, monto: monto, concepto: concepto, categoria: categoria, asociado: asociado };
-  return { texto: 'Revisa lo que voy a registrar:', accion: {
-    desc: `${etiqueta} de ${cop(monto)} · ${destino} · ${fecha}${concepto ? ' · "' + concepto + '"' : ''}`,
-    run: async () => { await rpc('apiAddMovement', PIN, payload); YM = fecha.slice(0, 7); },
-    hecho: etiqueta.toLowerCase() + ' registrado' } };
-}
-function crearMetaFinal(datos, objetivo) {
-  return { texto: 'Revisa la meta:', accion: {
-    desc: `Crear meta "${datos.nombre}" por ${cop(objetivo)} con fecha límite ${datos.limite}`,
-    run: () => rpc('apiAddMeta', PIN, { nombre: datos.nombre, objetivo: objetivo, inicio: hoyIso(), limite: datos.limite }),
-    hecho: 'meta creada' } };
-}
-function crearDeudaFinal(datos, saldo) {
-  return { texto: 'Revisa la deuda:', accion: {
-    desc: `Crear deuda "${datos.nombre}" con saldo de ${cop(saldo)}`,
-    run: () => rpc('apiAddDeuda', PIN, { nombre: datos.nombre, saldoInicial: saldo, fecha: hoyIso() }),
-    hecho: 'deuda creada' } };
-}
+/* ---- Acciones simples (configuración, crear, eliminar) ---- */
+function accion(texto, desc, run, hecho) { PENDING = { desc: desc, run: run, hecho: hecho }; return { texto: texto, conservar: true }; }
 function crearMeta(t, monto) {
   const m = t.match(/meta\s+(?:de\s+|para\s+|llamada\s+)?(.+?)(?=\s+(?:de|por|en|hasta|para)\s+(?:\$?\d|fin|el\s)|\s+\$?\d|$)/i);
   const nombre = m ? m[1].trim() : '';
@@ -1065,10 +1278,14 @@ function crearMeta(t, monto) {
   const hoy = new Date(), mes = norm(t).match(/en\s+(\d+)\s+mes/);
   let limite;
   if (mes) limite = isoD(new Date(hoy.getFullYear(), hoy.getMonth() + Number(mes[1]), hoy.getDate()));
-  else if (/fin de (ano|año)/.test(norm(t))) limite = hoy.getFullYear() + '-12-31';
+  else if (/fin de ano/.test(norm(t))) limite = hoy.getFullYear() + '-12-31';
   else limite = parseFecha(t) || isoD(new Date(hoy.getFullYear() + 1, hoy.getMonth(), hoy.getDate()));
   if (!monto) { PEND = { need: 'objetivo', datos: { nombre: nombre, limite: limite } }; return { texto: `¿Cuál es el monto objetivo para "${nombre}"?` }; }
   return crearMetaFinal({ nombre: nombre, limite: limite }, monto);
+}
+function crearMetaFinal(datos, objetivo) {
+  return accion('Revisa la meta:', `Crear meta "${datos.nombre}" por ${cop(objetivo)} con fecha límite ${fmtFecha(datos.limite)}`,
+    () => rpc('apiAddMeta', PIN, { nombre: datos.nombre, objetivo: objetivo, inicio: hoyIso(), limite: datos.limite }), 'meta creada');
 }
 function crearDeuda(t, monto) {
   const m = t.match(/deuda\s+(?:de\s+|con\s+|llamada\s+)?(.+?)(?=\s+(?:de|por|con)\s+\$?\d|\s+\$?\d|$)/i);
@@ -1077,63 +1294,72 @@ function crearDeuda(t, monto) {
   if (!monto) { PEND = { need: 'saldo', datos: { nombre: nombre } }; return { texto: `¿Cuál es el saldo de "${nombre}"?` }; }
   return crearDeudaFinal({ nombre: nombre }, monto);
 }
+function crearDeudaFinal(datos, saldo) {
+  return accion('Revisa la deuda:', `Crear deuda "${datos.nombre}" con saldo de ${cop(saldo)}`,
+    () => rpc('apiAddDeuda', PIN, { nombre: datos.nombre, saldoInicial: saldo, fecha: hoyIso() }), 'deuda creada');
+}
 function crearCategoria(t, monto) {
-  const m = t.match(/categor[ií]a\s+(?:de\s+(?:gasto|ingreso)\s+)?(?:llamada\s+)?(.+?)(?=\s+(?:de\s+limite|con\s+limite|limite)\b|\s+(?:de|con)\s+\$?\d|\s+\$?\d|$)/i);
+  const m = t.match(/categor[ií]a\s+(?:de\s+(?:gasto|ingreso)\s+)?(?:llamada\s+)?(.+?)(?=\s+(?:de\s+l[ií]mite|con\s+l[ií]mite|l[ií]mite)\b|\s+(?:de|con)\s+\$?\d|\s+\$?\d|$)/i);
   const nombre = m ? m[1].trim().replace(/\s+de\s+(gasto|ingreso)$/i, '') : '';
   if (!nombre) return { texto: '¿Cómo se llama la categoría? Por ejemplo: "Crea categoría Mascotas de gasto con límite 200 mil".' };
   const tipo = /de ingreso/i.test(t) ? 'ingreso' : 'gasto';
   const limite = tipo === 'gasto' ? (monto || 0) : 0;
-  return { texto: 'Revisa la categoría:', accion: {
-    desc: `Crear categoría de ${tipo} "${nombre}"` + (tipo === 'gasto' ? ` con límite de ${cop(limite)}` : ''),
-    run: () => rpc('apiAddCategoria', PIN, { tipo: tipo, nombre: nombre, limite: limite }),
-    hecho: 'categoría creada' } };
+  return accion('Revisa la categoría:', `Crear categoría de ${tipo} "${nombre}"` + (tipo === 'gasto' ? ` con límite de ${cop(limite)}` : ''),
+    () => rpc('apiAddCategoria', PIN, { tipo: tipo, nombre: nombre, limite: limite }), 'categoría creada');
 }
 function eliminar(t) {
   const n = norm(t);
   if (/(ultimo|ultima)/.test(n)) {
     const tipo = tipoMovimiento(n) || 'gasto';
     let lista, label, tipoDel;
-    if (tipo === 'ingreso') { lista = D.ingresos.filter(m => m.fecha.slice(0, 7) === YM); label = 'ingreso'; tipoDel = 'ingreso'; }
-    else if (tipo === 'aporte') { lista = D.gastos.filter(m => m.fecha.slice(0, 7) === YM && m.categoria === 'Ahorro'); label = 'aporte'; tipoDel = 'gasto'; }
-    else if (tipo === 'pago') { lista = D.gastos.filter(m => m.fecha.slice(0, 7) === YM && m.categoria === 'Deudas'); label = 'pago de deuda'; tipoDel = 'gasto'; }
-    else { lista = D.gastos.filter(m => m.fecha.slice(0, 7) === YM && m.categoria !== 'Ahorro' && m.categoria !== 'Deudas'); label = 'gasto'; tipoDel = 'gasto'; }
+    if (tipo === 'ingreso') { lista = enMes(D.ingresos, YM).filter(m => m.categoria !== 'Ajustes'); label = 'ingreso'; tipoDel = 'ingreso'; }
+    else if (tipo === 'aporte') { lista = enMes(D.gastos, YM).filter(m => m.categoria === 'Ahorro'); label = 'aporte'; tipoDel = 'gasto'; }
+    else if (tipo === 'pago') { lista = enMes(D.gastos, YM).filter(m => m.categoria === 'Deudas'); label = 'pago de deuda'; tipoDel = 'gasto'; }
+    else { lista = enMes(D.gastos, YM).filter(m => !SISTEMA.includes(m.categoria)); label = 'gasto'; tipoDel = 'gasto'; }
     if (!lista.length) return { texto: `No hay ${label}s registrados en ${mesTexto(YM)}.` };
     const ult = lista.reduce((a, b) => (b.row > a.row ? b : a));
-    return { texto: 'Revisa qué voy a eliminar:', accion: {
-      desc: `Eliminar ${label} de ${cop(ult.monto)} del ${ult.fecha} (${ult.concepto || ult.categoria})`,
-      run: () => rpc('apiDeleteMovement', PIN, tipoDel, ult.row), hecho: label + ' eliminado' } };
+    return accion('Revisa qué voy a eliminar:', `Eliminar ${label} de ${cop(ult.monto)} del ${fmtFecha(ult.fecha)} (${ult.concepto || ult.categoria})`,
+      () => rpc('apiDeleteMovement', PIN, tipoDel, ult.row), label + ' eliminado');
   }
   if (/\bmeta\b/.test(n)) {
-    const it = findNamed(t, D.metas);
+    const it = findNamed(t.replace(/\bmeta\b/i, ''), D.metas);
     if (!it) return { texto: 'No encontré esa meta. Metas: ' + (D.metas.map(x => x.nombre).join(', ') || 'ninguna') + '.' };
-    return { texto: 'Revisa qué voy a eliminar:', accion: { desc: `Eliminar la meta "${it.nombre}" (los aportes se conservan)`, run: () => rpc('apiDeleteItem', PIN, 'Metas', it.row), hecho: 'meta eliminada' } };
+    return accion('Revisa qué voy a eliminar:', `Eliminar la meta "${it.nombre}" (los aportes se conservan)`, () => rpc('apiDeleteItem', PIN, 'Metas', it.row), 'meta eliminada');
   }
   if (/\bdeuda\b/.test(n)) {
-    const it = findNamed(t, D.deudas);
+    const it = findNamed(t.replace(/\bdeuda\b/i, ''), D.deudas);
     if (!it) return { texto: 'No encontré esa deuda. Deudas: ' + (D.deudas.map(x => x.nombre).join(', ') || 'ninguna') + '.' };
-    return { texto: 'Revisa qué voy a eliminar:', accion: { desc: `Eliminar la deuda "${it.nombre}" (los pagos se conservan)`, run: () => rpc('apiDeleteItem', PIN, 'Deudas', it.row), hecho: 'deuda eliminada' } };
+    return accion('Revisa qué voy a eliminar:', `Eliminar la deuda "${it.nombre}" (los pagos se conservan)`, () => rpc('apiDeleteItem', PIN, 'Deudas', it.row), 'deuda eliminada');
   }
   if (/\bcategoria\b/.test(n)) {
-    const cat = D.categorias.find(c => n.includes(norm(c.nombre)) && !['Ahorro', 'Deudas', 'Ajustes'].includes(c.nombre));
+    const cat = D.categorias.find(c => n.includes(norm(c.nombre)) && !SISTEMA.includes(c.nombre));
     if (!cat) return { texto: 'No encontré esa categoría. Dime su nombre exacto.' };
-    return { texto: 'Revisa qué voy a eliminar:', accion: { desc: `Eliminar la categoría "${cat.nombre}" (solo si no tiene movimientos)`, run: () => rpc('apiDeleteCategoria', PIN, cat.nombre), hecho: 'categoría eliminada' } };
+    return accion('Revisa qué voy a eliminar:', `Eliminar la categoría "${cat.nombre}" (solo si no tiene movimientos)`, () => rpc('apiDeleteCategoria', PIN, cat.nombre), 'categoría eliminada');
   }
   return { texto: '¿Qué quieres eliminar? Por ejemplo: "elimina el último gasto", "elimina la meta X" o "elimina la categoría X".' };
 }
 
-/* ---- Interpretación principal ---- */
+/* ---- Respuestas a preguntas pendientes ---- */
 function resolverPendiente(t) {
   const p = PEND; PEND = null;
   if (p.need === 'monto') {
     const m = parseAmount(t);
     if (!m) { PEND = p; return { texto: 'No vi un monto. Escribe algo como "50 mil" o "1.200.000".' }; }
-    return accionMovimiento(p.t + ' ' + t, p.tipo, m);
+    return proponer(construirItems(p.t + ' ' + t));
   }
-  if (p.need === 'asociado') {
-    const lista = p.tipo === 'pago' ? D.deudas : D.metas;
-    const it = findNamed(t, lista);
-    if (!it) { PEND = p; return { texto: 'No la encontré. Opciones: ' + lista.map(x => x.nombre).join(', ') + '.' }; }
-    return accionMovimiento(p.t, p.tipo, p.monto, it);
+  if (p.need === 'tipo') {
+    const tipo = tipoDeRespuesta(t);
+    if (!tipo) { PEND = p; return { texto: 'Dime si es gasto, ingreso, aporte a una meta o pago de deuda.', opciones: ['Gasto', 'Ingreso', 'Aporte', 'Pago de deuda'] }; }
+    let prev = null;
+    p.items.forEach(i => { if (!i.tipo) i.tipo = prev || tipo; prev = i.tipo; completarItem(i); });
+    if (!p.items.some(i => i.fecha)) { const f = parseFecha(t); if (f) p.items.forEach(i => i.fecha = f); }
+    return proponer(p.items);
+  }
+  if (p.need === 'fecha') {
+    const f = parseFecha(t);
+    if (!f) { PEND = p; return { texto: 'No entendí la fecha. Escribe "hoy", "ayer", "el 15", "15 de diciembre" o "15/12".', opciones: ['Hoy', 'Ayer'] }; }
+    p.items.forEach(i => { if (!i.fecha) i.fecha = f; });
+    return proponer(p.items);
   }
   if (p.need === 'objetivo') {
     const m = parseAmount(t);
@@ -1148,46 +1374,62 @@ function resolverPendiente(t) {
   return { texto: 'Listo.' };
 }
 
+/* ---- Interpretación principal ---- */
 function interpretar(texto) {
-  const t = String(texto || '').trim();
-  const n = norm(t);
+  let t = String(texto || '').trim();
+  let n = norm(t);
   if (!t) return { texto: '¿En qué te ayudo?' };
+  if (/^(cancela|cancelar|olvidalo|nada|dejalo)\b/.test(n)) { PEND = null; PENDING = null; return { texto: 'Cancelado. No guardé nada.' }; }
+
+  // ¿Por qué? -> explica la última lectura
+  if (/^(y\s+)?(por\s?que|porque)\b/.test(n) && EXPLICA && !/\b(gast|ingres|pagu|compr)/.test(n)) return { texto: EXPLICA, conservar: true };
+
+  // Corrección: "te dije que...", "no, ...", "corrige: ..."
+  let reemplazo = false;
+  const corr = n.match(/^(no\s*,?\s*(?:era|eran|es|son|fue|fueron)?\s*|te dije que\s+|te dije\s+|corrige\s*:?\s*|corrijo\s*:?\s*|mejor\s+|perdon\s*,?\s*|era\s+|eran\s+)/);
+  if (corr && (PENDING || PEND || EXPLICA)) {
+    reemplazo = !!(PENDING || PEND); PENDING = null; PEND = null;
+    t = t.slice(corr[0].length).trim(); n = norm(t);
+    if (!t) return { texto: 'Listo, descarté la propuesta. Escríbeme de nuevo el movimiento.' };
+  }
+
+  // Si estaba esperando fecha o tipo pero escribes un movimiento completo, se toma como mensaje nuevo
+  if (PEND && (PEND.need === 'fecha' || PEND.need === 'tipo') && parseAmount(t) > 0 && tipoMovimiento(n)) { PEND = null; reemplazo = true; }
   if (PEND) return resolverPendiente(t);
-  if (/^(hola|buenas|buenos dias|buenas tardes|hey|saludos)\b/.test(n)) return { texto: bienvenida() };
+  if (/^(hola|buenas|buenos dias|buenas tardes|buenas noches|hey|saludos)\b/.test(n) && n.length < 30) return { texto: bienvenida() };
   if (/\b(ayuda|que puedes|comandos|como te uso|como uso)\b/.test(n)) return { texto: ayudaTxt() };
 
   const monto = parseAmount(t);
 
   // Configuración
   if (/meta de ahorro|meta minima|meta mensual/.test(n) && monto > 0)
-    return accionConfig({ metaAhorro: monto }, `Cambiar la meta de ahorro mensual a ${cop(monto)}`, 'meta de ahorro actualizada');
+    return accion('Revisa lo que voy a cambiar:', `Cambiar la meta de ahorro mensual a ${cop(monto)}`, () => rpc('apiSaveConfig', PIN, { metaAhorro: monto }), 'meta de ahorro actualizada');
   if (/ingreso esperado|presupuesto de ingreso/.test(n) && monto > 0)
-    return accionConfig({ ingresoEsperado: monto }, `Cambiar el ingreso esperado a ${cop(monto)}`, 'ingreso esperado actualizado');
-  if (/saldo (en )?(la )?cuenta|cuenta bancaria/.test(n) && monto > 0 && !/(registr|gast|ingres|pagu|aport)/.test(n))
-    return accionConfig({ saldoCuenta: monto }, `Poner tu saldo en cuenta en ${cop(monto)}`, 'saldo en cuenta guardado');
-  if (/efectivo/.test(n) && monto > 0 && !/(registr|gast|ingres|pagu|aport)/.test(n))
-    return accionConfig({ efectivo: monto }, `Poner tu efectivo en ${cop(monto)}`, 'efectivo guardado');
-  if (/limite/.test(n) && monto > 0 && !/(registr|crea|crear|gaste|pague)/.test(n)) {
+    return accion('Revisa lo que voy a cambiar:', `Cambiar el ingreso esperado a ${cop(monto)}`, () => rpc('apiSaveConfig', PIN, { ingresoEsperado: monto }), 'ingreso esperado actualizado');
+  if (/saldo (en )?(la )?cuenta|cuenta bancaria|saldo del banco|saldo en el banco/.test(n) && monto > 0 && !/(registr|gast|ingres|pagu|aport|compr)/.test(n))
+    return accion('Revisa lo que voy a cambiar:', `Poner tu saldo en cuenta en ${cop(monto)}`, () => rpc('apiSaveConfig', PIN, { saldoCuenta: monto }), 'saldo en cuenta guardado');
+  if (/efectivo/.test(n) && monto > 0 && !/(registr|gast|ingres|pagu|aport|compr)/.test(n))
+    return accion('Revisa lo que voy a cambiar:', `Poner tu efectivo en ${cop(monto)}`, () => rpc('apiSaveConfig', PIN, { efectivo: monto }), 'efectivo guardado');
+  if (/limite/.test(n) && monto > 0 && !/(registr|crea|crear|gaste|pague|compre)/.test(n)) {
     const cat = findCategoria(t, 'gasto');
     if (!cat) return { texto: 'No encontré la categoría. Dime su nombre, por ejemplo: "pon límite de Transporte en 300 mil".' };
-    const lim = {}; lim[cat] = monto;
-    return { texto: 'Revisa el cambio de límite:', accion: { desc: `Cambiar el límite de ${cat} a ${cop(monto)}`, run: () => rpc('apiSaveLimits', PIN, lim), hecho: 'límite actualizado' } };
+    const lim = {}; lim[cat.nombre] = monto;
+    return accion('Revisa el cambio de límite:', `Cambiar el límite de ${cat.nombre} a ${cop(monto)}`, () => rpc('apiSaveLimits', PIN, lim), 'límite actualizado');
   }
 
   // Crear y eliminar
-  const crea = /\b(crea|crear|nueva|nuevo|agrega|agregar)\b/.test(n);
+  const crea = /\b(crea|crear|nueva|nuevo|agrega una|agregar una|agrega un|agregar un)\b/.test(n);
   if (crea && /\bmeta\b/.test(n)) return crearMeta(t, monto);
   if (crea && /\bdeuda\b/.test(n)) return crearDeuda(t, monto);
   if (crea && /\bcategoria\b/.test(n)) return crearCategoria(t, monto);
-  if (/\b(elimina|eliminar|borra|borrar|quita|quitar)\b/.test(n)) return eliminar(t);
+  if (/^(elimina|eliminar|borra|borrar|quita|quitar)\b/.test(n)) return eliminar(t);
 
   // Movimientos (una pregunta sin monto NO es un movimiento)
   const esPregunta = /\?/.test(t) || /^(cuanto|cuanta|cuantos|como|que|cual|cuales|donde|en que|mira|muestra|dime|ver|lista)\b/.test(n);
-  if (monto > 0 || !esPregunta) {
+  if (monto > 0 && !(esPregunta && !tipoMovimiento(n))) return proponer(construirItems(t), reemplazo);
+  if (!esPregunta) {
     const tipo = tipoMovimiento(n);
-    if (monto > 0 && tipo) return accionMovimiento(t, tipo, monto);
-    if (tipo && !monto) { PEND = { need: 'monto', tipo: tipo, t: t }; return { texto: '¿De cuánto fue? Escribe el monto, por ejemplo "50 mil".' }; }
-    if (monto > 0) return { texto: 'Detecté un monto de ' + cop(monto) + '. ¿Es un gasto, un ingreso, un aporte a una meta o un pago de deuda?' };
+    if (tipo) { PEND = { need: 'monto', t: t }; return { texto: '¿De cuánto fue? Escribe el monto, por ejemplo "50 mil".' }; }
   }
 
   // Consultas
@@ -1201,23 +1443,46 @@ function interpretar(texto) {
   if (/\bdeudas?\b/.test(n)) return { texto: deudasTxt() };
   if (/\b(limite|limites|excedid|me pase|pasado)\b/.test(n)) return { texto: limitesTxt() };
   if (/\b(analiza|analisis|como (voy|vamos|van)|resumen|estado)\b/.test(n)) return { texto: analisisTxt() };
-  return { texto: 'No estoy segura de qué quieres hacer. Escribe "ayuda" para ver ejemplos.' };
+  if (monto > 0) return { texto: 'Veo el número ' + cop(monto) + ' en tu pregunta, pero no sé qué quieres hacer con él. Si es un movimiento, escríbelo como "gasté 50 mil en mercado hoy".' };
+  return { texto: 'No estoy seguro de qué quieres hacer. Escribe "ayuda" para ver ejemplos.' };
 }
 
 /* ---- Chat: enviar, confirmar, cancelar ---- */
-function formatMsg(t) {
-  return esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
-}
+let OPCIONES = [];
+function formatMsg(t) { return esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>'); }
 function handleUser(texto) {
   addChat('u', texto);
   const r = interpretar(texto);
   addChat('a', r.texto || 'Revisa esto:');
-  PENDING = r.accion || null;
+  OPCIONES = r.opciones || [];
   render();
+  const i = document.getElementById('chatIn'); if (i) i.focus();
 }
-async function ejecutarPendiente() {
+async function ejecutarPendiente(btn) {
   const p = PENDING; if (!p) return;
+  if (p.items) {
+    const falta = p.items.find(i => (i.tipo === 'aporte' || i.tipo === 'pago') && !i.asociado);
+    if (falta) { toast('Elige la ' + (falta.tipo === 'pago' ? 'deuda' : 'meta') + ' del movimiento de ' + cop(falta.monto)); return; }
+  }
+  if (btn) btn.disabled = true;
   PENDING = null;
+  if (p.items) {
+    const hechos = [];
+    try {
+      for (const i of p.items) {
+        await rpc('apiAddMovement', PIN, { tipo: i.tipo, fecha: i.fecha, monto: i.monto, concepto: i.concepto, categoria: i.categoria, asociado: i.asociado });
+        hechos.push(i);
+      }
+      addChat('a', '✔ Listo, guardé ' + (hechos.length === 1 ? 'el movimiento' : hechos.length + ' movimientos') + ':\n' + hechos.map(i => '• ' + descItem(i)).join('\n'));
+      YM = p.items[p.items.length - 1].fecha.slice(0, 7);
+    } catch (err) {
+      const resto = p.items.slice(hechos.length);
+      addChat('a', 'No se pudo guardar todo: ' + err.message + (hechos.length ? '\nSí guardé:\n' + hechos.map(i => '• ' + descItem(i)).join('\n') : '') + '\nNo guardé:\n' + resto.map(i => '• ' + descItem(i)).join('\n'));
+    }
+    EXPLICA = '';
+    try { await refrescar(); } catch (e) { render(); }
+    return;
+  }
   try {
     await p.run();
     addChat('a', '✔ Listo: ' + p.hecho + '.');
@@ -1227,27 +1492,62 @@ async function ejecutarPendiente() {
     render();
   }
 }
+function confirmHtml() {
+  if (!PENDING) return '';
+  if (!PENDING.items) return `<div class="confirm"><b>¿Confirmas esta acción?</b><div style="margin:6px 0 10px">${esc(PENDING.desc)}</div>
+    <button class="btn" data-ok="1">Confirmar</button> <button class="btn sec" data-no="1">Cancelar</button></div>`;
+  const filas = PENDING.items.map((i, k) => {
+    let sel = '';
+    if (i.tipo === 'gasto' || i.tipo === 'ingreso') {
+      const ops = (i.tipo === 'gasto' ? gastosOp() : ingCatsReg()).map(c => `<option ${c.nombre === i.categoria ? 'selected' : ''}>${esc(c.nombre)}</option>`).join('');
+      sel = `<div><select data-icat="${k}" aria-label="Categoría">${ops}</select></div>`;
+    } else if (i.tipo === 'aporte' || i.tipo === 'pago') {
+      const lista = i.tipo === 'pago' ? D.deudas : D.metas;
+      sel = `<div><select data-iaso="${k}" aria-label="${i.tipo === 'pago' ? 'Deuda' : 'Meta'}"><option value="">Elige ${i.tipo === 'pago' ? 'la deuda' : 'la meta'}…</option>${lista.map(x => `<option ${x.nombre === i.asociado ? 'selected' : ''}>${esc(x.nombre)}</option>`).join('')}</select></div>`;
+    }
+    const tag = i.tipo === 'ajuste' ? (i.monto < 0 ? 'ajuste-menos' : 'ajuste-mas') : i.tipo;
+    const tagTxt = i.tipo === 'ajuste' ? (i.monto < 0 ? 'Ajuste faltante' : 'Ajuste sobrante') : ETIQ[i.tipo];
+    const pos = i.tipo === 'ingreso' || (i.tipo === 'ajuste' && i.monto > 0);
+    return `<div class="citem"><span style="font-size:22px">${icono(i.categoria || (i.tipo === 'aporte' ? 'Ahorro' : i.tipo === 'pago' ? 'Deudas' : 'Ajustes'))}</span>
+      <div class="ct"><span class="tag ${tag}">${tagTxt}</span><b class="${pos ? 'pos' : 'neg'}">${pos ? '+' : '−'}${cop(Math.abs(i.monto))}</b> · ${fmtFecha(i.fecha)}
+        ${i.concepto ? '<div class="muted">"' + esc(i.concepto) + '"</div>' : ''}${sel}</div>
+      <button class="dl" data-quitar="${k}">Quitar</button></div>`;
+  }).join('');
+  const n = PENDING.items.length;
+  return `<div class="confirm"><b>¿Confirmas ${n === 1 ? 'este movimiento' : 'estos ' + n + ' movimientos'}?</b>${filas}
+    <button class="btn" data-ok="1">Confirmar${n > 1 ? ' los ' + n : ''}</button> <button class="btn sec" data-no="1">Cancelar</button></div>`;
+}
 function viewAsistente() {
   if (!CHAT.length) addChat('a', bienvenida());
   const msgs = CHAT.map(m => `<div class="msg ${m.r}">${formatMsg(m.t)}</div>`).join('');
-  const conf = PENDING ? `<div class="confirm"><b>¿Confirmas esta acción?</b><div style="margin:6px 0 10px">${esc(PENDING.desc)}</div>
-    <button class="btn" data-ok="1">Confirmar</button> <button class="btn sec" data-no="1">Cancelar</button></div>` : '';
+  const ops = (OPCIONES.length && PEND) ? `<div class="qr2">${OPCIONES.map(o => `<button class="chip" data-qr="${esc(o)}">${esc(o)}</button>`).join('')}</div>` : '';
   const sug = ['¿Cuánto saldo tengo?', '¿Cuánto puedo gastar?', '¿Cómo van mis gastos?', '¿Cómo voy este mes?', '¿Qué metas tengo?', '¿Qué deudas tengo?', 'ayuda'];
   setView(`<div class="card chat">
     <h2><span class="emo">🤖</span>Asistente financiero</h2>
     <div class="qr">${sug.map(q => `<button data-qr="${esc(q)}">${esc(q)}</button>`).join('')}</div>
-    <div class="msgs" id="msgs">${msgs}</div>
-    ${conf}
-    <div class="inputbar"><input id="chatIn" placeholder="Ej: gasté 50 mil en mercado ayer" autocomplete="off"><button class="btn" id="chatSend">Enviar</button></div>
+    <div class="msgs" id="msgs">${msgs}${confirmHtml()}${ops}</div>
+    <div class="inputbar"><input id="chatIn" placeholder="Ej: hoy gasté 50 mil en mercado y 7.600 en pasajes" autocomplete="off"><button class="btn" id="chatSend">Enviar</button></div>
   </div>`);
   const el = document.getElementById('msgs'); if (el) el.scrollTop = el.scrollHeight;
 }
 document.addEventListener('click', e => {
   const t = e.target;
-  if (t.dataset && t.dataset.ok) return ejecutarPendiente();
-  if (t.dataset && t.dataset.no) { PENDING = null; addChat('a', 'Cancelado. No guardé nada.'); render(); return; }
-  if (t.dataset && t.dataset.qr) return handleUser(t.dataset.qr);
+  if (!t.dataset) return;
+  if (t.dataset.ok) return ejecutarPendiente(t);
+  if (t.dataset.no) { PENDING = null; EXPLICA = ''; addChat('a', 'Cancelado. No guardé nada.'); render(); return; }
+  if (t.dataset.quitar !== undefined && PENDING && PENDING.items) {
+    PENDING.items.splice(Number(t.dataset.quitar), 1);
+    if (!PENDING.items.length) { PENDING = null; addChat('a', 'Quitaste todos los movimientos. No guardé nada.'); }
+    render(); return;
+  }
+  if (t.dataset.qr) return handleUser(t.dataset.qr);
   if (t.id === 'chatSend') { const v = $('#chatIn').value; if (v.trim()) handleUser(v); }
+});
+document.addEventListener('change', e => {
+  const t = e.target;
+  if (!PENDING || !PENDING.items || !t.dataset) return;
+  if (t.dataset.icat !== undefined) PENDING.items[Number(t.dataset.icat)].categoria = t.value;
+  if (t.dataset.iaso !== undefined) PENDING.items[Number(t.dataset.iaso)].asociado = t.value;
 });
 document.addEventListener('keydown', e => {
   if (e.target.id === 'chatIn' && e.key === 'Enter' && e.target.value.trim()) handleUser(e.target.value);
@@ -1305,7 +1605,7 @@ document.addEventListener('click', async e => {
   const tipo = t.closest('[data-tipo]');
   if (tipo) { TIPO_REG = tipo.dataset.tipo; render(); return; }
   const aj = t.closest('[data-ajuste]');
-  if (aj) { TIPO_REG = 'ajuste'; PRE = { monto: aj.dataset.ajuste, fecha: hoyIso(), concepto: 'Ajuste de cuadre' }; go('registrar'); return; }
+  if (aj) { const v = Number(aj.dataset.ajuste); TIPO_REG = 'ajuste'; PRE = { monto: Math.abs(v), signo: v < 0 ? -1 : 1, fecha: hoyIso(), concepto: 'Ajuste de cuadre' }; go('registrar'); return; }
 
   const del = t.closest('[data-del]');
   if (del) {
@@ -1352,7 +1652,8 @@ document.addEventListener('click', async e => {
   }
 
   if (t.id === 'btnGuardar') {
-    const monto = parseMoney($('#f_monto').value);
+    let monto = parseMoney($('#f_monto').value);
+    if (TIPO_REG === 'ajuste') monto = Math.abs(monto) * Number($('#f_signo').value);
     const obj = {
       tipo: TIPO_REG, fecha: $('#f_fecha').value, monto: monto,
       concepto: $('#f_concepto').value.trim(),
