@@ -165,6 +165,8 @@ td.neg,td.pos{font-weight:700}
 .adv-grid .adv{margin-bottom:0}
 @media(max-width:1100px){.adv-grid{grid-template-columns:1fr}}
 table.ind td,table.ind th{white-space:normal}
+table.ind .inp-tab{width:100%;max-width:150px;padding:7px 9px;font-size:13px;border-radius:10px}
+table.ind td.click{cursor:pointer;font-weight:700;color:var(--navy)}
 table.ind td:first-child{font-weight:600}
 @media(max-width:700px){
  table.ind thead{display:none}
@@ -229,12 +231,11 @@ table.ind td:first-child{font-weight:600}
     <button data-tab="inicio"><span class="ic">🏠</span>Panel del mes</button>
     <button data-tab="asistente"><span class="ic">🤖</span>Asistente</button>
     <button data-tab="asesor"><span class="ic">🧠</span>Asesor financiero</button>
-    <button data-tab="limites"><span class="ic">🎯</span>Control de límites</button>
+    <button data-tab="limites"><span class="ic">🎯</span>Límites y fijos</button>
     <button data-tab="resultados"><span class="ic">📊</span>Estado de resultados</button>
     <button data-tab="cuadre"><span class="ic">⚖️</span>Cuadre de caja</button>
     <button data-tab="registrar"><span class="ic">➕</span>Registrar</button>
     <button data-tab="movs"><span class="ic">🧾</span>Movimientos</button>
-    <button data-tab="fijos"><span class="ic">📅</span>Gastos fijos</button>
     <button data-tab="cobrar"><span class="ic">🤝</span>Por cobrar</button>
     <button data-tab="metas"><span class="ic">🐷</span>Metas y deudas</button>
     <button data-tab="ajustes"><span class="ic">⚙️</span>Ajustes</button>
@@ -309,7 +310,7 @@ function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.ad
 const ICONOS = { 'Vivienda':'🏠','Alimentación':'🍽️','Transporte':'🚗','Servicios públicos':'💡','Salud':'🩺','Entretenimiento':'🎉',
   'Educación':'📚','Deudas':'💳','Ahorro':'🐷','Otros':'📦','Gastos bancarios':'🏦','Gasolina':'⛽','Mantenimiento moto':'🛵',
   'Salario':'💼','Independiente':'🧑‍💻','Arriendo recibido':'🔑','Aguinaldo':'🎁','Prestamos':'🤝','Ajustes':'⚖️' };
-ICONOS['Préstamo por cobrar'] = '🤝'; ICONOS['Cobro de préstamo'] = '💵'; ICONOS['Mercado'] = '🛒'; ICONOS['Comida en la calle'] = '🍔';
+ICONOS['Préstamo por cobrar'] = '🤝'; ICONOS['Cobro de préstamo'] = '💵'; ICONOS['Mercado'] = '🛒'; ICONOS['Internet'] = '🌐'; ICONOS['Comida en la calle'] = '🍔';
 const icono = n => ICONOS[n] || '🏷️';
 
 function badge(txt) {
@@ -372,25 +373,24 @@ function aggArr(ing, gas) {
     utilidad: totIng - totGas };
 }
 
-/* ---------- Gastos fijos ---------- */
+/* ---------- Gastos fijos: categorías con fecha de pago (en Control de límites) ----------
+   pago = '1'..'31' -> se paga ese día; el límite es el valor del mes
+   pago = 'mes'     -> se paga durante el mes según consumo; el límite es el presupuesto
+   pago = ''        -> no es fijo (solo control de límite)                                   */
 const palabrasDe = t => norm(t).split(/\s+/).filter(w => w.length > 3);
-function pagaFijo(m, f) {
-  if (m.asociado) return m.asociado === f.nombre;
-  if (m.categoria !== f.categoria) return false;
-  const c = norm(m.concepto);
-  return palabrasDe(f.nombre).some(w => new RegExp('\\b' + escRe(w)).test(c));
-}
+const esFijo = c => c && c.tipo === 'gasto' && (c.limite || 0) > 0 && !!c.pago;
+const textoPago = p => p === 'mes' ? 'Durante el mes' : p ? 'Día ' + p : 'No es fijo';
 function fijosMes(ym) {
   const hoyYm = ymNow(), pasado = ym < hoyYm, futuro = ym > hoyYm;
   const hoy = new Date().getDate(), dias = diasDelMes(ym);
   const gas = enMes(D.gastos, ym);
-  const conFecha = (D.fijos || []).filter(f => f.dia > 0);
-  const lista = (D.fijos || []).map(f => {
-    const cat = D.categorias.find(c => c.nombre === f.categoria);
-    if (f.dia > 0) {
-      const pagado = sum(gas.filter(m => pagaFijo(m, f)));
-      const falta = Math.max(0, f.monto - pagado);
-      const dia = Math.min(f.dia, dias);
+  const lista = gastosOp().filter(esFijo).map(cat => {
+    const presupuesto = cat.limite;
+    const usado = sumCat(gas, cat.nombre);
+    const falta = Math.max(0, presupuesto - usado);
+    const base = { nombre: cat.nombre, categoria: cat.nombre, presupuesto, usado, falta };
+    if (cat.pago !== 'mes') {
+      const dia = Math.min(Number(cat.pago), dias);
       let estado;
       if (falta <= 0) estado = 'Pagado';
       else if (pasado) estado = 'No pagado';
@@ -398,16 +398,12 @@ function fijosMes(ym) {
       else if (hoy > dia) estado = 'Vencido';
       else if (hoy === dia) estado = 'Hoy';
       else if (dia - hoy <= 5) estado = 'Próximo';
-      else estado = pagado > 0 ? 'Abonado' : 'Pendiente';
-      return { ...f, conFecha: true, dia, fecha: ym + '-' + pad2(dia), presupuesto: f.monto, usado: pagado, falta, estado, enDias: dia - hoy };
+      else estado = usado > 0 ? 'Abonado' : 'Pendiente';
+      return { ...base, conFecha: true, dia, estado, enDias: dia - hoy };
     }
-    const presupuesto = cat && cat.limite > 0 ? cat.limite : f.monto;
-    // Lo usado en la categoría, sin contar pagos de fijos con fecha de esa misma categoría
-    const usado = sum(gas.filter(m => m.categoria === f.categoria && !conFecha.some(x => x.categoria === f.categoria && pagaFijo(m, x))));
-    const falta = Math.max(0, presupuesto - usado);
     const estado = usado > presupuesto ? 'Excedido' : pasado ? 'Cerrado' : 'En curso';
     const fracMes = pasado ? 1 : futuro ? 0 : hoy / dias;
-    return { ...f, conFecha: false, presupuesto, usado, falta, estado, fracMes, uso: presupuesto ? usado / presupuesto : 0 };
+    return { ...base, conFecha: false, estado, fracMes, uso: presupuesto ? usado / presupuesto : 0 };
   });
   const pendiente = pasado ? 0 : sumN(lista.map(x => x.falta));
   return { lista, pendiente, total: sumN(lista.map(x => x.presupuesto)), pagado: sumN(lista.map(x => Math.min(x.usado, x.presupuesto))) };
@@ -537,7 +533,7 @@ function asesor(c) {
     if (f.estado === 'Vencido') items.push({ n: 'crit', i: '⏰', t: f.nombre + ' vencido desde el ' + f.dia, x: 'Debes ' + cop(f.falta) + '.' + cobertura });
     else if (f.estado === 'Hoy') items.push({ n: 'crit', i: '📅', t: 'Hoy pagas ' + f.nombre, x: cop(f.falta) + ' vence hoy.' + cobertura });
     else if (f.estado === 'Próximo') items.push({ n: 'warn', i: '📅', t: 'Recuerda: ' + f.nombre + ' el ' + f.dia, x: 'En ' + f.enDias + (f.enDias === 1 ? ' día' : ' días') + ' pagas ' + cop(f.falta) + '.' + cobertura });
-    else if (f.estado === 'No pagado') items.push({ n: 'warn', i: '📅', t: f.nombre + ' no aparece pagado en ' + mesTexto(c.ym).split(' ')[0].toLowerCase(), x: 'Faltaron ' + cop(f.falta) + '. Si lo pagaste, regístralo y elige el gasto fijo para que quede cruzado.' });
+    else if (f.estado === 'No pagado') items.push({ n: 'warn', i: '📅', t: f.nombre + ' no aparece pagado en ' + mesTexto(c.ym).split(' ')[0].toLowerCase(), x: 'Faltaron ' + cop(f.falta) + '. Si lo pagaste, regístralo en la categoría ' + f.categoria + ' con la fecha en que lo pagaste.' });
   });
   const lejanos = fj.lista.filter(f => f.conFecha && f.falta > 0 && (f.estado === 'Pendiente' || f.estado === 'Abonado'));
   if (lejanos.length && !(c.ym > ymNow())) items.push({ n: 'info', i: '🗓️', t: 'Gastos fijos pendientes este mes', x: lejanos.map(f => f.nombre + ' ' + cop(f.falta) + ' el ' + f.dia).join(' · ') + '. Ya están reservados en "Para gastar"' + (libreCaja >= sumN(lejanos.map(f => f.falta)) ? ' y tienes saldo para cubrirlos.' : ', pero hoy no te alcanza para todos.') });
@@ -668,13 +664,12 @@ function scoreSalud(c) {
 const VIEWS = {
   inicio: ['Panel del mes', viewInicio],
   asesor: ['Asesor financiero', viewAsesor],
-  limites: ['Control de límites', viewLimites],
+  limites: ['Control de límites y gastos fijos', viewLimites],
   resultados: ['Estado de resultados', viewResultados],
   cuadre: ['Cuadre de caja', viewCuadre],
   registrar: ['Registrar movimiento', viewRegistrar],
   movs: ['Movimientos', viewMovs],
   metas: ['Metas y deudas', viewMetas],
-  fijos: ['Gastos fijos', viewFijos],
   cobrar: ['Por cobrar', viewCobrar],
   asistente: ['Asistente financiero', viewAsistente],
   ajustes: ['Ajustes', viewAjustes]
@@ -899,31 +894,47 @@ function viewAsesor() {
 }
 
 function viewLimites() {
-  const c = calc(YM);
+  const c = calc(YM), fj = c.fijos;
+  const est = {};
+  fj.lista.forEach(f => est[f.categoria] = f);
+  const opsPago = sel => `<option value="" ${!sel ? 'selected' : ''}>No es fijo</option><option value="mes" ${sel === 'mes' ? 'selected' : ''}>Durante el mes</option>` +
+    [...Array(31)].map((_, i) => `<option value="${i + 1}" ${sel === String(i + 1) ? 'selected' : ''}>Día ${i + 1}</option>`).join('');
   const filas = gastosOp().map(cat => {
     const g = c.porCat[cat.nombre] || 0, lim = cat.limite || 0, uso = lim ? g / lim : 0;
-    const est = !lim ? 'Sin límite' : (g > lim ? 'Excedido' : (uso >= 0.8 ? 'Alerta' : 'Dentro'));
-    return `<tr class="click" data-filtro="${esc(cat.nombre)}">
-      <td>${icono(cat.nombre)} ${esc(cat.nombre)}</td><td>${cop(g)}</td><td>${cop(lim)}</td>
-      <td class="${lim - g < 0 ? 'neg' : ''}">${cop(lim - g)}</td>
-      <td style="min-width:160px">${lim ? pct(uso) + barHtml(uso, claseUso(uso)) : '—'}</td>
-      <td>${badge(est)}</td></tr>`;
+    const f = est[cat.nombre];
+    const estado = f ? f.estado : (!lim ? 'Sin límite' : (g > lim ? 'Excedido' : (uso >= 0.8 ? 'Alerta' : 'Dentro')));
+    const pagar = f && f.conFecha && f.falta > 0 && YM >= ymNow() ? ` <button class="dl ren" data-pagarfijo="${esc(cat.nombre)}">Pagar</button>` : '';
+    return `<tr>
+      <td class="click" data-filtro="${esc(cat.nombre)}">${icono(cat.nombre)} ${esc(cat.nombre)}</td>
+      <td data-l="Límite del mes"><input type="text" inputmode="numeric" class="money inp-tab" data-lim="${esc(cat.nombre)}" value="${fmtMoney(lim)}"></td>
+      <td data-l="¿Cuándo se paga?"><select class="inp-tab" data-pago="${esc(cat.nombre)}">${opsPago(cat.pago)}</select></td>
+      <td data-l="Gastado">${cop(g)}</td>
+      <td data-l="Disponible" class="${lim - g < 0 ? 'neg' : ''}">${lim ? cop(lim - g) : '—'}</td>
+      <td data-l="Uso" style="min-width:130px">${lim ? pctEntero(uso) + barHtml(uso, f && !f.conFecha && uso <= 1 && uso > f.fracMes + 0.15 ? 'warn' : claseUso(uso)) : '—'}</td>
+      <td data-l="Estado">${badge(estado)}${pagar}</td></tr>`;
   }).join('');
   const gOp = sumN(gastosOp().map(x => c.porCat[x.nombre] || 0));
-  const usoT = c.sumaLimites ? gOp / c.sumaLimites : 0;
+  const resumenFijos = fj.lista.length ? `
+    <div class="grid g-kpi" style="margin-bottom:18px">
+      <div class="kpi g-blue"><span class="ki">📅</span><span class="kl">Gastos fijos del mes</span><span class="kv">${cop(fj.total)}</span><span class="ks">${fj.lista.length} categorías fijas</span></div>
+      <div class="kpi g-green"><span class="ki">✅</span><span class="kl">Ya pagado / usado</span><span class="kv">${cop(fj.pagado)}</span><span class="ks">${fj.total ? pctEntero(fj.pagado / fj.total) : '0%'} del total</span></div>
+      <div class="kpi ${c.disponible < 0 ? 'g-red' : 'g-orange'}"><span class="ki">⏳</span><span class="kl">Falta por cubrir</span><span class="kv">${cop(fj.pendiente)}</span><span class="ks">${c.libreAntesFijos >= fj.pendiente ? 'tienes con qué cubrirlo' : 'te faltan ' + cop(fj.pendiente - Math.max(0, c.libreAntesFijos))}</span></div>
+    </div>` : '';
   setView(`
     <div class="adv ${c.disponible < 0 ? 'crit' : 'good'}"><span class="ai">${c.disponible < 0 ? '🚨' : '✅'}</span><div>
-      <b>${c.disponible < 0 ? 'Gastaste ' + cop(-c.disponible) + ' más de lo disponible' : 'Te quedan ' + cop(c.disponible) + ' para gastar'}</b>
+      <b>${c.disponible < 0 ? (c.libreAntesFijos >= 0 ? 'No te alcanza para tus gastos fijos: faltan ' + cop(-c.disponible) : 'Gastaste ' + cop(-c.disponible) + ' más de lo disponible') : 'Te quedan ' + cop(c.disponible) + ' libres para gastar'}</b>
       <span>Disponible total del mes: ${cop(c.gastoMax)} (saldo anterior ${cop(c.arrastre)} + ingresos ${cop(c.ingReal)}${c.ajusteMes ? ' + ajustes ' + cop(c.ajusteMes) : ''}${c.cobrado ? ' + cobros ' + cop(c.cobrado) : ''}${c.prestado ? ' − préstamos ' + cop(c.prestado) : ''} − apartado para la meta ${cop(c.apartado)}) · gastado: ${cop(c.gastosMes)}${c.fijosPend ? ' · fijos por pagar: ' + cop(c.fijosPend) : ''}</span></div></div>
-    <div class="card"><h2><span class="emo">🎯</span>Gasto por categoría frente a su límite</h2>
-      <div class="scroll"><table>
-        <thead><tr><th>Categoría</th><th>Gastado</th><th>Límite</th><th>Disponible</th><th>Uso</th><th>Estado</th></tr></thead>
+    ${resumenFijos}
+    <div class="card"><h2><span class="emo">🎯</span>Límites y gastos fijos · ${mesTexto(YM)}</h2>
+      <table class="ind lim">
+        <thead><tr><th>Categoría</th><th>Límite del mes</th><th>¿Cuándo se paga?</th><th>Gastado</th><th>Disponible</th><th>Uso</th><th>Estado</th></tr></thead>
         <tbody>${filas}
-          <tr class="tot"><td>TOTAL</td><td>${cop(gOp)}</td><td>${cop(c.sumaLimites)}</td>
-          <td class="${c.sumaLimites - gOp < 0 ? 'neg' : ''}">${cop(c.sumaLimites - gOp)}</td>
-          <td>${pct(usoT)}${barHtml(usoT, claseUso(usoT))}</td><td>${badge(c.sumaLimites <= c.gastoMax ? 'Dentro' : 'Ajustar')}</td></tr>
-        </tbody></table></div>
-      <p class="muted" style="margin:12px 0 0">Los aportes a metas, los pagos de deudas y los ajustes de cuadre no cuentan contra los límites. Toca una categoría para ver sus movimientos.</p>
+          <tr class="tot"><td>TOTAL</td><td data-l="Límites">${cop(c.sumaLimites)}</td><td class="vacio"></td><td data-l="Gastado">${cop(gOp)}</td>
+          <td data-l="Disponible" class="${c.sumaLimites - gOp < 0 ? 'neg' : ''}">${cop(c.sumaLimites - gOp)}</td>
+          <td class="vacio"></td><td data-l="Estado">${badge(c.sumaLimites <= c.gastoMax ? 'Dentro' : 'Ajustar')}</td></tr>
+        </tbody></table>
+      <button class="btn full" id="btnLimites">Guardar límites y fechas de pago</button>
+      <p class="muted" style="margin:12px 0 0"><b>¿Cuándo se paga?</b> Día 1 a 31: es un gasto fijo con fecha (arriendo, internet); te recuerdo antes y te aviso si se vence. Durante el mes: fijo que se va gastando (comida, gasolina); te aviso si vas muy rápido. En ambos casos, lo que falta del límite queda reservado en "Para gastar". No es fijo: solo controla el límite.<br>Los aportes a metas, los pagos de deudas, los préstamos y los ajustes no cuentan contra los límites. Toca una categoría para ver sus movimientos.</p>
     </div>`);
 }
 
@@ -998,11 +1009,9 @@ function viewRegistrar() {
   let catHtml = '', asocHtml = '';
   if (TIPO_REG === 'gasto') {
     catHtml = `<div><label>Categoría</label><select id="f_cat">${gastosOp().map(c => `<option ${PRE.categoria === c.nombre ? 'selected' : ''}>${esc(c.nombre)}</option>`).join('')}</select></div>`;
-    const fx = D.fijos.filter(f => f.dia > 0);
-    if (fx.length) asocHtml = `<div><label>¿Es el pago de un gasto fijo?</label><select id="f_asoc"><option value="">No</option>${fx.map(f => `<option ${PRE.asociado === f.nombre ? 'selected' : ''}>${esc(f.nombre)}</option>`).join('')}</select></div>`;
   }
   if (TIPO_REG === 'prestamo') asocHtml = `<div><label>¿A quién le prestas?</label><input id="f_asoc" list="dl_personas" value="${esc(PRE.asociado || '')}" placeholder="Nombre de la persona"><datalist id="dl_personas">${D.porCobrar.map(p => `<option value="${esc(p.nombre)}">`).join('')}</datalist></div>`;
-  if (TIPO_REG === 'cobro') asocHtml = `<div><label>¿Quién te pagó?</label><select id="f_asoc">${porCobrar().filter(p => p.e.pendiente > 0).map(p => `<option value="${esc(p.nombre)}" ${PRE.asociado === p.nombre ? 'selected' : ''}>${esc(p.nombre)} · debe ${cop(p.e.pendiente)}</option>`).join('') || '<option value="">Nadie te debe por ahora</option>'}</select></div>`;
+  if (TIPO_REG === 'cobro') asocHtml = `<div><label>¿Quién te pagó?</label><select id="f_asoc">${porCobrar().filter(p => p.e.pendiente > 0).map(p => `<option value="${esc(p.nombre)}" ${PRE.asociado === p.nombre ? 'selected' : ''}>${esc(p.nombre)} · debe ${cop(p.e.pendiente)}</option>`).join('') || '<option value="">Nadie te debe: primero registra el préstamo con Prestar</option>'}</select></div>`;
   if (TIPO_REG === 'ingreso') catHtml = `<div><label>Categoría</label><select id="f_cat">${ingCatsReg().map(c => `<option>${esc(c.nombre)}</option>`).join('')}</select></div>`;
   if (TIPO_REG === 'aporte') asocHtml = `<div><label>Meta</label><select id="f_asoc">${D.metas.map(m => `<option>${esc(m.nombre)}</option>`).join('') || '<option value="">Crea una meta primero</option>'}</select></div>`;
   if (TIPO_REG === 'pago') asocHtml = `<div><label>Deuda</label><select id="f_asoc">${D.deudas.map(d => `<option>${esc(d.nombre)}</option>`).join('') || '<option value="">Crea una deuda primero</option>'}</select></div>`;
@@ -1089,84 +1098,31 @@ function viewMetas() {
     </div>`);
 }
 
-/* ---------- Gastos fijos ---------- */
-function viewFijos() {
-  const c = calc(YM), fj = c.fijos;
-  const filas = fj.lista.slice().sort((a, b) => (a.conFecha ? a.dia : 99) - (b.conFecha ? b.dia : 99)).map(f => {
-    const uso = f.presupuesto ? f.usado / f.presupuesto : 0;
-    const detalle = f.conFecha
-      ? `Se paga el ${f.dia} de cada mes · pagado ${cop(f.usado)} de ${cop(f.presupuesto)}${f.falta > 0 ? ' · falta ' + cop(f.falta) : ''}`
-      : `Se paga durante el mes · usado ${cop(f.usado)} de ${cop(f.presupuesto)} (límite de ${esc(f.categoria)}) · quedan ${cop(f.falta)}`;
-    const pagar = f.falta > 0 && YM >= ymNow() ? `<button class="dl ren" data-pagarfijo="${esc(f.nombre)}">${f.conFecha ? 'Registrar pago' : 'Registrar gasto'}</button> ` : '';
-    return `<div class="mcard"><div class="mi">${icono(f.categoria)}</div>
-      <div class="body"><div class="hd"><b>${esc(f.nombre)}</b>${badge(f.estado)}</div>
-      <div class="muted">${detalle}</div>
-      <div style="margin:8px 0">${barHtml(uso, f.estado === 'Excedido' ? 'over' : uso >= 1 ? 'ok' : (!f.conFecha && f.fracMes !== undefined && uso > f.fracMes + 0.15) ? 'warn' : '')}</div>
-      <div style="text-align:right">${pagar}<button class="dl" data-delitem="Fijos|${f.row}|${esc(f.nombre)}">Eliminar</button></div></div></div>`;
-  }).join('') || '<p class="muted">Aún no tienes gastos fijos. Agrega abajo tu arriendo, internet, comida, gasolina…</p>';
-  const cats = gastosOp().map(x => `<option>${esc(x.nombre)}</option>`).join('');
-  setView(`
-    <div class="grid g-kpi" style="margin-bottom:18px">
-      <div class="kpi g-blue"><span class="ki">📅</span><span class="kl">Fijos del mes</span><span class="kv">${cop(fj.total)}</span><span class="ks">${fj.lista.length} gastos fijos</span></div>
-      <div class="kpi g-green"><span class="ki">✅</span><span class="kl">Ya pagado / usado</span><span class="kv">${cop(fj.pagado)}</span><span class="ks">${fj.total ? pctEntero(fj.pagado / fj.total) : '0%'} del total</span></div>
-      <div class="kpi ${c.disponible < 0 ? 'g-red' : 'g-orange'}"><span class="ki">⏳</span><span class="kl">Falta por cubrir</span><span class="kv">${cop(fj.pendiente)}</span><span class="ks">${c.libreAntesFijos >= fj.pendiente ? 'tienes con qué cubrirlo' : 'te faltan ' + cop(fj.pendiente - Math.max(0, c.libreAntesFijos))}</span></div>
-    </div>
-    <div class="grid g-2">
-      <div class="card"><h2><span class="emo">📅</span>Gastos fijos · ${mesTexto(YM)}</h2>${filas}
-        <p class="muted" style="margin:6px 0 0">Lo que falta por cubrir ya está descontado de "Para gastar". Un pago se cruza solo si su concepto menciona el gasto fijo (por ejemplo "arriendo") o si lo eliges al registrarlo.</p></div>
-      <div class="card"><h2><span class="emo">➕</span>Nuevo gasto fijo</h2>
-        <label>Nombre</label><input id="fx_nombre" placeholder="Ej: Arriendo, Internet, Comida, Gasolina">
-        <div class="row2">
-          <div><label>Categoría</label><select id="fx_cat">${cats}</select></div>
-          <div><label>Monto mensual (COP)</label><input id="fx_monto" type="text" inputmode="numeric" class="money"></div>
-        </div>
-        <label>¿Cuándo se paga?</label>
-        <select id="fx_dia"><option value="0">Durante el mes, según consumo (comida, gasolina…)</option>${[...Array(31)].map((_, i) => `<option value="${i + 1}">El día ${i + 1} de cada mes</option>`).join('')}</select>
-        <p class="muted" style="margin:6px 0 0">Con fecha: te recuerdo antes del día y te aviso si se vence. Sin fecha: el monto queda como límite de su categoría y te aviso si vas muy rápido.</p>
-        <button class="btn full" id="btnFijo">Crear gasto fijo</button></div>
-    </div>`);
-}
-
 /* ---------- Por cobrar ---------- */
 function viewCobrar() {
   const lista = porCobrar().sort((a, b) => b.e.pendiente - a.e.pendiente);
   const tot = sumN(lista.map(p => p.e.pendiente));
   const tarjetas = lista.map(p => `<div class="mcard"><div class="mi">🤝</div>
       <div class="body"><div class="hd"><b>${esc(p.nombre)}</b>${badge(p.e.estado)}</div>
-      <div class="muted">Prestado ${cop(p.e.prestado)}${p.saldoInicial ? ' (incluye ' + cop(p.saldoInicial) + ' que ya debía)' : ''} · te ha pagado ${cop(p.e.cobrado)} · <b class="${p.e.pendiente > 0 ? 'neg' : ''}">debe ${cop(p.e.pendiente)}</b></div>
+      <div class="muted">Prestado ${cop(p.e.prestado)} · te ha pagado ${cop(p.e.cobrado)} · <b class="${p.e.pendiente > 0 ? 'neg' : ''}">debe ${cop(p.e.pendiente)}</b></div>
       <div class="muted">${p.e.ultCobro ? 'Último abono: ' + fmtFecha(p.e.ultCobro) : 'Sin abonos todavía'}${p.e.pendiente > 0 ? ' · ' + p.e.dias + ' días sin movimiento' : ''}</div>
       <div style="margin:8px 0">${barHtml(p.e.avance, p.e.avance >= 1 ? 'ok' : '')}</div>
-      <div style="text-align:right"><button class="dl ren" data-editpc="${p.row}|${esc(p.nombre)}|${p.saldoInicial || 0}">Editar lo que ya debía</button> <button class="dl ren" data-prestar="${esc(p.nombre)}">Prestar más</button> ${p.e.pendiente > 0 ? `<button class="dl ren" data-cobrar="${esc(p.nombre)}">Registrar cobro</button> ` : ''}<button class="dl" data-delitem="PorCobrar|${p.row}|${esc(p.nombre)}">Eliminar</button></div></div></div>`).join('')
+      <div style="text-align:right"><button class="dl ren" data-prestar="${esc(p.nombre)}">Prestar más</button> ${p.e.pendiente > 0 ? `<button class="dl ren" data-cobrar="${esc(p.nombre)}">Registrar cobro</button> ` : ''}<button class="dl" data-delitem="PorCobrar|${p.row}|${esc(p.nombre)}">Eliminar</button></div></div></div>`).join('')
     || '<p class="muted">Nadie te debe por ahora.</p>';
-  // Ingresos antiguos que pueden ser cobros de préstamos
-  const viejos = D.ingresos.filter(m => !SISTEMA.includes(m.categoria) && /prest|recaud|devol|pago t/i.test(norm(m.categoria + ' ' + m.concepto)))
-    .sort((a, b) => b.fecha.localeCompare(a.fecha));
-  const opsP = lista.map(p => `<option>${esc(p.nombre)}</option>`).join('');
-  const conv = viejos.length ? `<div class="card"><h2><span class="emo">🔁</span>Ingresos que parecen cobros de préstamos</h2>
-      <p class="muted" style="margin:0 0 10px">Estos ingresos se registraron antes como ingreso, pero si eran dinero que habías prestado, no son ingreso. Primero crea a la persona con lo que te debía y luego pásalos a cobro.</p>
-      <table class="ind"><thead><tr><th>Fecha</th><th>Concepto</th><th>Monto</th><th>Pasar a cobro de</th></tr></thead><tbody>
-      ${viejos.map(m => `<tr><td data-l="Fecha">${fmtFecha(m.fecha)}</td><td data-l="Concepto">${esc(m.concepto || m.categoria)} <span class="muted">· ${esc(m.categoria)}</span></td><td data-l="Monto">${cop(m.monto)}</td>
-        <td>${lista.length ? `<select data-convsel="${m.row}" style="width:auto;padding:6px 8px;font-size:12px">${opsP}</select> <button class="dl ren" data-conv="${m.row}">Pasar</button>` : '<span class="muted">Crea primero a la persona</span>'}</td></tr>`).join('')}
-      </tbody></table></div>` : '';
   setView(`
     <div class="grid g-kpi" style="margin-bottom:18px">
-      <div class="kpi g-purple"><span class="ki">🤝</span><span class="kl">Te deben</span><span class="kv">${cop(tot)}</span><span class="ks">${lista.filter(p => p.e.pendiente > 0).length} personas</span></div>
+      <div class="kpi g-purple"><span class="ki">🤝</span><span class="kl">Te deben</span><span class="kv">${cop(tot)}</span><span class="ks">${(n => n === 1 ? '1 persona' : n + ' personas')(lista.filter(p => p.e.pendiente > 0).length)}</span></div>
       <div class="kpi g-blue"><span class="ki">💸</span><span class="kl">Prestado en total</span><span class="kv">${cop(sumN(lista.map(p => p.e.prestado)))}</span><span class="ks">histórico</span></div>
       <div class="kpi g-green"><span class="ki">💵</span><span class="kl">Te han pagado</span><span class="kv">${cop(sumN(lista.map(p => p.e.cobrado)))}</span><span class="ks">abonos recibidos</span></div>
     </div>
-    <div class="grid g-2">
-      <div class="card"><h2><span class="emo">🤝</span>Personas que te deben</h2>${tarjetas}
-        <p class="muted" style="margin:6px 0 0">Prestar saca dinero de tu caja y de "Para gastar", pero no es gasto. Cuando te pagan, vuelve a tu caja y no es ingreso.</p></div>
-      <div class="card"><h2><span class="emo">➕</span>Agregar persona</h2>
-        <label>Nombre</label><input id="pc_nombre" placeholder="Ej: Juan, Tía Marta">
-        <div class="row2">
-          <div><label>Ya te debía antes de usar la app (COP)</label><input id="pc_saldo" type="text" inputmode="numeric" class="money" value="0"></div>
-          <div><label>Fecha</label><input id="pc_fecha" type="date" value="${hoyIso()}"></div>
-        </div>
-        <p class="muted" style="margin:6px 0 0">Si hoy le prestas, déjalo en 0 y registra el préstamo con "Prestar más" o en Registrar → Prestar.</p>
-        <button class="btn full" id="btnPersona">Agregar persona</button></div>
-    </div>
-    ${conv}`);
+    <div class="card"><h2><span class="emo">🤝</span>Personas que te deben</h2>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px">
+        <button class="btn" data-prestar="">🤝 Prestar dinero</button>
+        <button class="btn sec" data-cobrar="">💵 Me pagaron</button>
+      </div>
+      ${tarjetas}
+      <p class="muted" style="margin:6px 0 0">Prestar crea la deuda: el dinero sale de tu caja y de "Para gastar", pero no es gasto. Cuando te pagan, vuelve a tu caja, baja la deuda y no es ingreso. Puedes registrar préstamos de meses anteriores con su fecha.</p>
+    </div>`);
 }
 
 function viewAjustes() {
@@ -1180,9 +1136,10 @@ function viewAjustes() {
         <p class="muted" style="margin:6px 0 0">Se usa para presupuestar cuando aún no registras todos tus ingresos.</p>
         <label>Saldo inicial en cuentas (COP)</label><input id="c_saldo" type="text" inputmode="numeric" class="money" value="${fmtMoney(D.config.saldoInicial)}">
         <button class="btn full" id="btnConfig">Guardar configuración</button></div>
-      <div class="card"><h2><span class="emo">🎯</span>Límites mensuales por categoría</h2>
-        <div class="row2">${cats.map(c => `<div><label>${icono(c.nombre)} ${esc(c.nombre)}</label><input type="text" inputmode="numeric" class="money" data-lim="${esc(c.nombre)}" value="${fmtMoney(c.limite || 0)}"></div>`).join('')}</div>
-        <button class="btn full" id="btnLimites">Guardar límites</button></div>
+      <div class="card"><h2><span class="emo">🎯</span>Límites y gastos fijos</h2>
+        <p class="muted" style="margin:0 0 10px">Los límites de cada categoría y su fecha de pago (para tus gastos fijos) se editan en un solo lugar: Control de límites y gastos fijos.</p>
+        ${cats.filter(esFijo).map(c => `<div class="muted">${icono(c.nombre)} <b>${esc(c.nombre)}</b> · ${cop(c.limite)} · ${textoPago(c.pago)}</div>`).join('') || '<p class="muted">Aún no tienes categorías fijas.</p>'}
+        <button class="btn full" data-go="limites">Ir a límites y gastos fijos</button></div>
     </div>
     <div class="card"><h2><span class="emo">🗂️</span>Categorías de ingresos y gastos</h2>
       <div class="grid g-2">
@@ -1196,7 +1153,10 @@ function viewAjustes() {
         <div><label>Tipo</label><select id="k_tipo"><option value="gasto">Gasto</option><option value="ingreso">Ingreso</option></select></div>
         <div><label>Nombre</label><input id="k_nombre" placeholder="Ej: Mascotas, Freelance"></div>
       </div>
-      <label>Límite mensual (COP, solo gastos)</label><input id="k_limite" type="text" inputmode="numeric" class="money" value="0">
+      <div class="row2">
+        <div><label>Límite mensual (COP, solo gastos)</label><input id="k_limite" type="text" inputmode="numeric" class="money" value="0"></div>
+        <div><label>¿Cuándo se paga? (solo gastos)</label><select id="k_pago"><option value="">No es fijo</option><option value="mes">Durante el mes</option>${[...Array(31)].map((_, i) => `<option value="${i + 1}">Día ${i + 1}</option>`).join('')}</select></div>
+      </div>
       <button class="btn full" id="btnNuevaCat">Crear categoría</button>
       <p class="muted" style="margin:10px 0 0">Ahorro, Deudas y Ajustes son del sistema. Una categoría con movimientos no se puede eliminar.</p>
     </div>`);
@@ -1235,7 +1195,8 @@ const SIN_GASTO = [
   [['Vivienda'], ['arriendo','alquiler','administracion','predial','apartamento','hipoteca']],
   [['Transporte'], ['uber','taxi','bus','buseta','pasaje','transmilenio','peaje','transporte','parqueadero','metro','didi','indriver']],
   [['Gasolina'], ['gasolina','combustible','acpm','tanqueo','tanquee']],
-  [['Servicios públicos'], ['luz','energia','agua','gas natural','internet','celular','plan de datos','servicios','acueducto']],
+  [['Internet', 'Servicios públicos'], ['internet','wifi','fibra','claro hogar','tigo','etb','movistar hogar']],
+  [['Servicios públicos'], ['luz','energia','agua','gas natural','gas','celular','plan de datos','servicios','acueducto','alcantarillado','aseo','recibo']],
   [['Salud'], ['medico','salud','farmacia','droga','medicina','medicamento','clinica','odontolog','consulta','eps']],
   [['Entretenimiento'], ['cine','salida','fiesta','bar','rumba','asado','entretenimiento','netflix','spotify','regalo','paseo']],
   [['Educación'], ['curso','colegio','universidad','libro','educacion','matricula','semestre']],
@@ -1428,12 +1389,8 @@ function completarItem(it) {
   } else if (it.tipo === 'prestamo' || it.tipo === 'cobro') {
     const p = personaEnTexto(n);
     it.asociado = p ? p.nombre : (it.tipo === 'prestamo' ? nombrePersona(it.origen) : nombreQuienPaga(it.origen));
-    it.nueva = it.tipo === 'cobro' && !!it.asociado && !p;
+    it.nueva = it.tipo === 'cobro' && !!it.asociado && !p;   // persona sin préstamos registrados
     it.categoria = '';
-  } else if (it.tipo === 'gasto') {
-    const fx = (D.fijos || []).find(f => f.dia > 0 && palabrasDe(f.nombre).some(w => new RegExp('\\b' + escRe(w)).test(n)));
-    it.asociado = fx ? fx.nombre : '';
-    if (fx) it.categoria = fx.categoria;
   } else it.asociado = '';
   if (it.tipo === 'ajuste') {
     const neg = /(negativ|faltante|falta|menos|resta|reduc|baj)/.test(n);
@@ -1472,17 +1429,19 @@ function proponer(items, reemplazo) {
   const sinTipo = items.filter(i => !i.tipo);
   if (sinTipo.length) {
     PEND = { need: 'tipo', items: items };
-    return { texto: (sinTipo.length === 1 ? 'Detecté ' + cop(sinTipo[0].monto) : 'Detecté ' + sinTipo.length + ' montos (' + sinTipo.map(i => cop(i.monto)).join(', ') + ')') + ' sin saber qué son. ¿Es un gasto, un ingreso, un aporte a una meta o un pago de deuda?', opciones: ['Gasto', 'Ingreso', 'Aporte', 'Pago de deuda'] };
+    return { texto: (sinTipo.length === 1 ? 'Detecté ' + cop(sinTipo[0].monto) : 'Detecté ' + sinTipo.length + ' montos (' + sinTipo.map(i => cop(i.monto)).join(', ') + ')') + ' sin saber qué son. ¿Es un gasto, un ingreso, un pago de un préstamo que hiciste, un préstamo que hiciste, un aporte a una meta o un pago de deuda?', opciones: ['Gasto', 'Ingreso', 'Me pagaron un préstamo', 'Presté dinero', 'Aporte', 'Pago de deuda'] };
   }
   const faltaLista = items.find(i => (i.tipo === 'aporte' && !D.metas.length) || (i.tipo === 'pago' && !D.deudas.length));
   if (faltaLista) return { texto: faltaLista.tipo === 'pago' ? 'Primero crea la deuda. Ejemplo: "Crea deuda Tarjeta de 2 millones".' : 'Primero crea la meta. Ejemplo: "Crea meta Viaje de 3 millones en 6 meses".' };
+  const sinPrestamo = items.find(i => i.tipo === 'cobro' && i.nueva);
+  if (sinPrestamo) return { texto: `${sinPrestamo.asociado} no tiene préstamos registrados, así que no puedo anotar que te pagó. Primero registra el préstamo con su fecha, por ejemplo: "le presté ${fmtMoney(sinPrestamo.monto)} a ${sinPrestamo.asociado} el 10 de noviembre". Después registra el pago.` };
   const sinPersona = items.filter(i => (i.tipo === 'prestamo' || i.tipo === 'cobro') && !i.asociado);
   if (sinPersona.length) {
     const cobro = sinPersona[0].tipo === 'cobro';
     const deben = porCobrar().filter(p => p.e.pendiente > 0);
     PEND = { need: 'persona', items: items };
     const origen = sinPersona[0].origen.trim();
-    return { texto: (cobro ? `¿Quién te pagó ${cop(sinPersona[0].monto)}` : `¿A quién le prestaste ${cop(sinPersona[0].monto)}`) + (items.length > 1 ? ` ("${origen.length > 60 ? origen.slice(0, 60) + '…' : origen}")?` : '?') + (cobro && !deben.length ? ' Si no estaba en Por cobrar, la agrego con lo que te pagó como lo que te debía.' : ''), opciones: cobro ? deben.map(p => p.nombre) : D.porCobrar.map(p => p.nombre).slice(0, 6) };
+    return { texto: (cobro ? `¿Quién te pagó ${cop(sinPersona[0].monto)}` : `¿A quién le prestaste ${cop(sinPersona[0].monto)}`) + (items.length > 1 ? ` ("${origen.length > 60 ? origen.slice(0, 60) + '…' : origen}")?` : '?') + (cobro && !deben.length ? ' Recuerda que primero debe estar registrado el préstamo.' : ''), opciones: cobro ? deben.map(p => p.nombre) : D.porCobrar.map(p => p.nombre).slice(0, 6) };
   }
   if (items.some(i => !i.fecha)) {
     PEND = { need: 'fecha', items: items };
@@ -1490,15 +1449,15 @@ function proponer(items, reemplazo) {
   }
   // Varios cobros de la misma persona nueva: lo que ya debía = suma de esos cobros
   const debenMas = items.filter(i => i.tipo === 'cobro' && !i.nueva).find(i => { const pe = porCobrar().find(x => x.nombre === i.asociado); return pe && i.monto > pe.e.pendiente; });
-  if (debenMas) { const pe = porCobrar().find(x => x.nombre === debenMas.asociado); return { texto: `${pe.nombre} solo te debe ${cop(pe.e.pendiente)}, y escribiste un pago de ${cop(debenMas.monto)}. Si te pagó todo, escribe: "${pe.nombre} me pagó ${fmtMoney(pe.e.pendiente)} hoy". Si te debía más de antes, ve a Por cobrar → Editar lo que ya debía.` }; }
-  EXPLICA = 'Así leí tu mensaje:\n' + items.map(i => `• ${cop(i.monto)} → ${ETIQ[i.tipo].toLowerCase()}${i.categoria ? ' en ' + i.categoria : ''}${i.asociado ? (i.tipo === 'gasto' ? ' (pago del fijo ' + i.asociado + ')' : i.tipo === 'cobro' ? ' de ' + i.asociado : ' a ' + i.asociado) : ''}, porque escribiste: "${i.origen.trim()}"`).join('\n');
+  if (debenMas) { const pe = porCobrar().find(x => x.nombre === debenMas.asociado); return { texto: `${pe.nombre} solo te debe ${cop(pe.e.pendiente)}, y escribiste un pago de ${cop(debenMas.monto)}. Si te pagó todo, escribe: "${pe.nombre} me pagó ${fmtMoney(pe.e.pendiente)} hoy". Si le prestaste más, registra primero ese préstamo con su fecha, por ejemplo: "le presté 100 mil a ${pe.nombre} el 10 de noviembre".` }; }
+  EXPLICA = 'Así leí tu mensaje:\n' + items.map(i => `• ${cop(i.monto)} → ${ETIQ[i.tipo].toLowerCase()}${i.categoria ? ' en ' + i.categoria : ''}${i.asociado ? (i.tipo === 'cobro' ? ' de ' + i.asociado : ' a ' + i.asociado) : ''}, porque escribiste: "${i.origen.trim()}"`).join('\n');
   PENDING = { items: items };
   const pre = reemplazo ? 'Reemplacé la propuesta anterior. ' : '';
   return { texto: pre + (items.length > 1 ? `Entendí **${items.length} movimientos**. Revísalos, corrige la categoría si hace falta y confirma:` : 'Revisa lo que voy a registrar y confirma:'), conservar: true };
 }
 
 function descItem(i) {
-  const destino = i.tipo === 'ajuste' ? (i.monto < 0 ? 'faltante' : 'sobrante') : i.tipo === 'prestamo' ? 'a ' + i.asociado : i.tipo === 'cobro' ? 'de ' + i.asociado : (i.categoria || i.asociado || 'sin asignar') + (i.tipo === 'gasto' && i.asociado ? ' · fijo ' + i.asociado : '');
+  const destino = i.tipo === 'ajuste' ? (i.monto < 0 ? 'faltante' : 'sobrante') : i.tipo === 'prestamo' ? 'a ' + i.asociado : i.tipo === 'cobro' ? 'de ' + i.asociado : (i.categoria || i.asociado || 'sin asignar');
   return `${ETIQ[i.tipo]} de ${cop(Math.abs(i.monto))} · ${destino} · ${fmtFecha(i.fecha)}${i.concepto ? ' · "' + i.concepto + '"' : ''}`;
 }
 
@@ -1507,7 +1466,7 @@ function bienvenida() {
   return 'Hola, ' + PERFIL.corto + ' 👋 Soy tu asistente financiero. Puedo registrar uno o varios movimientos en un mismo mensaje, crear metas y deudas, cambiar límites y responder cómo vas.\n\nSiempre te muestro lo que voy a guardar y tú confirmas. Escribe "ayuda" para ver ejemplos.';
 }
 function ayudaTxt() {
-  return '**Ejemplos que entiendo:**\n• "Gasté 50 mil en mercado hoy"\n• "Hoy me ingresaron 100.000 de un préstamo, también gasté 7.600 en pasajes y 10.000 en entretenimiento"\n• "Registra ingreso de 1.500.000 por salario el 15"\n• "Aporte de 300 mil a Paseo a sincelejo ayer"\n• "Pagué 200 mil de la tarjeta hoy"\n• "Ajuste faltante de 5 mil hoy"\n• "Hoy le presté 50 mil a Juan" · "Juan me abonó 20 mil hoy"\n• "Crea gasto fijo Arriendo de 650 mil el 9 en Vivienda"\n• "Crea gasto fijo Comida de 500 mil en Alimentación" (sin día: se paga durante el mes)\n• "Crea meta Viaje a Cartagena de 3 millones en 6 meses"\n• "Crea deuda Préstamo banco de 2 millones"\n• "Crea la categoría Comida en la calle con límite de 300 mil"\n• "Cambia el nombre de la categoría Alimentación a Mercado"\n• "Cambia la meta de ahorro a 1,5 millones"\n• "Pon límite de Transporte en 300 mil"\n• "Elimina el último gasto"\n\nSi no dices la fecha, te la pregunto. Si escribes "¿por qué?", te explico cómo leí tu mensaje.\n\n**Preguntas:** "¿Cuánto saldo tengo?", "¿Cuánto puedo gastar?", "¿Cómo van mis gastos?", "¿Cómo voy este mes?", "¿Qué metas tengo?", "¿Qué deudas tengo?", "¿Qué límites estoy pasando?", "¿Cómo va la proyección?"';
+  return '**Ejemplos que entiendo:**\n• "Gasté 50 mil en mercado hoy"\n• "Hoy me ingresaron 100.000 de un préstamo, también gasté 7.600 en pasajes y 10.000 en entretenimiento"\n• "Registra ingreso de 1.500.000 por salario el 15"\n• "Aporte de 300 mil a Paseo a sincelejo ayer"\n• "Pagué 200 mil de la tarjeta hoy"\n• "Ajuste faltante de 5 mil hoy"\n• "Hoy le presté 50 mil a Juan" · "Juan me abonó 20 mil hoy"\n• "Vivienda es fijo de 650 mil el 9"\n• "Agrega la categoría Internet con límite de 62 mil que se paga el 9"\n• "Alimentación es fijo de 500 mil durante el mes"\n• "Crea meta Viaje a Cartagena de 3 millones en 6 meses"\n• "Crea deuda Préstamo banco de 2 millones"\n• "Crea la categoría Comida en la calle con límite de 300 mil"\n• "Cambia el nombre de la categoría Alimentación a Mercado"\n• "Cambia la meta de ahorro a 1,5 millones"\n• "Pon límite de Transporte en 300 mil"\n• "Elimina el último gasto"\n\nSi no dices la fecha, te la pregunto. Si escribes "¿por qué?", te explico cómo leí tu mensaje.\n\n**Preguntas:** "¿Cuánto saldo tengo?", "¿Cuánto puedo gastar?", "¿Cómo van mis gastos?", "¿Cómo voy este mes?", "¿Qué metas tengo?", "¿Qué deudas tengo?", "¿Qué límites estoy pasando?", "¿Cómo va la proyección?"';
 }
 function saldoTxt() {
   const c = calc(YM), real = (D.config.saldoCuenta || 0) + (D.config.efectivo || 0);
@@ -1581,26 +1540,30 @@ function porCobrarTxt(t) {
 }
 function fijosTxt() {
   const c = calc(YM), fj = c.fijos;
-  if (!fj.lista.length) return 'No tienes gastos fijos. Puedes decir: "Crea gasto fijo Arriendo de 650 mil el 9 en Vivienda" o crearlos en Gastos fijos.';
+  if (!fj.lista.length) return 'No tienes gastos fijos. En Control de límites ponle a cada categoría su valor del mes y "¿Cuándo se paga?", o dime por ejemplo: "Vivienda es fijo de 650 mil el 9".';
   const lin = fj.lista.map(f => f.conFecha
     ? `• ${icono(f.categoria)} ${f.nombre}: ${f.falta > 0 ? 'falta ' + cop(f.falta) + ' · ' + (f.estado === 'Vencido' ? '⏰ vencido desde el ' + f.dia : 'el ' + f.dia) : '✅ pagado'}`
     : `• ${icono(f.categoria)} ${f.nombre}: usado ${cop(f.usado)} de ${cop(f.presupuesto)}, quedan ${cop(f.falta)}`);
   return `**Gastos fijos de ${mesTexto(YM)}:** ${cop(fj.pagado)} cubiertos de ${cop(fj.total)}\n` + lin.join('\n') +
     (fj.pendiente > 0 ? `\nTe falta cubrir ${cop(fj.pendiente)}. ` + (c.libreAntesFijos >= fj.pendiente ? 'Tienes dinero para hacerlo; págalos antes de gastar en otras cosas.' : `Hoy no te alcanza: faltan ${cop(fj.pendiente - Math.max(0, c.libreAntesFijos))}.`) : '\nTodo al día. ✅');
 }
-function crearFijo(t, monto) {
-  const m = t.match(/fijos?\s+(?:de\s+(?=[A-Za-zÁÉÍÓÚÑáéíóúñ])|llamado\s+|que se llame\s+)?["“']?(.+?)["”']?(?=\s+(?:de|por|con|en|el|los|cada|todos)\s|\s+\$?\d|\s*[.,;!]?\s*$)/i);
-  const nombre = m ? capital(m[1].trim()) : '';
-  if (!nombre) return { texto: '¿Cómo se llama el gasto fijo? Ejemplo: "Crea gasto fijo Arriendo de 650 mil el 9 en Vivienda".' };
-  if (!monto) return { texto: `¿Cuánto es el monto mensual de "${nombre}"? Escríbelo todo en un mensaje, por ejemplo: "Crea gasto fijo ${nombre} de 650 mil el 9".` };
+/* "Vivienda es fijo de 650 mil el 9", "pon Internet como gasto fijo el 9", "crea gasto fijo Comida de 500 mil en Alimentación" */
+function diaPagoDe(t) {
   const nd = norm(t);
-  const d = nd.match(/\b(?:el|los|cada|dia|todos los)\s+(\d{1,2})(?![\d.,])(?!\s*(?:mil|millon|millones|k)\b)/);
-  const dia = d ? Math.min(31, Number(d[1])) : 0;
-  const cat = findCategoria(t.replace(/fijos?\s+/i, ' '), 'gasto') || findCategoria(nombre, 'gasto');
-  const categoria = cat ? cat.nombre : 'Otros';
-  if ((D.fijos || []).some(f => norm(f.nombre) === norm(nombre))) return { texto: `Ya tienes un gasto fijo llamado "${nombre}".` };
-  return accion('Revisa el gasto fijo:', `Crear gasto fijo "${nombre}" de ${cop(monto)} en ${categoria}` + (dia ? `, se paga el ${dia} de cada mes` : ', se paga durante el mes (queda como límite de ' + categoria + ')'),
-    () => rpc('apiAddFijo', PIN, { nombre: nombre, categoria: categoria, monto: monto, dia: dia }), 'gasto fijo "' + nombre + '" creado');
+  if (/durante el mes|todo el mes|segun consumo|a lo largo del mes|sin fecha|sin dia/.test(nd)) return 'mes';
+  const d = nd.match(/\b(?:el|los|cada|dia|todos los|se paga el)\s+(\d{1,2})(?![\d.,])(?!\s*(?:mil|millon|millones|k)\b)/);
+  return d && Number(d[1]) >= 1 && Number(d[1]) <= 31 ? String(Number(d[1])) : '';
+}
+function crearFijo(t, monto) {
+  const cat = findCategoria(t, 'gasto') || findCategoria(t.replace(/fijos?/gi, ' '), 'gasto');
+  if (!cat) return { texto: '¿De qué categoría es el gasto fijo? Por ejemplo: "Vivienda es fijo de 650 mil el 9". Si la categoría no existe, créala: "agrega la categoría Internet con límite de 62 mil que se paga el 9".' };
+  const c = D.categorias.find(x => x.nombre === cat.nombre);
+  const pago = diaPagoDe(t) || 'mes';
+  const limite = monto || c.limite || 0;
+  if (!(limite > 0)) return { texto: `¿Cuál es el valor del mes de ${c.nombre}? Escríbelo así: "${c.nombre} es fijo de 650 mil el 9".` };
+  const lim = {}; lim[c.nombre] = { limite: limite, pago: pago };
+  return accion('Revisa el gasto fijo:', `${c.nombre} queda como gasto fijo de ${cop(limite)} al mes · ${pago === 'mes' ? 'se paga durante el mes (según consumo)' : 'se paga el ' + pago + ' de cada mes'}`,
+    () => rpc('apiSaveLimits', PIN, lim), c.nombre + ' quedó como gasto fijo');
 }
 
 /* ---- Acciones simples (configuración, crear, eliminar) ---- */
@@ -1634,15 +1597,16 @@ function crearDeudaFinal(datos, saldo) {
 }
 const capital = x => x ? x.charAt(0).toUpperCase() + x.slice(1) : x;
 function crearCategoria(t, monto) {
-  const m = t.match(/categor[ií]as?\s+(?:nueva\s+)?(?:(?:de|para)\s+(?:gastos?|ingresos?)\s+)?(?:que\s+se\s+llame\s+|llamada\s+|llamado\s+|de\s+nombre\s+|con\s+el\s+nombre\s+(?:de\s+)?)?["“']?(.+?)["”']?(?=\s+(?:con\s+(?:un\s+)?l[ií]mite|de\s+l[ií]mite|l[ií]mite|(?:de|para)\s+(?:gastos?|ingresos?)\b|(?:de|con|por|en)\s+\$?\d)|\s+\$?\d|\s*[.,;!]?\s*$)/i);
+  const m = t.match(/categor[ií]as?\s+(?:nueva\s+)?(?:(?:de|para)\s+(?:gastos?|ingresos?)\s+)?(?:que\s+se\s+llame\s+|llamada\s+|llamado\s+|de\s+nombre\s+|con\s+el\s+nombre\s+(?:de\s+)?)?["“']?(.+?)["”']?(?=\s+(?:con\s+(?:un\s+)?l[ií]mite|de\s+l[ií]mite|l[ií]mite|(?:de|para)\s+(?:gastos?|ingresos?)\b|(?:de|con|por|en)\s+\$?\d|que\s+se\s+paga|se\s+paga|(?:y\s+)?(?:la\s+)?fecha\s+de\s+pago|(?:el|los|cada)\s+d?\d)|\s+\$?\d|\s*[.,;!]?\s*$)/i);
   let nombre = m ? m[1].trim().replace(/\s+(?:de|para)\s+(?:gastos?|ingresos?)$/i, '').trim() : '';
   if (!nombre || /^(de|para|nueva|que)$/i.test(nombre)) return { texto: '¿Cómo se llama la categoría? Por ejemplo: "Crea la categoría Comida en la calle con límite de 300 mil".' };
   nombre = capital(nombre);
   if (D.categorias.some(c => norm(c.nombre) === norm(nombre))) return { texto: `Ya existe una categoría llamada "${nombre}".` };
   const tipo = /\b(?:de|para)\s+ingresos?\b|categorias?\s+de\s+ingresos?/.test(norm(t)) ? 'ingreso' : 'gasto';
   const limite = tipo === 'gasto' ? (monto || 0) : 0;
-  return accion('Revisa la categoría:', `Crear categoría de ${tipo} "${nombre}"` + (tipo === 'gasto' ? ` con límite mensual de ${cop(limite)}` : ''),
-    () => rpc('apiAddCategoria', PIN, { tipo: tipo, nombre: nombre, limite: limite }), 'categoría "' + nombre + '" creada');
+  const pago = tipo === 'gasto' && limite > 0 ? diaPagoDe(t) : '';
+  return accion('Revisa la categoría:', `Crear categoría de ${tipo} "${nombre}"` + (tipo === 'gasto' ? ` con límite mensual de ${cop(limite)}` : '') + (pago ? ' · gasto fijo: ' + (pago === 'mes' ? 'se paga durante el mes' : 'se paga el ' + pago) : ''),
+    () => rpc('apiAddCategoria', PIN, { tipo: tipo, nombre: nombre, limite: limite, pago: pago }), 'categoría "' + nombre + '" creada');
 }
 function renombrarCategoria(t) {
   const m = t.match(/categor[ií]a\s+["“']?(.+?)["”']?\s+(?:a|por|como|para que se llame)\s+["“']?(.+?)["”']?\s*[.!]?$/i);
@@ -1698,7 +1662,7 @@ function resolverPendiente(t) {
   }
   if (p.need === 'tipo') {
     const tipo = tipoDeRespuesta(t);
-    if (!tipo) { PEND = p; return { texto: 'Dime si es gasto, ingreso, aporte a una meta o pago de deuda.', opciones: ['Gasto', 'Ingreso', 'Aporte', 'Pago de deuda'] }; }
+    if (!tipo) { PEND = p; return { texto: 'Dime si es gasto, ingreso, aporte a una meta o pago de deuda.', opciones: ['Gasto', 'Ingreso', 'Me pagaron un préstamo', 'Presté dinero', 'Aporte', 'Pago de deuda'] }; }
     let prev = null;
     p.items.forEach(i => { if (!i.tipo) i.tipo = prev || tipo; prev = i.tipo; completarItem(i); });
     if (!p.items.some(i => i.fecha)) { const f = parseFecha(t); if (f) p.items.forEach(i => i.fecha = f); }
@@ -1785,7 +1749,7 @@ function interpretar(texto) {
 
   // Crear y eliminar
   const crea = /\b(crea|crear|nueva|nuevo|agrega una|agregar una|agrega un|agregar un)\b/.test(n);
-  if (/\b(gasto|pago)s? fijos?\b/.test(n) && /\b(crea|crear|agrega|agregar|anade|anadir|nuevo|registra|pon|quiero)\b/.test(n)) return crearFijo(t, monto);
+  if ((/\b(gasto|pago)s? fijos?\b/.test(n) && /\b(crea|crear|agrega|agregar|anade|anadir|nuevo|registra|pon|ponle|quiero|deja|dejar|marca)\b/.test(n)) || /\bes (un )?(gasto )?fijo\b|\bcomo (gasto )?fijo\b|\bfecha de pago\b|\bse paga (el|los|cada|durante)\b/.test(n) && !/\bcategoria\b/.test(n)) return crearFijo(t, monto);
   if (crea && /\bmeta\b/.test(n)) return crearMeta(t, monto);
   if (crea && /\bdeuda\b/.test(n)) return crearDeuda(t, monto);
   if (/^(elimina|eliminar|borra|borrar|quita|quitar)\b/.test(n)) return eliminar(t);
@@ -1836,7 +1800,7 @@ async function ejecutarPendiente(btn) {
       const pe = porCobrar().find(x => x.nombre === i.asociado);
       porPersona[i.asociado] = (porPersona[i.asociado] || 0) + i.monto;
       if (!pe) { toast(i.asociado + ' no está en Por cobrar'); return; }
-      if (porPersona[i.asociado] > pe.e.pendiente) { toast(i.asociado + ' solo te debe ' + cop(pe.e.pendiente) + '. Si te debía más de antes, usa Editar lo que ya debía en Por cobrar.'); return; }
+      if (porPersona[i.asociado] > pe.e.pendiente) { toast(i.asociado + ' solo te debe ' + cop(pe.e.pendiente) + '. Si le prestaste más, registra primero ese préstamo con su fecha.'); return; }
     }
   }
   if (btn) btn.disabled = true;
@@ -1879,8 +1843,6 @@ function confirmHtml() {
     if (i.tipo === 'gasto' || i.tipo === 'ingreso') {
       const ops = (i.tipo === 'gasto' ? gastosOp() : ingCatsReg()).map(c => `<option ${c.nombre === i.categoria ? 'selected' : ''}>${esc(c.nombre)}</option>`).join('');
       sel = `<div><select data-icat="${k}" aria-label="Categoría">${ops}</select></div>`;
-    } else if (i.tipo === 'cobro' && i.nueva) {
-      sel = `<div class="muted">De: <b>${esc(i.asociado)}</b> (no estaba en Por cobrar: la agrego con lo que te pagó como lo que te debía)</div>`;
     } else if (i.tipo === 'cobro') {
       sel = `<div><select data-iaso="${k}" aria-label="Persona">${porCobrar().filter(p => p.e.pendiente > 0).map(p => `<option value="${esc(p.nombre)}" ${p.nombre === i.asociado ? 'selected' : ''}>${esc(p.nombre)} · debe ${cop(p.e.pendiente)}</option>`).join('')}</select></div>`;
     } else if (i.tipo === 'prestamo') {
@@ -1891,7 +1853,7 @@ function confirmHtml() {
       sel = `<div><select data-iaso="${k}" aria-label="${i.tipo === 'pago' ? 'Deuda' : 'Meta'}"><option value="">Elige ${i.tipo === 'pago' ? 'la deuda' : 'la meta'}…</option>${lista.map(x => `<option ${x.nombre === i.asociado ? 'selected' : ''}>${esc(x.nombre)}</option>`).join('')}</select></div>`;
     }
     const tag = i.tipo === 'ajuste' ? (i.monto < 0 ? 'ajuste-menos' : 'ajuste-mas') : i.tipo === 'prestamo' ? 'pago' : i.tipo === 'cobro' ? 'ingreso' : i.tipo;
-    if (i.tipo === 'gasto' && i.asociado) sel += `<div class="muted">📅 Pago del gasto fijo <b>${esc(i.asociado)}</b></div>`;
+    { const cf = D.categorias.find(x => x.nombre === i.categoria); if (i.tipo === 'gasto' && esFijo(cf) && cf.pago !== 'mes') sel += `<div class="muted">📅 Gasto fijo: se cruza con el pago de ${esc(i.categoria)} del mes</div>`; }
     const tagTxt = i.tipo === 'ajuste' ? (i.monto < 0 ? 'Ajuste faltante' : 'Ajuste sobrante') : ETIQ[i.tipo];
     const pos = i.tipo === 'ingreso' || i.tipo === 'cobro' || (i.tipo === 'ajuste' && i.monto > 0);
     return `<div class="citem"><span style="font-size:22px">${icono(i.categoria || (i.tipo === 'aporte' ? 'Ahorro' : i.tipo === 'pago' ? 'Deudas' : i.tipo === 'prestamo' ? CAT_PREST : i.tipo === 'cobro' ? CAT_COBRO : 'Ajustes'))}</span>
@@ -1942,7 +1904,7 @@ document.addEventListener('keydown', e => {
 /* ================= MODAL / DATOS ================= */
 function openModal(html) { $('#modalBox').innerHTML = html; $('#modal').classList.remove('hidden'); }
 function closeModal() { $('#modal').classList.add('hidden'); }
-function normalizarD() { if (!D) return; D.porCobrar = D.porCobrar || []; D.fijos = D.fijos || []; }
+function normalizarD() { if (!D) return; D.porCobrar = D.porCobrar || []; D.categorias.forEach(c => { c.pago = c.pago === undefined || c.pago === null ? '' : String(c.pago); }); }
 async function refrescar(msg) { D = await rpc('apiGetAll', PIN); normalizarD(); if (msg) toast(msg); render(); }
 
 /* ================= EVENTOS ================= */
@@ -1969,10 +1931,9 @@ $('#btnMas').onclick = () => openModal(`
   <h2 style="margin:0 0 14px;color:var(--navy);font-size:17px">Más secciones</h2>
   <div style="display:grid;gap:10px">
     <button class="btn sec" data-tab="asesor">🧠 Asesor financiero</button>
-    <button class="btn sec" data-tab="limites">🎯 Control de límites</button>
+    <button class="btn sec" data-tab="limites">🎯 Límites y gastos fijos</button>
     <button class="btn sec" data-tab="resultados">📊 Estado de resultados</button>
     <button class="btn sec" data-tab="movs">🧾 Movimientos</button>
-    <button class="btn sec" data-tab="fijos">📅 Gastos fijos</button>
     <button class="btn sec" data-tab="cobrar">🤝 Por cobrar</button>
     <button class="btn sec" data-tab="metas">🐷 Metas y deudas</button>
     <button class="btn sec" data-tab="ajustes">⚙️ Ajustes</button>
@@ -2072,11 +2033,11 @@ document.addEventListener('click', async e => {
     if ((TIPO_REG === 'aporte' || TIPO_REG === 'pago') && !obj.asociado) return toast('Primero crea una ' + (TIPO_REG === 'aporte' ? 'meta' : 'deuda'));
     if (TIPO_REG === 'prestamo' && !obj.asociado) return toast('Escribe a quién le prestas');
     if (TIPO_REG === 'cobro') {
-      if (!obj.asociado) return toast('No hay nadie que te deba');
+      if (!obj.asociado) return toast('Nadie te debe. Primero registra el préstamo con Prestar');
       const pe = porCobrar().find(x => x.nombre === obj.asociado);
-      if (pe && monto > pe.e.pendiente) return toast(obj.asociado + ' solo te debe ' + cop(pe.e.pendiente) + '. Si te debía más de antes, usa Editar lo que ya debía en Por cobrar.');
+      if (pe && monto > pe.e.pendiente) return toast(obj.asociado + ' solo te debe ' + cop(pe.e.pendiente) + '. Si le prestaste más, registra primero ese préstamo con su fecha.');
     }
-    if (TIPO_REG === 'gasto' && obj.asociado) { const f = D.fijos.find(x => x.nombre === obj.asociado); if (f) obj.categoria = f.categoria; }
+
     try {
       t.disabled = true;
       await rpc('apiAddMovement', PIN, obj);
@@ -2090,49 +2051,13 @@ document.addEventListener('click', async e => {
   const pf = t.closest('[data-pagarfijo]');
   if (pf) {
     const f = calc(YM).fijos.lista.find(x => x.nombre === pf.dataset.pagarfijo);
-    if (f) { TIPO_REG = 'gasto'; PRE = { categoria: f.categoria, asociado: f.conFecha ? f.nombre : '', monto: f.conFecha ? f.falta : '', concepto: f.nombre, fecha: hoyIso() }; go('registrar'); }
-    return;
-  }
-  const ep = t.closest('[data-editpc]');
-  if (ep) {
-    const [row, nombre, saldo] = ep.dataset.editpc.split('|');
-    openModal(`<h2 style="margin:0 0 8px;color:var(--navy);font-size:17px">Lo que ${esc(nombre)} te debía antes</h2>
-      <p class="muted">Es la deuda que ya existía antes de registrar préstamos en la app. Los préstamos y cobros registrados no cambian.</p>
-      <label>Valor (COP)</label><input id="ep_valor" type="text" inputmode="numeric" class="money" value="${fmtMoney(saldo)}">
-      <button class="btn full" data-confirm-ep="${row}">Guardar</button>
-      <button class="btn sec full" data-cancel>Cancelar</button>`);
-    return;
-  }
-  if (t.dataset.confirmEp) {
-    try { t.disabled = true; await rpc('apiEditPersona', PIN, Number(t.dataset.confirmEp), parseMoney($('#ep_valor').value)); closeModal(); await refrescar('Guardado'); }
-    catch (err) { t.disabled = false; toast(err.message); }
+    if (f) { TIPO_REG = 'gasto'; PRE = { categoria: f.categoria, monto: f.conFecha ? f.falta : '', concepto: f.nombre, fecha: hoyIso() }; go('registrar'); }
     return;
   }
   const pr = t.closest('[data-prestar]');
   if (pr) { TIPO_REG = 'prestamo'; PRE = { asociado: pr.dataset.prestar, fecha: hoyIso() }; go('registrar'); return; }
   const co = t.closest('[data-cobrar]');
   if (co) { TIPO_REG = 'cobro'; PRE = { asociado: co.dataset.cobrar, fecha: hoyIso() }; go('registrar'); return; }
-  if (t.dataset.conv) {
-    const sel = document.querySelector('[data-convsel="' + t.dataset.conv + '"]');
-    if (!sel || !sel.value) return toast('Elige la persona');
-    try { t.disabled = true; await rpc('apiConvertirACobro', PIN, Number(t.dataset.conv), sel.value); await refrescar('Pasado a cobro de ' + sel.value); }
-    catch (err) { t.disabled = false; toast(err.message); }
-    return;
-  }
-  if (t.id === 'btnFijo') {
-    const f = { nombre: $('#fx_nombre').value.trim(), categoria: $('#fx_cat').value, monto: parseMoney($('#fx_monto').value), dia: Number($('#fx_dia').value) };
-    if (!f.nombre || !(f.monto > 0)) return toast('Completa nombre y monto');
-    try { t.disabled = true; await rpc('apiAddFijo', PIN, f); await refrescar('Gasto fijo creado'); }
-    catch (err) { t.disabled = false; toast(err.message); }
-    return;
-  }
-  if (t.id === 'btnPersona') {
-    const p = { nombre: $('#pc_nombre').value.trim(), saldoInicial: parseMoney($('#pc_saldo').value), fecha: $('#pc_fecha').value };
-    if (!p.nombre) return toast('Escribe el nombre');
-    try { t.disabled = true; await rpc('apiAddPersona', PIN, p); await refrescar('Persona agregada'); }
-    catch (err) { t.disabled = false; toast(err.message); }
-    return;
-  }
   if (t.id === 'btnCuadre') {
     try { await rpc('apiSaveConfig', PIN, { saldoCuenta: parseMoney($('#q_cuenta').value), efectivo: parseMoney($('#q_efectivo').value) }); await refrescar('Saldos guardados'); }
     catch (err) { toast(err.message); }
@@ -2159,12 +2084,16 @@ document.addEventListener('click', async e => {
   }
   if (t.id === 'btnLimites') {
     const limites = {};
-    document.querySelectorAll('[data-lim]').forEach(i => limites[i.dataset.lim] = parseMoney(i.value));
+    document.querySelectorAll('[data-lim]').forEach(i => limites[i.dataset.lim] = { limite: parseMoney(i.value) });
+    document.querySelectorAll('[data-pago]').forEach(i => { if (limites[i.dataset.pago]) limites[i.dataset.pago].pago = i.value; });
+    const sinValor = Object.keys(limites).find(k => limites[k].pago && !(limites[k].limite > 0));
+    if (sinValor) return toast(sinValor + ': para que sea fijo, escribe el valor del mes en el límite');
     try { await rpc('apiSaveLimits', PIN, limites); await refrescar('Límites guardados'); } catch (err) { toast(err.message); }
     return;
   }
   if (t.id === 'btnNuevaCat') {
-    const c = { tipo: $('#k_tipo').value, nombre: $('#k_nombre').value.trim(), limite: parseMoney($('#k_limite').value) };
+    const c = { tipo: $('#k_tipo').value, nombre: $('#k_nombre').value.trim(), limite: parseMoney($('#k_limite').value), pago: $('#k_pago').value };
+    if (c.tipo === 'gasto' && c.pago && !(c.limite > 0)) return toast('Para que sea fijo, escribe el valor del mes en el límite');
     if (!c.nombre) return toast('Escribe el nombre de la categoría');
     try { await rpc('apiAddCategoria', PIN, c); $('#k_nombre').value = ''; await refrescar('Categoría creada'); }
     catch (err) { toast(err.message); }
