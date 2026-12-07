@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#030816">
-<meta name="app-version" content="5.0">
+<meta name="app-version" content="5.1">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -505,6 +505,40 @@ header.top{border-bottom:1px solid transparent;border-image:linear-gradient(90de
  .tabla-movs .mv-a{grid-area:a;text-align:right !important;white-space:nowrap}
  .tabla-movs td[colspan]{grid-column:1/-1}
 }
+
+/* Resumen: lo que tienes hoy y de qué son las entradas y salidas */
+.g-res-top{grid-template-columns:1fr 1fr;margin-bottom:18px}
+.g-res{grid-template-columns:1fr 1fr;margin-bottom:18px;align-items:start}
+@media(max-width:900px){.g-res,.g-res-top{grid-template-columns:1fr}}
+.flujo-tot{font-size:28px;font-weight:900;margin:-2px 0 10px}
+.grupo{border:1px solid var(--borde);border-radius:14px;margin:8px 0;background:rgba(255,255,255,.04);overflow:hidden}
+.grupo summary{list-style:none;display:flex;align-items:center;gap:10px;padding:12px 14px;cursor:pointer}
+.grupo summary::-webkit-details-marker{display:none}
+.grupo .gr-n{flex:1;font-weight:700;display:flex;flex-direction:column}
+.grupo .gr-n small{font-weight:500;color:var(--suave,#9fb0c8);font-size:12px}
+.grupo .gr-v{font-weight:800;white-space:nowrap}
+.grupo .gr-f{color:var(--oro,#f3c75a);font-size:20px;transition:transform .2s}
+.grupo[open] .gr-f{transform:rotate(90deg)}
+.gr-barra{height:4px;margin:0 14px 10px;border-radius:3px;background:rgba(255,255,255,.08);overflow:hidden}
+.gr-barra i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,var(--plata,#e6edf7),var(--oro,#f3c75a))}
+.grupo ul{list-style:none;margin:0;padding:0 14px 10px}
+.grupo li{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid rgba(255,255,255,.07);font-size:14px}
+.grupo li span{display:flex;flex-direction:column}
+.grupo li small{color:var(--suave,#9fb0c8);font-size:12px}
+.grupo li b{white-space:nowrap}
+
+/* Tablas en el celular con fondo oscuro (antes salían blancas y no se leían) */
+@media(max-width:700px){
+ body.tema-oscuro table.ind tr{background:rgba(255,255,255,.05) !important;border-color:var(--borde) !important}
+ body.tema-oscuro table.ind tr.sec{background:transparent !important;border:0 !important;padding:14px 2px 2px !important}
+ body.tema-oscuro table.ind tr.sec td{background:transparent !important;color:var(--oro) !important;font-size:12px;letter-spacing:.8px}
+ body.tema-oscuro table.ind tr.tot,body.tema-oscuro table.ind tr.gan{background:rgba(243,199,90,.08) !important;border-color:rgba(243,199,90,.35) !important}
+ body.tema-oscuro table.ind tr.tot td,body.tema-oscuro table.ind tr.gan td,body.tema-oscuro table.ind tr.sel-row td{background:transparent !important}
+ body.tema-oscuro table.ind td{color:var(--texto,#e6edf7)}
+ body.tema-oscuro table.ind td:first-child{color:#fff !important}
+ body.tema-oscuro table.ind td[data-l]::before{color:#9fb0c8}
+ body.tema-oscuro table.ind .inp-tab{background:rgba(255,255,255,.08) !important;color:#fff !important;border-color:var(--borde) !important}
+}
 </style>
 </head>
 <body>
@@ -567,7 +601,7 @@ const PERFIL = { nombre: 'Nelson Lerma', corto: 'Nelson', profesion: 'Contador p
 /* ================= CONEXIÓN ================= */
 const SERVIDOR_FIJO = 'https://script.google.com/macros/s/AKfycbwWxxZjXk7Cjo-CyiBh0t3jYcYjpMzkAJKldPpHBBXxSy1tiycS2I3ubTC4SKY6-2la0g/exec';
 
-const APP_VERSION = '5.0';
+const APP_VERSION = '5.1';
 let TODO_NUEVO = null;   // datos completos que el servidor devuelve junto con cada cambio
 const numVer = v => String(v || '0').split('.').map(Number).reduce((a, n, i) => a + n / Math.pow(1000, i), 0);
 function revisarVersion(vServ) {
@@ -970,8 +1004,11 @@ function cuotaMes(d, ym) {
   const pendienteInicio = Math.max(0, d.saldoInicial - sum(pagos.filter(g => g.fecha < inicio)));
   if (pendienteInicio <= 0) return null;
   const dia = Math.min(d.dia, dias);
-  if (d.fecha && d.fecha.slice(0, 7) > ym) return null;
-  if (d.fecha && d.fecha.slice(0, 7) === ym && Number(d.fecha.slice(8, 10)) > dia) return null;   // la primera cuota es el mes siguiente
+  if (d.inicio) { if (d.inicio.slice(0, 7) > ym) return null; }          // aún no empieza a pagarse
+  else {
+    if (d.fecha && d.fecha.slice(0, 7) > ym) return null;
+    if (d.fecha && d.fecha.slice(0, 7) === ym && Number(d.fecha.slice(8, 10)) > dia) return null;   // la primera cuota es el mes siguiente
+  }
   const cuota = Math.min(d.cuota, pendienteInicio);
   const pagado = sum(pagos.filter(g => g.fecha.slice(0, 7) === ym));
   return { cuota, pagado, falta: Math.max(0, cuota - pagado), dia };
@@ -981,7 +1018,7 @@ function deudaEstado(d) {
   const pendiente = Math.max(0, d.saldoInicial - pagado);
   const avance = d.saldoInicial ? Math.min(1, pagado / d.saldoInicial) : 0;
   const cuotasFaltan = d.cuota > 0 && pendiente > 0 ? Math.ceil(pendiente / d.cuota) : 0;
-  const ultima = cuotasFaltan ? (() => { const hoy = ymNow(); const cm = cuotaMes(d, hoy); const desde = cm && cm.pagado >= cm.cuota ? addMonths(hoy, 1) : hoy; return addMonths(desde, cuotasFaltan - 1); })() : '';
+  const ultima = cuotasFaltan ? (() => { const hoy = ymNow(); const cm = cuotaMes(d, hoy); let desde = cm && cm.pagado >= cm.cuota ? addMonths(hoy, 1) : hoy; if (d.inicio && d.inicio.slice(0, 7) > desde) desde = d.inicio.slice(0, 7); return addMonths(desde, cuotasFaltan - 1); })() : '';
   return { pagado, pendiente, avance, estado: pendiente === 0 ? 'Pagada' : 'Pendiente', cuotasFaltan, ultima };
 }
 
@@ -1410,6 +1447,32 @@ function viewLimites() {
 }
 
 /* ---------- Resumen financiero del mes: todo lo que entra y sale frente a lo establecido ---------- */
+
+/* Entradas y salidas agrupadas: al tocar un grupo se ven sus movimientos */
+function nombreGrupo(cat, entrada) {
+  if (!cat) return entrada ? 'Otros ingresos' : 'Otros gastos';
+  if (cat === CAT_COBRO) return '💵 Cobros de préstamos';
+  if (cat === CAT_PREST) return '🤝 Préstamos que hiciste';
+  if (cat === 'Ajustes') return entrada ? '⚖️ Ajustes de cuadre (sobrantes)' : '⚖️ Ajustes de cuadre (faltantes)';
+  if (cat === 'Deudas') return '💳 Pagos de deudas';
+  if (cat === 'Ahorro') return '🐷 Aportes a metas de ahorro';
+  return icono(cat) + ' ' + esc(cat);
+}
+function gruposFlujo(movs, entrada) {
+  const g = {};
+  movs.forEach(m => { const k = m.categoria || ''; (g[k] = g[k] || []).push(m); });
+  return Object.keys(g).map(k => ({ nombre: nombreGrupo(k, entrada), total: sum(g[k]), movs: g[k].sort((a, b) => b.fecha.localeCompare(a.fecha)) }))
+    .sort((a, b) => b.total - a.total);
+}
+function bloqueFlujo(titulo, emo, clase, grupos, total) {
+  const filas = grupos.map(gr => `<details class="grupo"><summary><span class="gr-n">${gr.nombre}<small>${gr.movs.length} ${gr.movs.length === 1 ? 'movimiento' : 'movimientos'}</small></span><span class="gr-v ${clase}">${cop(gr.total)}</span><span class="gr-f" aria-hidden="true">›</span></summary>
+    <div class="gr-barra"><i style="width:${total ? Math.max(3, Math.round(gr.total / total * 100)) : 0}%"></i></div>
+    <ul>${gr.movs.map(m => `<li><span>${esc(m.concepto || m.categoria || 'Sin concepto')}<small>${fmtFecha(m.fecha)}${m.asociado ? ' · ' + esc(m.asociado) : ''}</small></span><b>${cop(m.monto)}</b></li>`).join('')}</ul></details>`).join('');
+  return `<div class="card flujo"><h2><span class="emo">${emo}</span>${titulo}</h2>
+    <div class="flujo-tot ${clase}">${cop(total)}</div>
+    ${filas || '<p class="muted">Sin movimientos este mes.</p>'}
+    ${filas ? '<p class="muted" style="margin:8px 0 0;font-size:12px">Toca un grupo para ver de qué es cada movimiento.</p>' : ''}</div>`;
+}
 function viewResultados() {
   const c = calc(YM), fj = c.fijos;
   const ing = enMes(D.ingresos, YM), gas = enMes(D.gastos, YM);
@@ -1472,10 +1535,13 @@ function viewResultados() {
   }).join('');
   const uso = c.sumaLimites ? gOp / c.sumaLimites : 0;
   setView(`
-    <div class="grid g-kpi" style="margin-bottom:18px">
-      <div class="kpi g-blue"><span class="ki">⬇️</span><span class="kl">Entró en el mes</span><span class="kv">${cop(entradas)}</span><span class="ks">ingresos ${cop(c.ingReal)}${c.cobrado ? ' · cobros ' + cop(c.cobrado) : ''}</span></div>
-      <div class="kpi g-red"><span class="ki">⬆️</span><span class="kl">Salió en el mes</span><span class="kv">${cop(salidas)}</span><span class="ks">gastos ${cop(gOp)} · deudas ${cop(c.deudas)}</span></div>
-      <div class="kpi ${entradas - salidas < 0 ? 'g-orange' : 'g-green'}"><span class="ki">⚖️</span><span class="kl">Neto del mes</span><span class="kv">${cop(entradas - salidas)}</span><span class="ks">${entradas - salidas < 0 ? 'salió más de lo que entró' : 'entró más de lo que salió'}</span></div>
+    <div class="grid g-res-top">
+      <button class="kpi g-blue" data-tab="cuadre"><span class="ki">💰</span><span class="kl">Dinero hoy</span><span class="kv">${cop(saldoRealCargado() ? (D.config.saldoCuenta || 0) + (D.config.efectivo || 0) : c.saldo)}</span><span class="ks">${saldoRealCargado() ? 'Banco ' + cop(D.config.saldoCuenta || 0) + ' · efectivo ' + cop(D.config.efectivo || 0) : 'Según la app · toca para cuadrar'}</span></button>
+      <button class="kpi ${c.disponible < 0 ? 'g-red' : 'g-green'}" data-tab="limites"><span class="ki">🛒</span><span class="kl">Puedes gastar</span><span class="kv">${cop(c.disponible)}</span><span class="ks">${c.disponible < 0 ? 'no alcanza para los fijos y cuotas pendientes' : 'después de fijos y cuotas pendientes'}</span></button>
+    </div>
+    <div class="grid g-res">
+      ${bloqueFlujo('Entradas del mes', '⬇️', 'pos', gruposFlujo(ing, true), entradas)}
+      ${bloqueFlujo('Salidas del mes', '⬆️', 'neg', gruposFlujo(gas, false), salidas)}
     </div>
     <div class="card"><h2><span class="emo">📊</span>Resumen financiero · ${mesTexto(YM)}</h2>
       <p class="muted" style="margin:0 0 12px">Todo lo que entró y salió del mes frente a lo establecido: ingreso esperado, límites por categoría, cuotas de deudas y meta de ahorro. Diferencia en verde = te sobró; en rojo = te pasaste o quedó por debajo; "Falta" = pago fijo o cuota aún por hacer.</p>
@@ -1584,9 +1650,9 @@ function viewMetas() {
     return `<div class="mcard"><div class="mi">💳</div>
       <div class="body"><div class="hd"><b>${esc(d.nombre)}</b>${badge(e.estado)}</div>
       <div class="muted">Valor ${cop(d.saldoInicial)} · pagado ${cop(e.pagado)} · <b class="${e.pendiente > 0 ? 'neg' : ''}">pendiente ${cop(e.pendiente)}</b></div>
-      <div class="muted">${d.cuota > 0 ? `Cuota ${cop(d.cuota)} el día ${d.dia} de cada mes${e.cuotasFaltan ? ' · faltan ' + e.cuotasFaltan + (e.cuotasFaltan === 1 ? ' cuota' : ' cuotas') + ' · terminas en ' + mesTexto(e.ultima).toLowerCase() : ''}` : 'Sin cuota programada'}</div>
+      <div class="muted">${d.cuota > 0 ? `Cuota ${cop(d.cuota)} el día ${d.dia} de cada mes${d.inicio ? ' · primer pago ' + fmtFecha(d.inicio) : ''}${e.cuotasFaltan ? ' · faltan ' + e.cuotasFaltan + (e.cuotasFaltan === 1 ? ' cuota' : ' cuotas') + ' · terminas en ' + mesTexto(e.ultima).toLowerCase() : ''}` : 'Sin cuota programada'}</div>
       <div style="margin:8px 0">${barHtml(e.avance, e.avance >= 1 ? 'ok' : '')}</div>
-      <div style="text-align:right">${e.pendiente > 0 ? `<button class="dl ren" data-cuota="${d.row}|${esc(d.nombre)}|${d.cuota || 0}|${d.dia || 0}">${d.cuota > 0 ? 'Cambiar cuota' : 'Programar cuota'}</button> ` : ''}<button class="dl" data-delitem="Deudas|${d.row}|${esc(d.nombre)}">Eliminar</button></div></div>
+      <div style="text-align:right">${e.pendiente > 0 ? `<button class="dl ren" data-cuota="${d.row}|${esc(d.nombre)}|${d.cuota || 0}|${d.dia || 0}|${d.inicio || ''}">${d.cuota > 0 ? 'Cambiar cuota' : 'Programar cuota'}</button> ` : ''}<button class="dl" data-delitem="Deudas|${d.row}|${esc(d.nombre)}">Eliminar</button></div></div>
     </div>`;
   }).join('') || '<p class="muted">Aún no tienes deudas.</p>';
   setView(`
@@ -1604,8 +1670,8 @@ function viewMetas() {
         <div class="row2"><div><label>Valor de la deuda (COP)</label><input id="d_saldo" type="text" inputmode="numeric" class="money"></div>
         <div><label>Fecha de registro</label><input id="d_fecha" type="date" value="${hoyIso()}"></div></div>
         <div class="row2"><div><label>Cuota mensual (COP)</label><input id="d_cuota" type="text" inputmode="numeric" class="money" placeholder="Opcional"></div>
-        <div><label>Día de pago de la cuota</label><select id="d_dia"><option value="0">Sin cuota programada</option>${[...Array(31)].map((_, i) => `<option value="${i + 1}">Día ${i + 1}</option>`).join('')}</select></div></div>
-        <p class="muted" style="margin:6px 0 0">Con cuota y día, la cuota del mes se reserva en "Para gastar", aparece en Límites y fijos y te recuerdo antes del día de pago.</p>
+        <div><label>Fecha del primer pago</label><input id="d_ini" type="date"></div></div>
+        <p class="muted" style="margin:6px 0 0">Desde el mes del primer pago, la cuota se reserva en "Para gastar", aparece en Límites y fijos y te recuerdo antes de cada pago (el mismo día de cada mes). Antes de esa fecha no se descuenta nada.</p>
         <button class="btn full" id="btnDeuda">Crear deuda</button></div>
     </div>`);
 }
@@ -2016,10 +2082,10 @@ function metasTxt() {
   }).join('\n');
 }
 function deudasTxt() {
-  if (!D.deudas.length) return 'No tienes deudas registradas. Puedes decir: "Crea deuda Préstamo banco de 20 millones con cuota de 850 mil los 15".';
+  if (!D.deudas.length) return 'No tienes deudas registradas. Puedes decir: "Crea deuda Préstamo banco de 20 millones con cuota de 850 mil desde el 15 de enero".';
   const lista = D.deudas.map(d => ({ d: d, e: deudaEstado(d), cm: cuotaMes(d, ymNow()) }));
   return `**Deudas pendientes en total:** ${cop(sumN(lista.map(x => x.e.pendiente)))}\n` + lista.map(x => `💳 ${x.d.nombre}: pendiente ${cop(x.e.pendiente)} (${pct(x.e.avance)} pagado)` +
-    (x.d.cuota > 0 ? `\n   Cuota ${cop(x.d.cuota)} el ${x.d.dia}` + (x.cm ? (x.cm.falta > 0 ? ` · este mes falta ${cop(x.cm.falta)}` : ' · este mes ✅ pagada') : '') + (x.e.cuotasFaltan ? ` · faltan ${x.e.cuotasFaltan} cuotas` : '') : '')).join('\n');
+    (x.d.cuota > 0 ? `\n   Cuota ${cop(x.d.cuota)} el ${x.d.dia}` + (x.cm ? (x.cm.falta > 0 ? ` · este mes falta ${cop(x.cm.falta)}` : ' · este mes ✅ pagada') : (x.d.inicio && x.d.inicio > hoyIso() ? ` · empiezas a pagar el ${fmtFecha(x.d.inicio)}` : '')) + (x.e.cuotasFaltan ? ` · faltan ${x.e.cuotasFaltan} cuotas` : '') : '')).join('\n');
 }
 function analisisTxt() {
   const c = calc(YM), items = asesor(c).slice(0, 4);
@@ -2105,19 +2171,41 @@ function crearDeuda(t) {
   const cm = t.match(/cuotas?\s+(?:mensual(?:es)?\s+)?(?:de\s+)?(\$?\s*\d[\d.,]*\s*(?:millones|millón|millon|mil|k)?)/i);
   const cuota = cm ? parseAmount(cm[1]) : 0;
   let resto = cm ? t.replace(cm[0], ' ') : t;
+  resto = resto.replace(/(?:desde|a partir|primer(?:a)?\s+(?:pago|cuota)|empiezo|comienzo|empieza)[\s\S]*$/i, ' ');
   resto = resto.replace(/\b(?:el|los|cada|dia|día|todos los)\s+\d{1,2}(?![\d.,])(?!\s*(?:mil|millon|millones|k)\b)/gi, ' ');
   const total = parseAmount(resto);
-  const dia = cuota ? Number(diaPagoDe(t)) || 0 : 0;
+  const inicio = cuota ? inicioCuotaDe(t) : '';
   if (D.deudas.some(d => norm(d.nombre) === norm(nombre))) return { texto: `Ya tienes una deuda llamada "${nombre}".` };
-  if (!total) { PEND = { need: 'saldo', datos: { nombre: nombre, cuota: cuota, dia: dia } }; return { texto: `¿Cuál es el valor de la deuda "${nombre}"?` }; }
-  if (cuota && !dia) { PEND = { need: 'diaCuota', datos: { nombre: nombre, cuota: cuota, total: total } }; return { texto: `¿Qué día del mes pagas la cuota de ${cop(cuota)}? Escribe, por ejemplo, "los 15".` }; }
-  return crearDeudaFinal({ nombre: nombre, cuota: cuota, dia: dia }, total);
+  if (!total) { PEND = { need: 'saldo', datos: { nombre: nombre, cuota: cuota, inicio: inicio } }; return { texto: `¿Cuál es el valor de la deuda "${nombre}"?` }; }
+  if (cuota && !inicio) { PEND = { need: 'inicioCuota', datos: { nombre: nombre, cuota: cuota, total: total } }; return { texto: PREG_INICIO(cuota) }; }
+  return crearDeudaFinal({ nombre: nombre, cuota: cuota, inicio: inicio }, total);
 }
 function crearDeudaFinal(datos, saldo) {
-  const cuota = datos.cuota || 0, dia = datos.dia || 0;
+  const cuota = datos.cuota || 0, inicio = cuota ? datos.inicio || '' : '', dia = inicio ? Number(inicio.slice(8, 10)) : 0;
   const n = cuota ? Math.ceil(saldo / cuota) : 0;
-  return accion('Revisa la deuda:', `Crear deuda "${datos.nombre}" por ${cop(saldo)}` + (cuota ? ` · cuota de ${cop(cuota)} el ${dia} de cada mes (${n} ${n === 1 ? 'cuota' : 'cuotas'})` : ' · sin cuota programada'),
-    () => rpc('apiAddDeuda', PIN, { nombre: datos.nombre, saldoInicial: saldo, fecha: hoyIso(), cuota: cuota, dia: dia }), 'deuda creada');
+  return accion('Revisa la deuda:', `Crear deuda "${datos.nombre}" por ${cop(saldo)}` + (cuota ? ` · cuota de ${cop(cuota)} el ${dia} de cada mes, primer pago el ${fmtFecha(inicio)} (${n} ${n === 1 ? 'cuota' : 'cuotas'})` : ' · sin cuota programada'),
+    () => rpc('apiAddDeuda', PIN, { nombre: datos.nombre, saldoInicial: saldo, fecha: hoyIso(), cuota: cuota, dia: dia, inicio: inicio }), 'deuda creada');
+}
+const PREG_INICIO = cuota => `¿Cuándo pagas la primera cuota de ${cop(cuota)}? Escribe la fecha, por ejemplo "15/01/2027" o "el 15 de enero".`;
+/* Fecha del primer pago: "desde el 15 de enero", "primer pago 15/01/2027", "empiezo a pagar el 15 de enero" */
+function inicioCuotaDe(t) {
+  const m = norm(t).match(/(?:desde|a partir del?|primer(?:a)? (?:pago|cuota)|empiezo a pagar|empieza(?:n)? a pagarse|comienzo a pagar)\s+(?:el\s+)?(.+)$/);
+  if (m) return fechaFutura(m[1]);
+  const dia = Number(diaPagoDe(t)) || 0;               // solo dijo el día ("los 20"): la próxima vez que llegue ese día
+  return dia >= 1 && dia <= 31 ? proximaFechaDia(dia) : '';
+}
+/* Convierte el texto en fecha; si no dice el año y ya pasó, es la del año siguiente */
+function fechaFutura(t) {
+  const f = parseFecha(/\d{1,2}\s+de\s+|\//.test(norm(t)) ? t : 'el ' + t);
+  if (!f) return '';
+  if (f < hoyIso() && !/\b\d{4}\b|\/\d{2,4}\b/.test(norm(t))) return (Number(f.slice(0, 4)) + 1) + f.slice(4);
+  return f;
+}
+function proximaFechaDia(dia) {
+  const h = new Date(); let y = h.getFullYear(), m = h.getMonth();
+  if (h.getDate() > dia) { m++; if (m > 11) { m = 0; y++; } }
+  const ult = new Date(y, m + 1, 0).getDate();
+  return `${y}-${String(m + 1).padStart(2, '0')}-${String(Math.min(dia, ult)).padStart(2, '0')}`;
 }
 const capital = x => x ? x.charAt(0).toUpperCase() + x.slice(1) : x;
 function crearCategoria(t, monto) {
@@ -2217,13 +2305,13 @@ function resolverPendiente(t) {
   if (p.need === 'saldo') {
     const m = parseAmount(t);
     if (!m) { PEND = p; return { texto: 'Escribe el valor de la deuda, por ejemplo "20 millones".' }; }
-    if (p.datos.cuota && !p.datos.dia) { PEND = { need: 'diaCuota', datos: { ...p.datos, total: m } }; return { texto: `¿Qué día del mes pagas la cuota de ${cop(p.datos.cuota)}?` }; }
+    if (p.datos.cuota && !p.datos.inicio) { PEND = { need: 'inicioCuota', datos: { ...p.datos, total: m } }; return { texto: PREG_INICIO(p.datos.cuota) }; }
     return crearDeudaFinal(p.datos, m);
   }
-  if (p.need === 'diaCuota') {
-    const d = Number(diaPagoDe(t)) || Number((norm(t).match(/\b(\d{1,2})\b/) || [])[1]) || 0;
-    if (!(d >= 1 && d <= 31)) { PEND = p; return { texto: 'Escribe el día del mes, por ejemplo "los 15".' }; }
-    return crearDeudaFinal({ ...p.datos, dia: d }, p.datos.total);
+  if (p.need === 'inicioCuota' || p.need === 'diaCuota') {
+    const f = fechaFutura(t);
+    if (!f) { PEND = p; return { texto: 'Escribe la fecha del primer pago, por ejemplo "15/01/2027" o "el 15 de enero".' }; }
+    return crearDeudaFinal({ ...p.datos, inicio: f }, p.datos.total);
   }
   return { texto: 'Listo.' };
 }
@@ -2497,12 +2585,12 @@ function pintarBienvenida() {
         <label>Meta de ahorro mensual</label><input id="bv_meta" type="text" inputmode="numeric" class="money" value="${d.meta ? fmtMoney(d.meta) : ''}" placeholder="0">`,
     4: `<h2>Tus límites y gastos fijos</h2><p class="muted">Pon cuánto quieres gastar al mes en cada categoría y cuándo se paga si es fijo (arriendo el 9, comida durante el mes). Puedes dejar en 0 las que no uses.</p>
         <div class="bv-lista">${cats.map(c => { const v = d.limites[c.nombre] || { limite: c.limite || 0, pago: c.pago || '' }; return `<div class="bv-cat"><span>${icono(c.nombre)} ${esc(c.nombre)}</span><input type="text" inputmode="numeric" class="money" data-bvlim="${esc(c.nombre)}" value="${fmtMoney(v.limite)}"><select data-bvpago="${esc(c.nombre)}">${opsPago(v.pago)}</select></div>`; }).join('')}</div>`,
-    5: `<h2>¿Tienes deudas?</h2><p class="muted">Opcional. Con la cuota y el día, la cuota del mes se reserva y te recuerdo antes de pagar.</p>
-        ${d.deudas.map((x, i) => `<div class="bv-deuda">💳 <b>${esc(x.nombre)}</b> · ${cop(x.saldoInicial)}${x.cuota ? ' · cuota ' + cop(x.cuota) + ' el ' + x.dia : ''} <button class="dl" data-bvdel="${i}">Quitar</button></div>`).join('')}
+    5: `<h2>¿Tienes deudas?</h2><p class="muted">Opcional. Con la cuota y la fecha del primer pago, desde ese mes la cuota se reserva y te recuerdo antes de pagar.</p>
+        ${d.deudas.map((x, i) => `<div class="bv-deuda">💳 <b>${esc(x.nombre)}</b> · ${cop(x.saldoInicial)}${x.cuota ? ' · cuota ' + cop(x.cuota) + ' desde ' + fmtFecha(x.inicio) : ''} <button class="dl" data-bvdel="${i}">Quitar</button></div>`).join('')}
         <label>Nombre</label><input id="bv_dn" placeholder="Ej: Préstamo banco">
         <div class="row2"><div><label>Valor</label><input id="bv_dv" type="text" inputmode="numeric" class="money"></div>
         <div><label>Cuota mensual</label><input id="bv_dc" type="text" inputmode="numeric" class="money" placeholder="Opcional"></div></div>
-        <label>Día de pago</label><select id="bv_dd"><option value="0">Sin cuota</option>${[...Array(31)].map((_, i) => `<option value="${i + 1}">Día ${i + 1}</option>`).join('')}</select>
+        <label>Fecha del primer pago</label><input id="bv_di" type="date">
         <button class="btn sec full" data-bvadd="1">+ Agregar esta deuda</button>`
   };
   ov.innerHTML = `<div class="bv-box vidrio">
@@ -2517,8 +2605,8 @@ function leerPasoBienvenida() {
   if (BV.paso === 2) d.ingreso = parseMoney($('#bv_ingreso').value);
   if (BV.paso === 3) d.meta = parseMoney($('#bv_meta').value);
   if (BV.paso === 5 && $('#bv_dn') && $('#bv_dn').value.trim() && parseMoney($('#bv_dv').value) > 0) {
-    const x = { nombre: $('#bv_dn').value.trim(), saldoInicial: parseMoney($('#bv_dv').value), cuota: parseMoney($('#bv_dc').value), dia: Number($('#bv_dd').value) };
-    if (x.cuota > 0 && !x.dia) { toast('Elige el día de pago de la cuota'); return false; }
+    const x = { nombre: $('#bv_dn').value.trim(), saldoInicial: parseMoney($('#bv_dv').value), cuota: parseMoney($('#bv_dc').value), inicio: $('#bv_di').value }; x.dia = x.inicio ? Number(x.inicio.slice(8, 10)) : 0;
+    if (x.cuota > 0 && !x.inicio) { toast('Escribe la fecha del primer pago de la cuota'); return false; }
     d.deudas.push(x);
   }
   if (BV.paso === 4) {
@@ -2548,9 +2636,9 @@ document.addEventListener('click', e => {
   if (t.dataset.bvsaltar) terminarBienvenida(true);
   if (t.dataset.bvdel !== undefined) { BV.d.deudas.splice(Number(t.dataset.bvdel), 1); pintarBienvenida(); }
   if (t.dataset.bvadd) {
-    const x = { nombre: $('#bv_dn').value.trim(), saldoInicial: parseMoney($('#bv_dv').value), cuota: parseMoney($('#bv_dc').value), dia: Number($('#bv_dd').value) };
+    const x = { nombre: $('#bv_dn').value.trim(), saldoInicial: parseMoney($('#bv_dv').value), cuota: parseMoney($('#bv_dc').value), inicio: $('#bv_di').value }; x.dia = x.inicio ? Number(x.inicio.slice(8, 10)) : 0;
     if (!x.nombre || !(x.saldoInicial > 0)) return toast('Escribe nombre y valor de la deuda');
-    if (x.cuota > 0 && !x.dia) return toast('Elige el día de pago de la cuota');
+    if (x.cuota > 0 && !x.inicio) return toast('Escribe la fecha del primer pago de la cuota');
     BV.d.deudas.push(x); pintarBienvenida();
   }
 });
@@ -2718,17 +2806,20 @@ document.addEventListener('click', async e => {
   }
   const cq = t.closest('[data-cuota]');
   if (cq) {
-    const [row, nombre, cuota, dia] = cq.dataset.cuota.split('|');
+    const [row, nombre, cuota, dia, inicio] = cq.dataset.cuota.split('|');
+    const iniDef = inicio || (Number(dia) ? proximaFechaDia(Number(dia)) : '');
     openModal(`<h2 style="margin:0 0 8px;color:var(--navy);font-size:17px">Cuota de ${esc(nombre)}</h2>
-      <p class="muted">Solo la cuota del mes se reserva en "Para gastar". Pon la cuota en 0 para quitar la programación.</p>
+      <p class="muted">Desde el mes del primer pago, solo la cuota del mes se reserva en "Para gastar". Antes de esa fecha no se descuenta nada. Pon la cuota en 0 para quitar la programación.</p>
       <div class="row2"><div><label>Cuota mensual (COP)</label><input id="cq_valor" type="text" inputmode="numeric" class="money" value="${fmtMoney(cuota)}"></div>
-      <div><label>Día de pago</label><select id="cq_dia">${[...Array(31)].map((_, i) => `<option value="${i + 1}" ${Number(dia) === i + 1 ? 'selected' : ''}>Día ${i + 1}</option>`).join('')}</select></div></div>
+      <div><label>Fecha del primer pago</label><input id="cq_ini" type="date" value="${iniDef}"></div></div>
       <button class="btn full" data-confirm-cuota="${row}">Guardar cuota</button>
       <button class="btn sec full" data-cancel>Cancelar</button>`);
     return;
   }
   if (t.dataset.confirmCuota) {
-    try { t.disabled = true; await rpc('apiSetCuota', PIN, Number(t.dataset.confirmCuota), parseMoney($('#cq_valor').value), Number($('#cq_dia').value)); closeModal(); await refrescar('Cuota guardada'); }
+    try { t.disabled = true; const v = parseMoney($('#cq_valor').value), ini = $('#cq_ini').value;
+      if (v > 0 && !ini) { t.disabled = false; return toast('Escribe la fecha del primer pago'); }
+      await rpc('apiSetCuota', PIN, Number(t.dataset.confirmCuota), v, ini ? Number(ini.slice(8, 10)) : 0, ini); closeModal(); await refrescar('Cuota guardada'); }
     catch (err) { t.disabled = false; toast(err.message); }
     return;
   }
@@ -2748,10 +2839,11 @@ document.addEventListener('click', async e => {
     return;
   }
   if (t.id === 'btnDeuda') {
-    const d = { nombre: $('#d_nombre').value.trim(), saldoInicial: parseMoney($('#d_saldo').value), fecha: $('#d_fecha').value, cuota: parseMoney($('#d_cuota').value), dia: Number($('#d_dia').value) };
+    const d = { nombre: $('#d_nombre').value.trim(), saldoInicial: parseMoney($('#d_saldo').value), fecha: $('#d_fecha').value, cuota: parseMoney($('#d_cuota').value), inicio: $('#d_ini').value };
     if (!d.nombre || !(Number(d.saldoInicial) > 0)) return toast('Completa nombre y valor de la deuda');
-    if (d.cuota > 0 && !d.dia) return toast('Elige el día de pago de la cuota');
-    if (d.dia && !(d.cuota > 0)) return toast('Escribe el valor de la cuota mensual');
+    if (d.cuota > 0 && !d.inicio) return toast('Escribe la fecha del primer pago de la cuota');
+    if (d.inicio && !(d.cuota > 0)) return toast('Escribe el valor de la cuota mensual');
+    if (d.inicio) d.dia = Number(d.inicio.slice(8, 10));
     try { await rpc('apiAddDeuda', PIN, d); await refrescar('Deuda creada'); } catch (err) { toast(err.message); }
     return;
   }
