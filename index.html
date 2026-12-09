@@ -910,6 +910,24 @@ header.top .mesnav{margin-left:auto}
 .bol-acc{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .tag-bol{display:inline-block;font-size:10.5px;font-weight:800;padding:1px 7px;border-radius:99px;background:rgba(245,196,81,.15);color:#f5c451;margin-left:4px;white-space:nowrap}
 .mv-m.bolm,.flujo-tot.bolm,.gr-v.bolm{color:#f5c451 !important}
+.bn-exp{all:unset;display:flex;flex-direction:column;cursor:pointer;border-radius:14px;padding:4px 8px;margin:0 -8px;transition:background .2s}
+.bn-exp:hover{background:rgba(255,255,255,.05)}.bn-exp:focus-visible{outline:2px solid #f5c451}
+.bn-por{display:inline-block;margin-top:6px;font-size:12.5px;font-weight:800;color:#f5c451}
+#modal .box.ancho{max-width:560px;max-height:calc(100vh - 32px);overflow:auto}
+.xp h2{margin:0 0 4px;font-size:18px}.xp-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:6px 0 12px}
+.xp-top b{font-size:28px;font-weight:900}.xp-top b.neg{color:#f87171}
+.xp-s{border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:10px 12px;margin-bottom:10px;background:rgba(255,255,255,.03)}
+.xp-s h3{margin:0 0 6px;font-size:13.5px;display:flex;justify-content:space-between;gap:8px}
+.xp-s h3 span{white-space:nowrap}
+.xp-r{display:flex;justify-content:space-between;gap:10px;padding:5px 0;font-size:13.5px;border-top:1px solid rgba(255,255,255,.05)}
+.xp-r small{display:block;opacity:.6;font-size:11.5px}.xp-r b{white-space:nowrap}
+.xp-r b.mas{color:#4ade80}.xp-r b.menos{color:#f87171}.xp-r b.nada{opacity:.6}
+.xp-ok{font-size:12.5px;opacity:.75;margin-top:6px}
+.xp-tot{display:flex;justify-content:space-between;font-weight:900;font-size:15px;padding:10px 12px;border-radius:12px;background:rgba(245,196,81,.12);color:#f5c451;margin:4px 0 10px}
+.xp-tot.neg{background:rgba(239,68,68,.14);color:#f87171}
+.mm-it{padding:12px 0;border-top:1px solid rgba(255,255,255,.06)}.mm-it:first-of-type{border-top:0}
+.mm-h{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}.mm-h b{font-size:15px}.mm-h small{display:block;opacity:.65;font-size:12px;font-weight:400}
+.mm-bar i{background:linear-gradient(90deg,#2563eb,#60a5fa)}
 .ah-card .ch{flex-wrap:wrap;gap:8px}
 .ah-est{font-size:12.5px;font-weight:800;padding:4px 10px;border-radius:99px}
 .ah-est.ok{background:rgba(34,197,94,.14);color:#4ade80}.ah-est.mal{background:rgba(239,68,68,.14);color:#f87171}.ah-est.med{background:rgba(245,196,81,.14);color:#f5c451}
@@ -1230,7 +1248,7 @@ function ring(p, color, valor, etiqueta, small) {
                  no tocan el saldo, ni los límites, ni "Para gastar" (se guardan aparte en D.bolsillo).
                  El sobrante que se libera (Retiro de bolsillo) vuelve a "Para gastar" y NO es ingreso
    gastosMes   = gastos del mes sin aportes, sin ajustes y sin préstamos (incluye pagos de deudas)
-   apartado    = ahorro mensual [mayor entre la meta completa y los aportes a "Ahorro mensual" o sin meta]
+   apartado    = lo que le falta a las metas que vencen este mes + ahorro mensual [mayor entre la meta completa y los aportes a "Ahorro mensual" o sin meta]
                  + aportes a otras metas (ej. paseo), que van APARTE del ahorro mensual
                  (la meta solo se descuenta de lo que va entrando; el saldo anterior siempre se puede gastar)
    arrastre    = "Saldo anterior": saldo de caja al cierre del mes anterior
@@ -1334,6 +1352,13 @@ function personaEstado(p) {
 const porCobrar = () => (D.porCobrar || []).map(p => ({ ...p, e: personaEstado(p) }));
 const totalPorCobrar = () => sumN(porCobrar().map(p => p.e.pendiente));
 
+function metasQueVencen(ym) {
+  const fin = ym + '-31', hoyYm = ymNow();
+  return D.metas.filter(m => norm(m.nombre) !== norm(META_MENS) && m.limite && (m.limite.slice(0, 7) === ym || (ym === hoyYm && m.limite.slice(0, 7) < ym)))
+    .map(m => { const aportado = sum(D.gastos.filter(g => g.categoria === 'Ahorro' && norm(g.asociado) === norm(m.nombre) && g.fecha <= fin));
+      return { m, aportado, falta: Math.max(0, (Number(m.objetivo) || 0) - aportado) }; })
+    .filter(x => x.falta > 0);
+}
 function calc(ym) {
   const inicio = ym + '-01', fin = ym + '-31';
   const a = aggArr(enMes(D.ingresos, ym), enMes(D.gastos, ym));
@@ -1347,7 +1372,11 @@ function calc(ym) {
   const aMens = sum(a.gas.filter(g => g.categoria === 'Ahorro' && (!g.asociado || norm(g.asociado) === norm(META_MENS))));
   const aOtras = a.ahorro - aMens;
   const apartaMens = Math.max(meta, aMens);   // el ahorro mensual se descuenta SIEMPRE completo, haya entrado o no el salario
-  const apartado = apartaMens + aOtras;
+  // Metas que vencen este mes (o ya vencidas sin completar): lo que les falta se aparta desde ya.
+  // Las metas con fecha en meses siguientes no se apartan todavía.
+  const metasMes = metasQueVencen(ym);
+  const faltaMetas = sumN(metasMes.map(x => x.falta));
+  const apartado = apartaMens + aOtras + faltaMetas;
   const arrastre = (D.config.saldoInicial || 0)
     + sum(D.ingresos.filter(m => m.fecha < inicio)) - sum(D.gastos.filter(m => m.fecha < inicio));
   const gastoMax = arrastre + ingReal + ajusteMes + a.cobrado + a.retirado - a.prestado - apartado;
@@ -1359,7 +1388,7 @@ function calc(ym) {
   const fijos = fijosMes(ym);
   const libreAntesFijos = gastoMax - gastosMes;
   return Object.assign(a, {
-    ym, esperado, ingReal, ajusteMes, gastosMes, apartado, aMens, aOtras, apartaMens, metaMes: meta, arrastre, gastoMax, fijos,
+    ym, esperado, ingReal, ajusteMes, gastosMes, apartado, aMens, aOtras, apartaMens, metasMes, faltaMetas, metaMes: meta, arrastre, gastoMax, fijos,
     fijosPend: fijos.pendiente, libreAntesFijos,
     disponible: libreAntesFijos - fijos.pendiente,
     ahorroMes, sobrante, tasa: ingReal > 0 ? ahorroMes / ingReal : 0,
@@ -1795,9 +1824,9 @@ function viewInicio() {
         <div class="bn-txt">
           <h1>${saludo}, ${esc(PERFIL.corto)} 👋</h1>
           <p class="bn-sub">Esto es lo que pasa con tus finanzas hoy.</p>
-          <span class="bn-l">Para gastar</span>
+          <button class="bn-exp" data-explicar title="Ver de dónde sale esta cifra"><span class="bn-l">Para gastar</span>
           <span class="bn-v ${c.disponible < 0 ? 'neg' : ''}">${cop(c.disponible)}</span>
-          <span class="bn-s">${dispTxt}</span>
+          <span class="bn-s">${dispTxt}</span><span class="bn-por">🔍 ¿Por qué este valor? ›</span></button>
           <div class="bn-acc"><button class="bn-b oro" data-go="registrar">＋ Registrar</button><button class="bn-b" id="bnChat">💬 Asistente</button></div>
         </div>
         <div class="bn-escena">
@@ -1888,6 +1917,7 @@ function viewPorPagar() {
       <div class="kc"><div class="kc-t"><span class="kc-l">Ya pagado</span><span class="kc-v pos">${cop(pagado)}</span><span class="kc-s">de ${cop(totalMes)} · ${totalMes ? pctEntero(pagado / totalMes) : '0%'}</span></div></div>
     </div>
     ${ahorroMesHtml()}
+    ${metasMesHtml()}
     <div class="card"><div class="ch"><h2>Pendiente por pagar · ${mesTexto(YM)}</h2><button class="lnk" data-tab="limites">Fechas y valores ›</button></div>
       <div class="pp-barra"><i style="width:${totalMes ? Math.round(pagado / totalMes * 100) : 0}%"></i></div>
       ${grupo('🚨 Vencidos', 'g-venc', venc, YM, true)}
@@ -1917,13 +1947,80 @@ function ahorroMesHtml() {
     <p class="muted" style="margin:-4px 0 12px">No es un pago: es la plata que destinas a tu ahorro. Tú escribes cuánto ahorraste y aquí ves el progreso.</p>
     <div class="ah-k"><div><small>Meta del mes</small><b>${cop(meta)}</b></div><div><small>Ahorrado</small><b class="pos">${cop(hecho)}</b></div><div><small>Falta</small><b class="${falta > 0 ? 'neg' : 'pos'}">${cop(falta)}</b></div></div>
     <div class="ah-bar"><i style="width:${Math.round(p * 100)}%"></i></div>
-    ${actual ? `<p class="ah-nota">💡 "Para gastar" ya te descuenta completo el <b>${cop(c.apartaMens)}</b> de este ahorro${c.aOtras > 0 ? ` y aparte <b>${cop(c.aOtras)}</b> de otras metas` : ''}. Lo que ves en "Para gastar" es lo que te queda después de ahorrar.</p>` : ''}
-    ${Object.keys(otras).length ? `<p class="ah-nota">🎯 Aparte de este ahorro, este mes metiste a otras metas: ${Object.keys(otras).map(k => esc(k) + ' ' + cop(otras[k])).join(' · ')}.</p>` : ''}
+    ${actual ? `<p class="ah-nota">💡 "Para gastar" ya te descuenta completo el <b>${cop(c.apartaMens)}</b> de este ahorro. Es fijo cada mes y va aparte de tus metas (como el paseo).</p>` : ''}
     ${movs.length ? `<ul class="ah-l">${movs.map(g => `<li><span>🐷 ${esc(g.concepto || 'Ahorro')}<small>${fmtFecha(g.fecha)}</small></span><b>${cop(g.monto)}</b></li>`).join('')}</ul>` : ''}
     <div class="ah-pie"><span>En ${anio} llevas <b>${cop(enAnio)}</b> de ${cop(metaAnio)} · ${pctEntero(metaAnio ? enAnio / metaAnio : 0)}</span>
       ${YM >= ymNow() || hecho < meta ? `<button class="btn" data-ahorrar>🐷 Registrar ahorro</button>` : ''}</div>
     <div class="ah-bar fina"><i style="width:${Math.round(Math.min(1, metaAnio ? enAnio / metaAnio : 0) * 100)}%"></i></div></div>`;
 }
+/* ---------- Metas del mes (aparte del ahorro mensual) ---------- */
+function metasMesHtml() {
+  const fin = YM + '-31', actual = YM === ymNow();
+  const lista = D.metas.filter(m => norm(m.nombre) !== norm(META_MENS)).map(m => {
+    const aportado = sum(D.gastos.filter(g => g.categoria === 'Ahorro' && norm(g.asociado) === norm(m.nombre) && g.fecha <= fin));
+    const enMesAp = sum(enMes(D.gastos, YM).filter(g => g.categoria === 'Ahorro' && norm(g.asociado) === norm(m.nombre)));
+    const obj = Number(m.objetivo) || 0, falta = Math.max(0, obj - aportado), lm = (m.limite || '').slice(0, 7);
+    return { m, aportado, enMesAp, obj, falta, vence: lm === YM || (actual && lm && lm < YM && falta > 0), despues: lm > YM };
+  });
+  const delMes = lista.filter(x => x.vence || x.enMesAp > 0), luego = lista.filter(x => x.despues && !x.enMesAp && x.falta > 0);
+  if (!delMes.length && !luego.length) return '';
+  const item = x => {
+    const est = x.falta <= 0 ? ['ok', '✅ Completa'] : x.aportado > 0 ? ['med', '⏳ Te faltan ' + cop(x.falta)] : ['mal', '⚠️ Sin aportes'];
+    return `<div class="mm-it"><div class="mm-h"><b>🎯 ${esc(x.m.nombre)}<small>Vence ${fmtFecha(x.m.limite)}${x.vence && x.falta > 0 ? ' · lo que falta ya está descontado de "Para gastar"' : ''}</small></b><span class="ah-est ${est[0]}">${est[1]}</span></div>
+      <div class="ah-k"><div><small>Meta</small><b>${cop(x.obj)}</b></div><div><small>Aportado</small><b class="pos">${cop(x.aportado)}</b></div><div><small>Falta</small><b class="${x.falta > 0 ? 'neg' : 'pos'}">${cop(x.falta)}</b></div></div>
+      <div class="ah-bar mm-bar"><i style="width:${x.obj ? Math.round(Math.min(1, x.aportado / x.obj) * 100) : 0}%"></i></div>
+      ${x.falta > 0 && YM >= ymNow() ? `<div style="text-align:right"><button class="btn" data-aportarmeta="${esc(x.m.nombre)}">🎯 Aportar a ${esc(x.m.nombre)}</button></div>` : ''}</div>`;
+  };
+  return `<div class="card ah-card"><div class="ch"><h2>🎯 Metas del mes · ${mesTexto(YM)}</h2><span class="muted">Aparte del ahorro mensual</span></div>
+    <p class="muted" style="margin:-4px 0 6px">Metas con fecha límite en este mes. No se mezclan con tu ahorro de ${cop(D.config.metaAhorro || 0)}.</p>
+    ${delMes.length ? delMes.map(item).join('') : '<p class="muted">Ninguna meta vence este mes.</p>'}
+    ${luego.length ? `<p class="ah-nota" style="margin-top:10px">🗓️ Más adelante (no se descuentan todavía): ${luego.map(x => esc(x.m.nombre) + ' vence ' + fmtFecha(x.m.limite) + ', falta ' + cop(x.falta)).join(' · ')}.</p>` : ''}</div>`;
+}
+
+/* ---------- ¿Por qué este valor de "Para gastar"? ---------- */
+function explicarParaGastar() {
+  const c = calc(YM), a = c, ym = YM, ing = enMes(D.ingresos, ym), gas = enMes(D.gastos, ym);
+  const fila = (t, v, sub, cls) => `<div class="xp-r"><span>${t}${sub ? `<small>${sub}</small>` : ''}</span><b class="${cls || (v > 0 ? 'mas' : v < 0 ? 'menos' : 'nada')}">${v > 0 ? '+ ' : v < 0 ? '− ' : ''}${cop(Math.abs(v))}</b></div>`;
+  const agrupa = (arr, key) => { const g = {}; arr.forEach(m => { const k = key(m); g[k] = g[k] || { t: 0, n: 0 }; g[k].t += m.monto; g[k].n++; }); return Object.entries(g).sort((x, y) => y[1].t - x[1].t); };
+  // 1. Lo que tenías y lo que entró
+  let s1 = fila('Saldo que traías del mes anterior', c.arrastre, 'Lo que te quedó después de todo lo de los meses pasados');
+  agrupa(ing.filter(m => !['Ajustes', CAT_COBRO, CAT_RETIRO].includes(m.categoria)), m => m.categoria).forEach(([k, v]) => s1 += fila(icono(k) + ' ' + esc(k), v.t, v.n + (v.n === 1 ? ' movimiento' : ' movimientos')));
+  if (!c.ingReal) s1 += fila('Ingresos (salario, etc.)', 0, 'Aún no ha entrado ninguno este mes');
+  agrupa(ing.filter(m => m.categoria === CAT_COBRO), m => m.asociado || 'Cobro').forEach(([k, v]) => s1 += fila('💵 Te pagó ' + esc(k), v.t, 'Cobro de préstamo'));
+  if (c.ajusteMes) s1 += fila('⚖️ Ajustes de cuadre', c.ajusteMes, 'Diferencias al cuadrar tu saldo real');
+  if (c.retirado) s1 += fila('🎯 Sobrantes de bolsillos', c.retirado, 'Lo que volvió de tus metas');
+  agrupa(gas.filter(m => m.categoria === CAT_PREST), m => m.asociado || 'Préstamo').forEach(([k, v]) => s1 += fila('🤝 Le prestaste a ' + esc(k), -v.t, 'Préstamo por cobrar'));
+  const base = c.arrastre + c.ingReal + c.ajusteMes + c.cobrado + c.retirado - c.prestado;
+  // 2. Lo que se aparta
+  let s2 = fila('🐷 Ahorro mensual', -c.apartaMens, 'Fijo cada mes' + (c.aMens ? ' · ya ahorraste ' + cop(c.aMens) : ' · aún no lo has registrado'));
+  agrupa(gas.filter(m => m.categoria === 'Ahorro' && m.asociado && norm(m.asociado) !== norm(META_MENS)), m => m.asociado).forEach(([k, v]) => s2 += fila('🎯 Aporte a ' + esc(k), -v.t, 'Ya lo pasaste a la meta'));
+  c.metasMes.forEach(x => s2 += fila('🎯 Falta para ' + esc(x.m.nombre), -x.falta, 'Vence ' + fmtFecha(x.m.limite) + ' · se descuenta desde ya'));
+  // 3. Lo que ya gastaste
+  const gOp = gas.filter(m => !['Ahorro', 'Ajustes', CAT_PREST].includes(m.categoria));
+  let s3 = gOp.length ? '' : fila('Aún no has gastado nada este mes', 0);
+  agrupa(gOp, m => m.categoria).forEach(([k, v]) => s3 += fila(icono(k) + ' ' + esc(k), -v.t, v.n + (v.n === 1 ? ' movimiento' : ' movimientos')));
+  // 4. Lo que falta por pagar
+  const lf = c.fijos.lista, pend = lf.filter(x => x.falta > 0), ok = lf.filter(x => x.falta <= 0);
+  let s4 = pend.length ? '' : fila('Nada pendiente 🎉', 0);
+  pend.sort((x, y) => (x.conFecha ? x.dia : 99) - (y.conFecha ? y.dia : 99)).forEach(x => s4 += fila((x.esDeuda ? '💳 ' + esc(x.nombre) : icono(x.categoria) + ' ' + esc(x.nombre)),
+    -x.falta, (x.conFecha ? 'Se paga el ' + x.dia + (x.estado === 'Vencido' ? ' · ¡vencido!' : '') : 'Lo que te queda del límite del mes') + (x.usado > 0 ? ' · ya pagaste ' + cop(x.usado) + ' de ' + cop(x.presupuesto) : '')));
+  if (YM < ymNow()) s4 = fila('Mes cerrado: ya no se reserva nada', 0);
+  const okTxt = ok.length ? `<div class="xp-ok">✅ Ya pagado: ${ok.map(x => esc(x.nombre) + ' ' + cop(x.usado)).join(' · ')}</div>` : '';
+  const tot = (t, v) => `<div class="xp-tot ${v < 0 ? 'neg' : ''}"><span>${t}</span><span>${v < 0 ? '−' : ''}${cop(Math.abs(v))}</span></div>`;
+  const sec = (t, v, cuerpo, extra) => `<div class="xp-s"><h3>${t}<span>${v < 0 ? '−' : ''}${cop(Math.abs(v))}</span></h3>${cuerpo}${extra || ''}</div>`;
+  openModal(`<div class="xp"><h2>🔍 ¿Por qué te quedan ${cop(c.disponible)}?</h2>
+    <p class="muted" style="margin:0 0 10px">${mesTexto(ym)} · Así se calcula "Para gastar", paso a paso.</p>
+    ${sec('1. Lo que tenías y lo que entró', base, s1)}
+    ${sec('2. Lo que se aparta para ahorro y metas', -c.apartado, s2)}
+    ${tot('Te quedaba para el mes', base - c.apartado)}
+    ${sec('3. Lo que ya gastaste', -c.gastosMes, s3)}
+    ${sec('4. Lo que falta por pagar este mes', -c.fijosPend, s4, okTxt)}
+    ${tot('= Para gastar', c.disponible)}
+    <p class="muted" style="font-size:12.5px;margin:0 0 10px">${c.disponible < 0 ? 'Está en negativo: lo apartado, lo gastado y lo que falta por pagar suman más de lo que tienes. Cuando entre tu salario, sube.' : 'Puedes gastarlo sin tocar tu ahorro, tus metas ni lo que falta por pagar.'}</p>
+    <button class="btn full" data-cancel>Entendido</button></div>`);
+  $('#modalBox').classList.add('ancho');
+}
+
 function abrirAhorro() {
   const c = calc(YM), falta = Math.max(0, c.metaMes - c.aMens);
   const fecha = YM === ymNow() ? hoyIso() : YM + '-' + String(Math.min(28, new Date(Number(YM.slice(0, 4)), Number(YM.slice(5, 7)), 0).getDate())).padStart(2, '0');
@@ -2017,7 +2114,7 @@ function viewLimites() {
   setView(`
     <div class="adv ${c.disponible < 0 ? 'crit' : 'good'}"><span class="ai">${c.disponible < 0 ? '🚨' : '✅'}</span><div>
       <b>${c.disponible < 0 ? (c.libreAntesFijos >= 0 ? 'No te alcanza para tus gastos fijos: faltan ' + cop(-c.disponible) : 'Gastaste ' + cop(-c.disponible) + ' más de lo disponible') : 'Te quedan ' + cop(c.disponible) + ' libres para gastar'}</b>
-      <span>Disponible total del mes: ${cop(c.gastoMax)} (saldo anterior ${cop(c.arrastre)} + ingresos ${cop(c.ingReal)}${c.ajusteMes ? ' + ajustes ' + cop(c.ajusteMes) : ''}${c.cobrado ? ' + cobros ' + cop(c.cobrado) : ''}${c.retirado ? ' + sobrantes de bolsillos ' + cop(c.retirado) : ''}${c.prestado ? ' − préstamos ' + cop(c.prestado) : ''} − ahorro mensual ${cop(c.apartaMens)}${c.aOtras ? ' − aportes a otras metas ' + cop(c.aOtras) : ''}) · gastado: ${cop(c.gastosMes)}${c.fijosPend ? ' · fijos por pagar: ' + cop(c.fijosPend) : ''}</span></div></div>
+      <span>Disponible total del mes: ${cop(c.gastoMax)} (saldo anterior ${cop(c.arrastre)} + ingresos ${cop(c.ingReal)}${c.ajusteMes ? ' + ajustes ' + cop(c.ajusteMes) : ''}${c.cobrado ? ' + cobros ' + cop(c.cobrado) : ''}${c.retirado ? ' + sobrantes de bolsillos ' + cop(c.retirado) : ''}${c.prestado ? ' − préstamos ' + cop(c.prestado) : ''} − ahorro mensual ${cop(c.apartaMens)}${c.aOtras ? ' − aportes a otras metas ' + cop(c.aOtras) : ''}${c.faltaMetas ? ' − falta de metas que vencen este mes ' + cop(c.faltaMetas) : ''}) · gastado: ${cop(c.gastosMes)}${c.fijosPend ? ' · fijos por pagar: ' + cop(c.fijosPend) : ''}</span></div></div>
     ${resumenFijos}
     <div class="card"><h2><span class="emo">🎯</span>Límites y gastos fijos · ${mesTexto(YM)}</h2>
       <table class="ind lim">
@@ -2723,7 +2820,7 @@ function saldoTxt() {
 function disponibleTxt() {
   const c = calc(YM);
   return `**Te quedan ${cop(c.disponible)} libres para gastar** en ${mesTexto(YM)}${c.disponible < 0 ? (c.libreAntesFijos >= 0 ? ' (no te alcanza para tus fijos pendientes).' : ' (te pasaste).') : '.'}\n` +
-    `Disponible total: ${cop(c.gastoMax)} = saldo anterior ${cop(c.arrastre)} + ingresos ${cop(c.ingReal)}${c.ajusteMes ? ' + ajustes ' + cop(c.ajusteMes) : ''}${c.cobrado ? ' + cobros ' + cop(c.cobrado) : ''}${c.retirado ? ' + sobrantes de bolsillos ' + cop(c.retirado) : ''}${c.prestado ? ' − préstamos ' + cop(c.prestado) : ''} − ahorro mensual ${cop(c.apartaMens)}${c.aOtras ? ' − aportes a otras metas ' + cop(c.aOtras) : ''}.\nYa gastaste ${cop(c.gastosMes)}.` +
+    `Disponible total: ${cop(c.gastoMax)} = saldo anterior ${cop(c.arrastre)} + ingresos ${cop(c.ingReal)}${c.ajusteMes ? ' + ajustes ' + cop(c.ajusteMes) : ''}${c.cobrado ? ' + cobros ' + cop(c.cobrado) : ''}${c.retirado ? ' + sobrantes de bolsillos ' + cop(c.retirado) : ''}${c.prestado ? ' − préstamos ' + cop(c.prestado) : ''} − ahorro mensual ${cop(c.apartaMens)}${c.aOtras ? ' − aportes a otras metas ' + cop(c.aOtras) : ''}${c.faltaMetas ? ' − falta de metas que vencen este mes ' + cop(c.faltaMetas) : ''}.\nYa gastaste ${cop(c.gastosMes)}.` +
     (c.fijosPend > 0 ? `\nReservado para gastos fijos pendientes: ${cop(c.fijosPend)} (${c.fijos.lista.filter(f => f.falta > 0).map(f => f.nombre).join(', ')}).` : '') +
     (c.ingReal === 0 ? `\nAún no hay ingresos este mes: cuando entren se apartarán hasta ${cop(c.meta)} para tu ahorro.` : '');
 }
@@ -3332,7 +3429,7 @@ document.addEventListener('click', e => {
 });
 
 /* ================= MODAL / DATOS ================= */
-function openModal(html) { $('#modalBox').innerHTML = html; $('#modal').classList.remove('hidden'); }
+function openModal(html) { $('#modalBox').classList.remove('ancho'); $('#modalBox').innerHTML = html; $('#modal').classList.remove('hidden'); }
 function closeModal() { $('#modal').classList.add('hidden'); }
 function normalizarD() { if (!D) return; D.porCobrar = D.porCobrar || [];
   if (!D._bol) { D.bolsillo = D.gastos.filter(g => g.bolsillo); D.gastos = D.gastos.filter(g => !g.bolsillo); D._bol = true; } D.categorias.forEach(c => { c.pago = c.pago === undefined || c.pago === null ? '' : String(c.pago); }); }
@@ -3492,6 +3589,9 @@ document.addEventListener('click', async e => {
     return;
   }
   if (t.closest('[data-ahorrar]')) { abrirAhorro(); return; }
+  if (t.closest('[data-explicar]')) { explicarParaGastar(); return; }
+  const am = t.closest('[data-aportarmeta]');
+  if (am) { TIPO_REG = 'aporte'; PRE = { asociado: am.dataset.aportarmeta, fecha: hoyIso() }; go('registrar'); return; }
   const oka = t.closest('[data-okahorro]');
   if (oka) { guardarAhorro(oka); return; }
   const gb = t.closest('[data-gastarbol]');
