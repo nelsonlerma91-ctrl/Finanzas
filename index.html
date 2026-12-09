@@ -910,6 +910,7 @@ header.top .mesnav{margin-left:auto}
 .bol-acc{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .tag-bol{display:inline-block;font-size:10.5px;font-weight:800;padding:1px 7px;border-radius:99px;background:rgba(245,196,81,.15);color:#f5c451;margin-left:4px;white-space:nowrap}
 .mv-m.bolm,.flujo-tot.bolm,.gr-v.bolm{color:#f5c451 !important}
+.lib{display:block;font-size:11px;opacity:.75;color:#f5c451}
 .bn-exp{all:unset;display:flex;flex-direction:column;cursor:pointer;border-radius:14px;padding:4px 8px;margin:0 -8px;transition:background .2s}
 .bn-exp:hover{background:rgba(255,255,255,.05)}.bn-exp:focus-visible{outline:2px solid #f5c451}
 .bn-por{display:inline-block;margin-top:6px;font-size:12.5px;font-weight:800;color:#f5c451}
@@ -1222,7 +1223,7 @@ ICONOS['Préstamo por cobrar'] = '🤝'; ICONOS['Retiro de bolsillo'] = '🎯'; 
 const icono = n => ICONOS[n] || '🏷️';
 
 function badge(txt) {
-  const ok = ['Dentro','Cumplida','Pagada','Pagado','Ok','Sí','En curso','Cerrado'], warn = ['Alerta','Ajustar','Por debajo','Pendiente','En progreso','Atención','Sin aportes','Por aportar','Próximo','Abonado','Hoy'];
+  const ok = ['Dentro','Cumplida','Pagada','Pagado','Ok','Sí','En curso','Cerrado','Ajustado'], warn = ['Alerta','Ajustar','Por debajo','Pendiente','En progreso','Atención','Sin aportes','Por aportar','Próximo','Abonado','Hoy'];
   const red = ['Excedido','Vencida','Vencido','Crítico','No pagado'];
   const cls = ok.includes(txt) ? 'b-ok' : warn.includes(txt) ? 'b-warn' : (red.includes(txt) || /excedida/.test(txt)) ? 'b-red' : 'b-gray';
   return `<span class="badge ${cls}">${esc(txt)}</span>`;
@@ -1292,6 +1293,8 @@ function aggArr(ing, gas) {
    pago = ''        -> no es fijo (solo control de límite)                                   */
 const palabrasDe = t => norm(t).split(/\s+/).filter(w => w.length > 3);
 const esFijo = c => c && c.tipo === 'gasto' && (c.limite || 0) > 0 && !!c.pago;
+/* Cierre del mes de una categoría: tope total del mes (0 = cerrada). undefined = sin cierre */
+const cierreDe = (ym, cat) => { const o = (D.config.cierres || {})[ym]; return o && Object.prototype.hasOwnProperty.call(o, cat) ? Number(o[cat]) : undefined; };
 const textoPago = p => p === 'mes' ? 'Durante el mes' : p ? 'Día ' + p : 'No es fijo';
 function fijosMes(ym) {
   const hoyYm = ymNow(), pasado = ym < hoyYm, futuro = ym > hoyYm;
@@ -1300,12 +1303,15 @@ function fijosMes(ym) {
   const lista = gastosOp().filter(esFijo).map(cat => {
     const presupuesto = cat.limite;
     const usado = sumCat(gas, cat.nombre);
-    const falta = Math.max(0, presupuesto - usado);
-    const base = { nombre: cat.nombre, categoria: cat.nombre, presupuesto, usado, falta };
+    const faltaOrig = Math.max(0, presupuesto - usado);
+    const tope = cierreDe(ym, cat.nombre), cerrado = tope !== undefined;
+    const falta = cerrado ? Math.min(faltaOrig, Math.max(0, tope - usado)) : faltaOrig;
+    const base = { nombre: cat.nombre, categoria: cat.nombre, presupuesto, usado, falta, cerrado, tope, liberado: faltaOrig - falta };
     if (cat.pago !== 'mes') {
       const dia = Math.min(Number(cat.pago), dias);
       let estado;
-      if (falta <= 0) estado = 'Pagado';
+      if (cerrado && usado < presupuesto && falta <= 0) estado = tope === 0 ? 'Cerrado' : 'Ajustado';
+      else if (falta <= 0) estado = 'Pagado';
       else if (pasado) estado = 'No pagado';
       else if (futuro) estado = 'Pendiente';
       else if (hoy > dia) estado = 'Vencido';
@@ -1314,7 +1320,7 @@ function fijosMes(ym) {
       else estado = usado > 0 ? 'Abonado' : 'Pendiente';
       return { ...base, conFecha: true, dia, estado, enDias: dia - hoy };
     }
-    const estado = usado > presupuesto ? 'Excedido' : pasado ? 'Cerrado' : 'En curso';
+    const estado = usado > presupuesto ? 'Excedido' : cerrado ? (tope === 0 ? 'Cerrado' : 'Ajustado') : pasado ? 'Cerrado' : 'En curso';
     const fracMes = pasado ? 1 : futuro ? 0 : hoy / dias;
     return { ...base, conFecha: false, estado, fracMes, uso: presupuesto ? usado / presupuesto : 0 };
   });
@@ -1906,7 +1912,7 @@ function viewPorPagar() {
   const fila = (x, ym, conBoton) => `<li class="pp-it ${x.vencido ? 'venc' : ''} ${x.falta <= 0 ? 'ok' : ''}">${fechaChip(ym, x.dia)}
     <span class="pp-n">${x.esDeuda ? '💳 Cuota · ' + esc(x.deuda) : icono(x.categoria) + ' ' + esc(x.nombre)}<small>${x.esDeuda ? 'Cuota de deuda' : 'Gasto fijo'} · día ${x.dia} de cada mes${x.usado > 0 && x.falta > 0 ? ' · abonado ' + cop(x.usado) : ''}</small></span>
     <span class="pp-v"><b>${cop(x.falta > 0 ? x.falta : x.presupuesto)}</b>${x.falta > 0 && x.usado > 0 ? `<small>de ${cop(x.presupuesto)}</small>` : ''}</span>
-    <span class="pp-e">${x.falta <= 0 ? badge('Pagado') : x.vencido ? badge('Vencido') : actual && x.enDias === 0 ? badge('Hoy') : actual && x.enDias > 0 && x.enDias <= 5 ? badge('Próximo') : badge('Pendiente')}</span>
+    <span class="pp-e">${x.falta <= 0 ? badge(x.cerrado && x.usado < x.presupuesto ? (x.tope === 0 ? 'Cerrado' : 'Ajustado') : 'Pagado') : x.vencido ? badge('Vencido') : actual && x.enDias === 0 ? badge('Hoy') : actual && x.enDias > 0 && x.enDias <= 5 ? badge('Próximo') : badge('Pendiente')}</span>
     ${conBoton && x.falta > 0 ? `<button class="zp-reg" data-pagarfijo="${esc(x.nombre)}">Pagar</button>` : '<span></span>'}</li>`;
   const grupo = (t, cls, arr, ym, btn, nota) => arr.length ? `<div class="pp-g ${cls}"><div class="pp-gh"><h3>${t}</h3><span>${arr.length} · ${cop(sumN(arr.map(x => x.falta > 0 ? x.falta : x.presupuesto)))}</span></div>${nota ? `<p class="muted">${nota}</p>` : ''}<ul>${arr.map(x => fila(x, ym, btn)).join('')}</ul></div>` : '';
   setView(`
@@ -2003,9 +2009,11 @@ function explicarParaGastar() {
   const lf = c.fijos.lista, pend = lf.filter(x => x.falta > 0), ok = lf.filter(x => x.falta <= 0);
   let s4 = pend.length ? '' : fila('Nada pendiente 🎉', 0);
   pend.sort((x, y) => (x.conFecha ? x.dia : 99) - (y.conFecha ? y.dia : 99)).forEach(x => s4 += fila((x.esDeuda ? '💳 ' + esc(x.nombre) : icono(x.categoria) + ' ' + esc(x.nombre)),
-    -x.falta, (x.conFecha ? 'Se paga el ' + x.dia + (x.estado === 'Vencido' ? ' · ¡vencido!' : '') : 'Lo que te queda del límite del mes') + (x.usado > 0 ? ' · ya pagaste ' + cop(x.usado) + ' de ' + cop(x.presupuesto) : '')));
+    -x.falta, (x.cerrado ? '✂️ Ajustada: solo ' + cop(x.falta) + ' más este mes · ' : '') + (x.conFecha ? 'Se paga el ' + x.dia + (x.estado === 'Vencido' ? ' · ¡vencido!' : '') : 'Lo que te queda del límite del mes') + (x.usado > 0 ? ' · ya pagaste ' + cop(x.usado) + ' de ' + cop(x.presupuesto) : '')));
   if (YM < ymNow()) s4 = fila('Mes cerrado: ya no se reserva nada', 0);
-  const okTxt = ok.length ? `<div class="xp-ok">✅ Ya pagado: ${ok.map(x => esc(x.nombre) + ' ' + cop(x.usado)).join(' · ')}</div>` : '';
+  const cerr = lf.filter(x => x.cerrado && x.liberado > 0);
+  const okTxt = (ok.filter(x => !(x.cerrado && x.usado < x.presupuesto)).length ? `<div class="xp-ok">✅ Ya pagado: ${ok.filter(x => !(x.cerrado && x.usado < x.presupuesto)).map(x => esc(x.nombre) + ' ' + cop(x.usado)).join(' · ')}</div>` : '')
+    + (cerr.length ? `<div class="xp-ok">🔒 Cerradas o ajustadas este mes (ya no se reservan): ${cerr.map(x => esc(x.nombre) + ' liberó ' + cop(x.liberado)).join(' · ')}</div>` : '');
   const tot = (t, v) => `<div class="xp-tot ${v < 0 ? 'neg' : ''}"><span>${t}</span><span>${v < 0 ? '−' : ''}${cop(Math.abs(v))}</span></div>`;
   const sec = (t, v, cuerpo, extra) => `<div class="xp-s"><h3>${t}<span>${v < 0 ? '−' : ''}${cop(Math.abs(v))}</span></h3>${cuerpo}${extra || ''}</div>`;
   openModal(`<div class="xp"><h2>🔍 ¿Por qué te quedan ${cop(c.disponible)}?</h2>
@@ -2100,9 +2108,9 @@ function viewLimites() {
       <td data-l="Límite del mes"><input type="text" inputmode="numeric" class="money inp-tab" data-lim="${esc(cat.nombre)}" value="${fmtMoney(lim)}"></td>
       <td data-l="¿Cuándo se paga?"><select class="inp-tab" data-pago="${esc(cat.nombre)}">${opsPago(cat.pago)}</select></td>
       <td data-l="Gastado">${cop(g)}</td>
-      <td data-l="Disponible" class="${lim - g < 0 ? 'neg' : ''}">${lim ? cop(lim - g) : '—'}</td>
+      <td data-l="Disponible" class="${lim - g < 0 ? 'neg' : ''}">${lim ? (f && f.cerrado ? `${cop(f.falta)}<small class="lib">${f.tope === 0 ? '🔒 Cerrada' : '✂️ Solo ' + cop(Math.max(0, f.tope - g)) + ' más'}${f.liberado > 0 ? ' · liberó ' + cop(f.liberado) : ''}</small>` : cop(lim - g)) : '—'}</td>
       <td data-l="Uso" style="min-width:130px">${lim ? pctEntero(uso) + barHtml(uso, f && !f.conFecha && uso <= 1 && uso > f.fracMes + 0.15 ? 'warn' : claseUso(uso)) : '—'}</td>
-      <td data-l="Estado">${badge(estado)}${pagar}</td></tr>`;
+      <td data-l="Estado">${badge(estado)}${pagar}${f && YM >= ymNow() ? ` <button class="dl ${f.cerrado ? '' : 'ren'}" data-cierre="${esc(cat.nombre)}">${f.cerrado ? '🔓 Cambiar' : '🔒 Cerrar mes'}</button>` : ''}</td></tr>`;
   }).join('');
   const gOp = sumN(gastosOp().map(x => c.porCat[x.nombre] || 0));
   const resumenFijos = fj.lista.length ? `
@@ -2131,8 +2139,41 @@ function viewLimites() {
         <td data-l="Estado">${badge(f.estado)}${f.falta > 0 && YM >= ymNow() ? ` <button class="dl ren" data-pagarfijo="${esc(f.nombre)}">Pagar</button>` : ''}</td></tr>`).join('')}
       </tbody></table>
       <p class="muted" style="margin:8px 0 0">La cuota se programa en Metas y deudas. Solo la cuota del mes se reserva en "Para gastar".</p>` : ''}
-      <p class="muted" style="margin:12px 0 0"><b>¿Cuándo se paga?</b> Día 1 a 31: es un gasto fijo con fecha (arriendo, internet); te recuerdo antes y te aviso si se vence. Durante el mes: fijo que se va gastando (comida, gasolina); te aviso si vas muy rápido. En ambos casos, lo que falta del límite queda reservado en "Para gastar". No es fijo: solo controla el límite.<br>Los aportes a metas, los pagos de deudas, los préstamos y los ajustes no cuentan contra los límites. Toca una categoría para ver sus movimientos.</p>
+      <p class="muted" style="margin:12px 0 0"><b>¿Cuándo se paga?</b> Día 1 a 31: es un gasto fijo con fecha (arriendo, internet); te recuerdo antes y te aviso si se vence. Durante el mes: fijo que se va gastando (comida, gasolina); te aviso si vas muy rápido. En ambos casos, lo que falta del límite queda reservado en "Para gastar". No es fijo: solo controla el límite.<br>Los aportes a metas, los pagos de deudas, los préstamos y los ajustes no cuentan contra los límites. Toca una categoría para ver sus movimientos.<br><b>🔒 Cerrar mes:</b> si ya no vas a gastar más en una categoría este mes (o solo una parte), ciérrala: lo que sobra deja de reservarse y pasa a "Para gastar". Solo afecta a este mes; el límite de los demás meses no cambia.</p>
     </div>`);
+}
+
+/* ---------- Cerrar / ajustar una categoría solo para este mes ---------- */
+function abrirCierre(cat) {
+  const f = calc(YM).fijos.lista.find(x => x.categoria === cat && !x.esDeuda);
+  if (!f) return;
+  const libre = Math.max(0, f.presupuesto - f.usado), mes = mesTexto(YM).toLowerCase();
+  openModal(`<h2 style="margin:0 0 6px;font-size:17px">${icono(cat)} ${esc(cat)} · ${mesTexto(YM)}</h2>
+    <p class="muted" style="margin:0 0 10px">Límite ${cop(f.presupuesto)} · gastado ${cop(f.usado)} · te quedaban reservados ${cop(libre)}. Esto solo cambia ${mes}; en los otros meses el límite sigue igual.</p>
+    <button class="btn full" data-okcierre="${esc(cat)}" data-tope="0">🔒 Cerrar: no gasto más en ${mes}${libre ? ' (pasan ' + cop(libre) + ' a Para gastar)' : ''}</button>
+    <label style="margin-top:12px">O solo voy a gastar esto más en ${mes} (COP)</label>
+    <div class="row2"><div><input id="ci_mas" type="text" inputmode="numeric" class="money" placeholder="Ej: 200.000" value="${f.cerrado && f.tope > 0 ? fmtMoney(Math.max(0, f.tope - f.usado)) : ''}"></div>
+    <div><button class="btn full" data-okcierre="${esc(cat)}" data-tope="mas">✂️ Guardar</button></div></div>
+    ${f.cerrado ? `<button class="btn sec full" data-okcierre="${esc(cat)}" data-tope="abrir">🔓 Reabrir (volver al límite normal)</button>` : ''}
+    <button class="btn sec full" data-cancel>Cancelar</button>`);
+}
+async function guardarCierre(btn) {
+  const cat = btn.dataset.okcierre, modo = btn.dataset.tope;
+  const f = calc(YM).fijos.lista.find(x => x.categoria === cat && !x.esDeuda);
+  const todos = JSON.parse(JSON.stringify(D.config.cierres || {})), mes = todos[YM] = todos[YM] || {};
+  let msg;
+  if (modo === 'abrir') { delete mes[cat]; if (!Object.keys(mes).length) delete todos[YM]; msg = cat + ' reabierta'; }
+  else if (modo === 'mas') {
+    const mas = parseMoney($('#ci_mas').value);
+    if (!(mas >= 0) || $('#ci_mas').value.trim() === '') return toast('Escribe cuánto más vas a gastar');
+    if (mas >= f.presupuesto - f.usado) return toast('Eso es igual o más de lo que ya te queda (' + cop(Math.max(0, f.presupuesto - f.usado)) + '). Escribe menos o déjala abierta.');
+    mes[cat] = f.usado + mas; msg = cat + ': solo ' + cop(mas) + ' más este mes';
+  } else { mes[cat] = 0; msg = cat + ' cerrada este mes'; }
+  try {
+    btn.disabled = true;
+    await rpc('apiSaveConfig', PIN, { cierres: todos });
+    D.config.cierres = todos; closeModal(); await refrescar(msg + ' ✔');
+  } catch (err) { btn.disabled = false; toast(err.message); }
 }
 
 /* ---------- Resumen financiero del mes: todo lo que entra y sale frente a lo establecido ---------- */
@@ -2801,7 +2842,8 @@ function proponer(items, reemplazo) {
 
 function descItem(i) {
   const destino = i.tipo === 'ajuste' ? (i.monto < 0 ? 'faltante' : 'sobrante') : i.tipo === 'prestamo' ? 'a ' + i.asociado : i.tipo === 'cobro' ? 'de ' + i.asociado : (i.categoria || i.asociado || 'sin asignar');
-  return `${ETIQ[i.tipo]} de ${cop(Math.abs(i.monto))} · ${destino}${i.bolsillo ? ' · del bolsillo ' + i.bolsillo : ''} · ${fmtFecha(i.fecha)}${i.concepto ? ' · "' + i.concepto + '"' : ''}`;
+  const tc = i.tipo === 'gasto' && !i.bolsillo ? cierreDe((i.fecha || '').slice(0, 7), i.categoria) : undefined;
+  return `${ETIQ[i.tipo]} de ${cop(Math.abs(i.monto))} · ${destino}${i.bolsillo ? ' · del bolsillo ' + i.bolsillo : ''} · ${fmtFecha(i.fecha)}${i.concepto ? ' · "' + i.concepto + '"' : ''}${tc !== undefined ? ' · ⚠️ ' + i.categoria + (tc === 0 ? ' está cerrada' : ' está ajustada') + ' este mes' : ''}`;
 }
 
 /* ---- Respuestas de consulta ---- */
@@ -3584,11 +3626,19 @@ document.addEventListener('click', async e => {
       if (TODO_NUEVO) { D = TODO_NUEVO; TODO_NUEVO = null; } else D = await rpc('apiGetAll', PIN);
       normalizarD();
       if (obj.bolsillo) { toast('Guardado ✔ · quedan ' + cop(bolsilloDe(obj.bolsillo).queda) + ' en ' + obj.bolsillo); go('metas'); }
-      else { toast('Guardado ✔'); go('inicio'); }
+      else {
+        const tc = TIPO_REG === 'gasto' ? cierreDe(obj.fecha.slice(0, 7), obj.categoria) : undefined;
+        toast(tc !== undefined ? '⚠️ Guardado, pero ' + obj.categoria + (tc === 0 ? ' estaba cerrada' : ' estaba ajustada') + ' este mes: revisa en Límites y fijos' : 'Guardado ✔');
+        go('inicio');
+      }
     } catch (err) { toast(err.message); t.disabled = false; }
     return;
   }
   if (t.closest('[data-ahorrar]')) { abrirAhorro(); return; }
+  const ci = t.closest('[data-cierre]');
+  if (ci) { abrirCierre(ci.dataset.cierre); return; }
+  const oci = t.closest('[data-okcierre]');
+  if (oci) { guardarCierre(oci); return; }
   if (t.closest('[data-explicar]')) { explicarParaGastar(); return; }
   const am = t.closest('[data-aportarmeta]');
   if (am) { TIPO_REG = 'aporte'; PRE = { asociado: am.dataset.aportarmeta, fecha: hoyIso() }; go('registrar'); return; }
