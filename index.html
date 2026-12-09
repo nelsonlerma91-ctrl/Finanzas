@@ -893,6 +893,25 @@ header.top .mesnav{margin-left:auto}
 .f1{top:16px !important;left:2% !important}.f2{top:auto !important;bottom:50px !important;right:1% !important}.f3{bottom:14px !important;left:2% !important}
 @media(max-width:900px){.bn-escena{min-height:320px}.esc-circ{width:230px;height:230px}.esc-aro{width:280px !important;height:280px !important}.esc-aro.a2{width:330px !important;height:330px !important}.f1{top:4px !important}.f2{bottom:40px !important}.f3{bottom:4px !important}}
 .esc-mon{display:none !important}
+/* Bolsillos de metas */
+.bol{margin-top:10px;padding:12px;border-radius:14px;background:rgba(245,196,81,.07);border:1px solid rgba(245,196,81,.28)}
+.bol-h{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:800;font-size:13px;color:#f5c451;margin-bottom:8px}
+.bol-k{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:8px}
+.bol-k div{background:rgba(255,255,255,.04);border-radius:10px;padding:8px 10px;min-width:0}
+.bol-k small{display:block;font-size:11px;opacity:.7}.bol-k b{font-size:15px;white-space:nowrap}
+.bol-k .q b{color:#f5c451}
+.bol-bar{height:8px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;margin-bottom:8px}
+.bol-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#d99a1e,#f5c451)}
+.bol details summary{cursor:pointer;font-size:12.5px;font-weight:700;opacity:.85;list-style:none}
+.bol details summary::-webkit-details-marker{display:none}
+.bol ul{list-style:none;margin:6px 0 0;padding:0}.bol li{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid rgba(255,255,255,.06);font-size:13px}
+.bol li small{display:block;opacity:.65;font-size:11px}
+.bol-acc{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.tag-bol{display:inline-block;font-size:10.5px;font-weight:800;padding:1px 7px;border-radius:99px;background:rgba(245,196,81,.15);color:#f5c451;margin-left:4px;white-space:nowrap}
+.mv-m.bolm,.flujo-tot.bolm,.gr-v.bolm{color:#f5c451 !important}
+.tag.bolsillo{background:rgba(245,196,81,.18);color:#d99a1e}
+.bol-acc .btn{flex:1 1 150px}
+@media(max-width:600px){.bol{padding:10px}.bol-k{gap:6px}.bol-k div{padding:7px 8px}.bol-k b{font-size:13px}.bol-k small{font-size:10.5px}}
 </style>
 </head>
 <body>
@@ -958,7 +977,7 @@ const PERFIL = { nombre: 'Nelson Lerma', corto: 'Nelson', profesion: 'Contador p
 /* ================= CONEXIÓN ================= */
 const SERVIDOR_FIJO = 'https://script.google.com/macros/s/AKfycbwWxxZjXk7Cjo-CyiBh0t3jYcYjpMzkAJKldPpHBBXxSy1tiycS2I3ubTC4SKY6-2la0g/exec';
 
-const APP_VERSION = '5.2';
+const APP_VERSION = '5.3';
 let TODO_NUEVO = null;   // datos completos que el servidor devuelve junto con cada cambio
 const numVer = v => String(v || '0').split('.').map(Number).reduce((a, n, i) => a + n / Math.pow(1000, i), 0);
 function revisarVersion(vServ) {
@@ -1167,7 +1186,7 @@ function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.ad
 const ICONOS = { 'Vivienda':'🏠','Alimentación':'🍽️','Transporte':'🚗','Servicios públicos':'💡','Salud':'🩺','Entretenimiento':'🎉',
   'Educación':'📚','Deudas':'💳','Ahorro':'🐷','Otros':'📦','Gastos bancarios':'🏦','Gasolina':'⛽','Mantenimiento moto':'🛵',
   'Salario':'💼','Independiente':'🧑‍💻','Arriendo recibido':'🔑','Aguinaldo':'🎁','Prestamos':'🤝','Ajustes':'⚖️' };
-ICONOS['Préstamo por cobrar'] = '🤝'; ICONOS['Cobro de préstamo'] = '💵'; ICONOS['Mercado'] = '🛒'; ICONOS['Internet'] = '🌐'; ICONOS['Comida en la calle'] = '🍔';
+ICONOS['Préstamo por cobrar'] = '🤝'; ICONOS['Retiro de bolsillo'] = '🎯'; ICONOS['Cobro de préstamo'] = '💵'; ICONOS['Mercado'] = '🛒'; ICONOS['Internet'] = '🌐'; ICONOS['Comida en la calle'] = '🍔';
 const icono = n => ICONOS[n] || '🏷️';
 
 function badge(txt) {
@@ -1193,6 +1212,9 @@ function ring(p, color, valor, etiqueta, small) {
    ajusteMes   = ajustes sobrantes (en Ingresos) − ajustes faltantes (en Gastos)
    prestado    = dinero que prestaste en el mes (sale de caja, NO es gasto)
    cobrado     = dinero que te devolvieron en el mes (entra a caja, NO es ingreso)
+   bolsillos   = los gastos pagados desde una meta (columna Bolsillo) salen de lo que ya se aportó:
+                 no tocan el saldo, ni los límites, ni "Para gastar" (se guardan aparte en D.bolsillo).
+                 El sobrante que se libera (Retiro de bolsillo) vuelve a "Para gastar" y NO es ingreso
    gastosMes   = gastos del mes sin aportes, sin ajustes y sin préstamos (incluye pagos de deudas)
    apartado    = lo reservado para la meta: mayor entre min(meta, ingReal) y los aportes del mes
                  (la meta solo se descuenta de lo que va entrando; el saldo anterior siempre se puede gastar)
@@ -1205,11 +1227,11 @@ function ring(p, color, valor, etiqueta, small) {
    sobrante    = ingReal − gastosMes (lo que queda del mes; pasa como saldo anterior, NO es ahorro)
    saldo       = saldo inicial + todos los ingresos − todos los gastos hasta el cierre del mes
 ============================================================================ */
-const CAT_PREST = 'Préstamo por cobrar', CAT_COBRO = 'Cobro de préstamo';
-const SISTEMA = ['Ahorro', 'Deudas', 'Ajustes', CAT_PREST, CAT_COBRO];
+const CAT_PREST = 'Préstamo por cobrar', CAT_COBRO = 'Cobro de préstamo', CAT_RETIRO = 'Retiro de bolsillo';
+const SISTEMA = ['Ahorro', 'Deudas', 'Ajustes', CAT_PREST, CAT_COBRO, CAT_RETIRO];
 const gastoCats = () => D.categorias.filter(c => c.tipo === 'gasto' && c.nombre !== 'Ajustes' && c.nombre !== CAT_PREST);
 const ingCats = () => {
-  const l = D.categorias.filter(c => c.tipo === 'ingreso' && c.nombre !== CAT_COBRO);
+  const l = D.categorias.filter(c => c.tipo === 'ingreso' && c.nombre !== CAT_COBRO && c.nombre !== CAT_RETIRO);
   return l.some(c => c.nombre === 'Ajustes') ? l : l.concat([{ tipo: 'ingreso', nombre: 'Ajustes', limite: 0 }]);
 };
 const ingCatsReg = () => ingCats().filter(c => c.nombre !== 'Ajustes');
@@ -1217,14 +1239,14 @@ const gastosOp = () => gastoCats().filter(c => c.nombre !== 'Ahorro' && c.nombre
 const enMes = (arr, ym) => arr.filter(m => m.fecha.slice(0, 7) === ym);
 
 function aggArr(ing, gas) {
-  const prestado = sumCat(gas, CAT_PREST), cobrado = sumCat(ing, CAT_COBRO);
-  const totIng = sum(ing) - cobrado, totGas = sum(gas) - prestado;
+  const prestado = sumCat(gas, CAT_PREST), cobrado = sumCat(ing, CAT_COBRO), retirado = sumCat(ing, CAT_RETIRO);
+  const totIng = sum(ing) - cobrado - retirado, totGas = sum(gas) - prestado;
   const ahorro = sumCat(gas, 'Ahorro'), deudas = sumCat(gas, 'Deudas');
   const ajIng = sumCat(ing, 'Ajustes'), ajGas = sumCat(gas, 'Ajustes');
   const porCat = {}, ingCat = {};
   gastoCats().forEach(c => porCat[c.nombre] = sumCat(gas, c.nombre));
   ingCats().forEach(c => ingCat[c.nombre] = sumCat(ing, c.nombre));
-  return { ing, gas, totIng, totGas, ahorro, deudas, ajIng, ajGas, prestado, cobrado, porCat, ingCat,
+  return { ing, gas, totIng, totGas, ahorro, deudas, ajIng, ajGas, prestado, cobrado, retirado, porCat, ingCat,
     otrosIng: totIng - sumN(Object.values(ingCat)),
     otrosGas: totGas - sumN(Object.values(porCat)) - ajGas,
     utilidad: totIng - totGas };
@@ -1307,7 +1329,7 @@ function calc(ym) {
   const apartado = Math.max(Math.min(meta, Math.max(0, ingReal)), a.ahorro);
   const arrastre = (D.config.saldoInicial || 0)
     + sum(D.ingresos.filter(m => m.fecha < inicio)) - sum(D.gastos.filter(m => m.fecha < inicio));
-  const gastoMax = arrastre + ingReal + ajusteMes + a.cobrado - a.prestado - apartado;
+  const gastoMax = arrastre + ingReal + ajusteMes + a.cobrado + a.retirado - a.prestado - apartado;
   const saldo = (D.config.saldoInicial || 0)
     + sum(D.ingresos.filter(m => m.fecha <= fin)) - sum(D.gastos.filter(m => m.fecha <= fin));
   const sumaLimites = gastosOp().reduce((s, c) => s + (c.limite || 0), 0);
@@ -1337,6 +1359,7 @@ const fmtFecha = iso => { const p = String(iso || '').split('-'); return p.lengt
 
 function metaEstado(m) {
   const ahorrado = sum(D.gastos.filter(g => g.categoria === 'Ahorro' && g.asociado === m.nombre));
+  const b = bolsilloDe(m.nombre, ahorrado);
   const faltante = Math.max(0, m.objetivo - ahorrado);
   const hoy = new Date();
   const [y, mo, d] = (m.limite || '').split('-').map(Number);
@@ -1348,8 +1371,20 @@ function metaEstado(m) {
   const mensual = meses === 0 ? faltante : faltante / meses;
   const avance = m.objetivo ? Math.min(1, ahorrado / m.objetivo) : 0;
   const estado = faltante === 0 ? 'Cumplida' : (meses === 0 ? 'Vencida' : 'En progreso');
-  return { ahorrado, faltante, meses, mensual, avance, estado };
+  return { ahorrado, faltante, meses, mensual, avance, estado, ...b };
 }
+/* Bolsillo de una meta: lo que metiste (aportes), lo que gastaste desde ahí y lo que liberaste */
+function bolsilloDe(nombre, aportado) {
+  const k = norm(nombre);
+  if (aportado === undefined) aportado = sum(D.gastos.filter(g => g.categoria === 'Ahorro' && norm(g.asociado) === k));
+  const movsB = (D.bolsillo || []).filter(g => norm(g.bolsillo) === k).sort((a, b) => b.fecha.localeCompare(a.fecha) || b.row - a.row);
+  const retiros = D.ingresos.filter(g => g.categoria === CAT_RETIRO && norm(g.asociado) === k);
+  const gastadoB = sum(movsB), retirado = sum(retiros);
+  const queda = aportado - gastadoB - retirado;
+  const porCatB = {}; movsB.forEach(g => porCatB[g.categoria] = (porCatB[g.categoria] || 0) + g.monto);
+  return { aportado, gastadoB, retirado, queda, movsB, retiros, porCatB, usoB: aportado > 0 ? Math.min(1, (gastadoB + retirado) / aportado) : 0, activo: movsB.length > 0 || retiros.length > 0 };
+}
+const bolsillosConPlata = () => D.metas.map(m => ({ m, b: bolsilloDe(m.nombre) })).filter(x => x.b.queda > 0);
 
 /* Cuota del mes de una deuda programada (solo la cuota del mes se reserva en "Para gastar") */
 function cuotaMes(d, ym) {
@@ -1775,7 +1810,7 @@ function viewInicio() {
     </div>
     <div class="grid g-r5">
       <div class="card glow"><div class="ch"><h2>Metas de ahorro</h2><button class="lnk" data-tab="metas">Ver metas ›</button></div>
-        <div class="metas-g">${D.metas.slice(0, 3).map(m => { const e = metaEstado(m); return `<div class="meta-c"><span class="meta-ic">🎯</span><div><b>${esc(m.nombre)}</b><span class="dep-b"><i style="width:${Math.max(2, Math.round(e.avance * 100))}%;background:linear-gradient(90deg,#d99a1e,#f5c451);--g:#f5c451"></i></span><small>${cop(e.ahorrado)} / ${cop(m.objetivo)} · ${pctEntero(e.avance)}</small></div></div>`; }).join('') || '<p class="muted">Crea tu primera meta en Deudas y metas.</p>'}</div></div>
+        <div class="metas-g">${D.metas.slice(0, 3).map(m => { const e = metaEstado(m); return `<div class="meta-c"><span class="meta-ic">🎯</span><div><b>${esc(m.nombre)}</b><span class="dep-b"><i style="width:${Math.max(2, Math.round(e.avance * 100))}%;background:linear-gradient(90deg,#d99a1e,#f5c451);--g:#f5c451"></i></span><small>${e.activo ? '👛 Quedan ' + cop(e.queda) + ' de ' + cop(e.aportado) + ' · gastado ' + cop(e.gastadoB) : cop(e.ahorrado) + ' / ' + cop(m.objetivo) + ' · ' + pctEntero(e.avance)}</small></div></div>`; }).join('') || '<p class="muted">Crea tu primera meta en Deudas y metas.</p>'}</div></div>
       ${consejo ? `<div class="card tip ${consejo.n}"><span class="tip-ic">💡</span><div><h2>Consejo del día</h2><b>${esc(consejo.t)}</b><p>${esc(consejo.x.length > 170 ? consejo.x.slice(0, 167) + '…' : consejo.x)}</p><button class="lnk" data-tab="asesor">Ver alertas ›</button></div></div>` : ''}
     </div>`);
   pintarIconos($('#view'));
@@ -1933,6 +1968,7 @@ function viewLimites() {
 function nombreGrupo(cat, entrada) {
   if (!cat) return entrada ? 'Otros ingresos' : 'Otros gastos';
   if (cat === CAT_COBRO) return '💵 Cobros de préstamos';
+  if (cat === CAT_RETIRO) return '🎯 Sobrantes de bolsillos';
   if (cat === CAT_PREST) return '🤝 Préstamos que hiciste';
   if (cat === 'Ajustes') return entrada ? '⚖️ Ajustes de cuadre (sobrantes)' : '⚖️ Ajustes de cuadre (faltantes)';
   if (cat === 'Deudas') return '💳 Pagos de deudas';
@@ -1980,6 +2016,7 @@ function viewResultados() {
   if (c.otrosIng) rows += fila('Otros ingresos (sin categoría)', null, c.otrosIng, { entrada: true });
   rows += fila('<b>Ingresos del mes</b>', c.esperado || null, c.ingReal, { entrada: true, cls: 'tot' });
   if (c.cobrado) rows += fila('💵 Cobros de préstamos', null, c.cobrado, { estado: ' ' });
+  if (c.retirado) rows += fila('🎯 Sobrantes de bolsillos (vuelven a Para gastar)', null, c.retirado, { estado: ' ' });
   if (c.ajIng) rows += fila('⚖️ Ajustes de cuadre (sobrantes)', null, c.ajIng, { estado: ' ' });
   rows += fila('<b>TOTAL ENTRADAS</b>', null, entradas, { cls: 'gan', estado: ' ' });
   // Salidas: gastos por categoría
@@ -2024,6 +2061,9 @@ function viewResultados() {
       ${bloqueFlujo('Entradas del mes', '⬇️', 'pos', gruposFlujo(ing, true), entradas)}
       ${bloqueFlujo('Salidas del mes', '⬆️', 'neg', gruposFlujo(gas, false), salidas)}
     </div>
+    ${(() => { const gb = enMes(D.bolsillo || [], YM); if (!gb.length) return ''; const g = {}; gb.forEach(m => (g[m.bolsillo] = g[m.bolsillo] || []).push(m));
+      return bloqueFlujo('Gastado desde bolsillos de metas', '👛', 'bolm', Object.keys(g).map(k => ({ nombre: '🎯 ' + esc(k), total: sum(g[k]), movs: g[k].sort((a, b) => b.fecha.localeCompare(a.fecha)) })), sum(gb))
+        .replace('</h2>', '</h2><p class="muted" style="margin:-4px 0 10px">Salió de la plata que ya habías guardado en la meta: no cuenta en las salidas del mes, ni en los límites, ni en "Para gastar".</p>'); })()}
     <div class="card"><h2><span class="emo">📊</span>Resumen financiero · ${mesTexto(YM)}</h2>
       <p class="muted" style="margin:0 0 12px">Todo lo que entró y salió del mes frente a lo establecido: ingreso esperado, límites por categoría, cuotas de deudas y meta de ahorro. Diferencia en verde = te sobró; en rojo = te pasaste o quedó por debajo; "Falta" = pago fijo o cuota aún por hacer.</p>
       <table class="ind"><thead><tr><th>Concepto</th><th>Establecido</th><th>Real</th><th>Diferencia</th><th>%</th><th>Estado</th></tr></thead>
@@ -2064,6 +2104,8 @@ function viewRegistrar() {
   let catHtml = '', asocHtml = '';
   if (TIPO_REG === 'gasto') {
     catHtml = `<div><label>Categoría</label><select id="f_cat">${gastosOp().map(c => `<option ${PRE.categoria === c.nombre ? 'selected' : ''}>${esc(c.nombre)}</option>`).join('')}</select></div>`;
+    const bols = bolsillosConPlata();
+    if (bols.length) asocHtml = `<div><label>¿De dónde sale la plata?</label><select id="f_bol"><option value="">💵 De mi dinero del mes (Para gastar)</option>${bols.map(x => `<option value="${esc(x.m.nombre)}" ${norm(PRE.bolsillo || '') === norm(x.m.nombre) ? 'selected' : ''}>🎯 Bolsillo ${esc(x.m.nombre)} · quedan ${cop(x.b.queda)}</option>`).join('')}</select></div>`;
   }
   if (TIPO_REG === 'prestamo') asocHtml = `<div><label>¿A quién le prestas?</label><input id="f_asoc" list="dl_personas" value="${esc(PRE.asociado || '')}" placeholder="Nombre de la persona"><datalist id="dl_personas">${D.porCobrar.map(p => `<option value="${esc(p.nombre)}">`).join('')}</datalist></div>`;
   if (TIPO_REG === 'cobro') asocHtml = `<div><label>¿Quién te pagó?</label><select id="f_asoc">${porCobrar().filter(p => p.e.pendiente > 0).map(p => `<option value="${esc(p.nombre)}" ${PRE.asociado === p.nombre ? 'selected' : ''}>${esc(p.nombre)} · debe ${cop(p.e.pendiente)}</option>`).join('') || '<option value="">Nadie te debe: primero registra el préstamo con Prestar</option>'}</select></div>`;
@@ -2071,7 +2113,7 @@ function viewRegistrar() {
   if (TIPO_REG === 'aporte') asocHtml = `<div><label>Meta</label><select id="f_asoc">${D.metas.map(m => `<option ${PRE.asociado === m.nombre ? 'selected' : ''}>${esc(m.nombre)}</option>`).join('') || '<option value="">Crea una meta primero</option>'}</select></div>`;
   if (TIPO_REG === 'pago') asocHtml = `<div><label>Deuda</label><select id="f_asoc">${D.deudas.map(d => `<option ${PRE.asociado === d.nombre ? 'selected' : ''}>${esc(d.nombre)}</option>`).join('') || '<option value="">Crea una deuda primero</option>'}</select></div>`;
   const ayuda = {
-    gasto: 'Reduce tu saldo y cuenta contra el límite de su categoría.',
+    gasto: PRE.bolsillo ? 'Sale del bolsillo de la meta: no toca tu saldo, ni tus límites, ni "Para gastar".' : 'Reduce tu saldo y cuenta contra el límite de su categoría. Si lo pagas con la plata de una meta (ej. el paseo), elige su bolsillo abajo.',
     ingreso: 'Aumenta tu saldo y amplía el gasto máximo del mes.',
     aporte: 'Pasa dinero a una meta de ahorro. No cuenta contra tus límites.',
     pago: 'Reduce el saldo de la deuda. No cuenta contra tus límites.',
@@ -2095,13 +2137,13 @@ function viewRegistrar() {
 }
 
 function viewMovs() {
-  const todos = [...enMes(D.ingresos, YM), ...enMes(D.gastos, YM)].sort((a, b) => b.fecha.localeCompare(a.fecha) || b.row - a.row);
+  const todos = [...enMes(D.ingresos, YM), ...enMes(D.gastos, YM), ...enMes(D.bolsillo || [], YM)].sort((a, b) => b.fecha.localeCompare(a.fecha) || b.row - a.row);
   const cats = [...new Set(todos.map(m => m.categoria).filter(Boolean))];
   const lista = FILTRO ? todos.filter(m => m.categoria === FILTRO) : todos;
   const filas = lista.map(m => {
     const pos = m.tipo === 'ingreso' ? m.monto >= 0 : m.monto < 0;
-    return `<tr><td class="mv-f">${fmtFecha(m.fecha)}</td><td class="mv-c">${icono(m.categoria)} ${esc(m.concepto || m.categoria)}<div class="muted">${esc(m.categoria)}${m.asociado ? ' · ' + esc(m.asociado) : ''}</div></td>
-      <td class="mv-m ${pos ? 'pos' : 'neg'}" style="font-weight:800">${pos ? '+' : '−'}${cop(Math.abs(m.monto))}</td>
+    return `<tr><td class="mv-f">${fmtFecha(m.fecha)}</td><td class="mv-c">${icono(m.categoria)} ${esc(m.concepto || m.categoria)}<div class="muted">${esc(m.categoria)}${m.asociado ? ' · ' + esc(m.asociado) : ''}${m.bolsillo ? ` <span class="tag-bol">🎯 Bolsillo ${esc(m.bolsillo)}</span>` : ''}</div></td>
+      <td class="mv-m ${m.bolsillo ? 'bolm' : pos ? 'pos' : 'neg'}" style="font-weight:800">${pos ? '+' : '−'}${cop(Math.abs(m.monto))}</td>
       <td class="acc mv-a"><button class="dl ren" data-edit="${m.tipo}|${m.row}">Editar</button> <button class="dl" data-del="${m.tipo}|${m.row}|${esc(m.concepto || m.categoria)}|${m.monto}">Eliminar</button></td></tr>`;
   }).join('');
   setView(`
@@ -2123,6 +2165,7 @@ function viewMetas() {
       <div class="muted">Objetivo ${cop(m.objetivo)} · ahorrado ${cop(e.ahorrado)} · faltan ${cop(e.faltante)}</div>
       <div style="margin:8px 0">${barHtml(e.avance, e.avance >= 1 ? 'ok' : '')}</div>
       <div class="muted">${e.faltante === 0 ? '¡Meta alcanzada!' : 'Debes ahorrar ' + cop(e.mensual) + ' al mes (' + e.meses + (e.meses === 1 ? ' mes' : ' meses') + ').'}</div>
+      ${bolsilloHtml(m, e)}
       <div style="text-align:right;margin-top:6px"><button class="dl" data-delitem="Metas|${m.row}|${esc(m.nombre)}">Eliminar</button></div></div>
     </div>`;
   }).join('') || '<p class="muted">Aún no tienes metas.</p>';
@@ -2155,6 +2198,41 @@ function viewMetas() {
         <p class="muted" style="margin:6px 0 0">Desde el mes del primer pago, la cuota se reserva en "Para gastar", aparece en Límites y fijos y te recuerdo antes de cada pago (el mismo día de cada mes). Antes de esa fecha no se descuenta nada.</p>
         <button class="btn full" id="btnDeuda">Crear deuda</button></div>
     </div>`);
+}
+
+function bolsilloHtml(m, e) {
+  if (!(e.aportado > 0) && !e.activo) return '';
+  const cats = Object.keys(e.porCatB).sort((a, b) => e.porCatB[b] - e.porCatB[a]);
+  const lista = e.movsB.map(g => `<li><span>${icono(g.categoria)} ${esc(g.concepto || g.categoria)}<small>${fmtFecha(g.fecha)} · ${esc(g.categoria)}</small></span><b>${cop(g.monto)}</b></li>`)
+    .concat(e.retiros.map(g => `<li><span>💵 ${esc(g.concepto || 'Sobrante liberado')}<small>${fmtFecha(g.fecha)} · volvió a Para gastar</small></span><b>${cop(g.monto)}</b></li>`)).join('');
+  return `<div class="bol"><div class="bol-h"><span>👛 Bolsillo</span><span>${e.queda > 0 ? 'Disponible' : e.activo ? 'Agotado' : ''}</span></div>
+    <div class="bol-k"><div><small>Metiste</small><b>${cop(e.aportado)}</b></div><div><small>Gastaste</small><b>${cop(e.gastadoB)}</b></div><div class="q"><small>Te queda</small><b>${cop(e.queda)}</b></div></div>
+    <div class="bol-bar"><i style="width:${Math.round(e.usoB * 100)}%"></i></div>
+    ${cats.length ? `<div class="muted" style="font-size:12.5px;margin-bottom:6px">${cats.map(c => icono(c) + ' ' + esc(c) + ' ' + cop(e.porCatB[c])).join(' · ')}</div>` : ''}
+    ${lista ? `<details><summary>Ver en qué se fue (${e.movsB.length + e.retiros.length}) ›</summary><ul>${lista}</ul></details>` : '<div class="muted" style="font-size:12.5px">Aún no has gastado de este bolsillo.</div>'}
+    ${e.retirado ? `<div class="muted" style="font-size:12.5px;margin-top:6px">Liberaste ${cop(e.retirado)} que volvieron a Para gastar.</div>` : ''}
+    ${e.queda > 0 ? `<div class="bol-acc"><button class="btn" data-gastarbol="${esc(m.nombre)}">🧾 Gastar desde aquí</button><button class="btn sec" data-liberar="${esc(m.nombre)}">💵 Liberar sobrante</button></div>` : ''}</div>`;
+}
+function abrirLiberar(nombre) {
+  const b = bolsilloDe(nombre);
+  if (!(b.queda > 0)) return toast('Ese bolsillo ya no tiene plata');
+  openModal(`<h2 style="margin:0 0 6px;font-size:17px">Liberar sobrante de ${esc(nombre)}</h2>
+    <p class="muted" style="margin:0 0 8px">Lo que liberes vuelve a tu dinero del mes y suma a "Para gastar". No cuenta como ingreso.</p>
+    <div class="row2"><div><label>Fecha</label><input id="l_fecha" type="date" value="${hoyIso()}"></div>
+    <div><label>Monto (COP) · quedan ${cop(b.queda)}</label><input id="l_monto" type="text" inputmode="numeric" class="money" value="${fmtMoney(b.queda)}"></div></div>
+    <button class="btn full" data-okliberar="${esc(nombre)}">Liberar a Para gastar</button>
+    <button class="btn sec full" data-cancel>Cancelar</button>`);
+}
+async function liberarBolsillo(btn, nombre) {
+  const monto = parseMoney($('#l_monto').value), fecha = $('#l_fecha').value, b = bolsilloDe(nombre);
+  if (!fecha) return toast('Escribe la fecha');
+  if (!(monto > 0)) return toast('El monto debe ser mayor a cero');
+  if (monto > b.queda) return toast('Solo quedan ' + cop(b.queda) + ' en el bolsillo');
+  try {
+    btn.disabled = true;
+    await rpc('apiAddMovement', PIN, { tipo: 'retiro', fecha, monto, asociado: nombre, concepto: 'Sobrante de ' + nombre });
+    closeModal(); await refrescar(cop(monto) + ' volvieron a Para gastar ✔');
+  } catch (err) { btn.disabled = false; toast(err.message); }
 }
 
 /* ---------- Por cobrar ---------- */
@@ -2237,7 +2315,7 @@ const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ
 const escRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const isoD = d => d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
 const addChat = (r, t) => CHAT.push({ r: r, t: t });
-const ETIQ = { gasto: 'Gasto', ingreso: 'Ingreso', aporte: 'Aporte a meta', pago: 'Pago de deuda', ajuste: 'Ajuste', prestamo: 'Préstamo', cobro: 'Cobro' };
+const ETIQ = { retiro: 'Sobrante liberado', gasto: 'Gasto', ingreso: 'Ingreso', aporte: 'Aporte a meta', pago: 'Pago de deuda', ajuste: 'Ajuste', prestamo: 'Préstamo', cobro: 'Cobro' };
 
 /* Fecha válida (rechaza 31/02, día 0, etc.) */
 function ymdOk(y, mo, d) {
@@ -2328,6 +2406,7 @@ function tipoMovimiento(n) {
   if (RE_COBRO.test(n) || (/\bme (pago|pagaron|abono|devolvio)\b/.test(n) && personaEnTexto(n))) return 'cobro';
   if (/\bajuste\b|\bsobrante\b|\bfaltante\b/.test(n)) return 'ajuste';
   if (/(abon|pagu|pague|\bpago\b|cuota)/.test(n) && /(deuda|tarjeta|credito|siste|cuota)/.test(n) && !/me pag/.test(n)) return 'pago';
+  if (/(bolsillo|de la meta|desde la meta|con la plata de la meta)/.test(n) && /(gast|pagu|pague|compr|almorc|cene|tanque|domicilio)/.test(n)) return 'gasto';
   if (/(aport|ahorr|guarde|\bmeta\b)/.test(n)) return 'aporte';
   if (/(ingres|me pagaron|me pagan|me entro|me entraron|me llego|me llegaron|recib|consign|me deposit|cobre|honorarios|sueldo|salario|quincena|aguinaldo|me devolvieron|me prestaron)/.test(n)) return 'ingreso';
   if (/(gast|pagu|pague|compr|almorc|mercad|cene|pagar|domicilio|factura|tanque)/.test(n)) return 'gasto';
@@ -2441,6 +2520,7 @@ function completarItem(it) {
     it.categoria = c ? c.nombre : (it.tipo === 'gasto' ? 'Otros' : 'Otros ingresos');
     if (c && c.explicita) quitar = c.nombre.split(' ')[0];
   } else { it.categoria = ''; }
+  it.bolsillo = it.tipo === 'gasto' ? bolsilloEnTexto(it.origen) : '';
   if (it.tipo === 'aporte' || it.tipo === 'pago') {
     const lista = it.tipo === 'pago' ? D.deudas : D.metas;
     const f = findNamed(it.origen, lista) || (lista.length === 1 ? lista[0] : null);
@@ -2456,6 +2536,34 @@ function completarItem(it) {
     it.monto = (neg ? -1 : 1) * Math.abs(it.monto);
   } else it.monto = Math.abs(it.monto);
   it.concepto = (it.tipo === 'prestamo' || it.tipo === 'cobro') ? conceptoDe(it.origen, it.asociado ? it.asociado.split(' ').concat(['mi', 'prestamo', 'préstamo', 'prestamos', 'préstamos', 'pagaron']) : '') : conceptoDe(it.origen, quitar);
+}
+/* Gasto pagado con la plata de una meta: "del paseo", "del bolsillo del paseo", "de la meta Paseo" */
+function bolsilloEnTexto(t) {
+  const n = norm(t);
+  const conPlata = D.metas.filter(m => bolsilloDe(m.nombre).queda > 0);
+  const f = findNamed(t, D.metas);
+  if (f && (/bolsillo|\bmeta\b/.test(n) || conPlata.includes(f) || bolsilloDe(f.nombre).activo)) return f.nombre;
+  if (/bolsillo/.test(n) && conPlata.length === 1) return conPlata[0].nombre;
+  return '';
+}
+function bolsillosTxt() {
+  const l = D.metas.map(m => ({ m, b: bolsilloDe(m.nombre) })).filter(x => x.b.aportado > 0 || x.b.activo);
+  if (!l.length) return 'Aún no tienes plata en bolsillos. Cuando hagas un aporte a una meta, esa plata queda en su bolsillo y puedes gastar desde ahí diciendo, por ejemplo: "gasté 45 mil en almuerzo del paseo hoy".';
+  return l.map(({ m, b }) => {
+    const cats = Object.keys(b.porCatB).sort((x, y) => b.porCatB[y] - b.porCatB[x]).map(c => `${c} ${cop(b.porCatB[c])}`).join(', ');
+    return `👛 **${m.nombre}**: metiste ${cop(b.aportado)}, gastaste ${cop(b.gastadoB)}${b.retirado ? ', liberaste ' + cop(b.retirado) : ''} → **te quedan ${cop(b.queda)}**.` + (cats ? `\nEn qué: ${cats}.` : '');
+  }).join('\n\n');
+}
+function liberarTxt(t, monto) {
+  const conPlata = D.metas.filter(m => bolsilloDe(m.nombre).queda > 0);
+  const m = findNamed(t, D.metas) || (conPlata.length === 1 ? conPlata[0] : null);
+  if (!m) return { texto: conPlata.length ? '¿De cuál bolsillo? ' + conPlata.map(x => x.nombre).join(', ') + '.' : 'No tienes bolsillos con plata.' };
+  const b = bolsilloDe(m.nombre), valor = monto > 0 ? monto : b.queda;
+  if (!(b.queda > 0)) return { texto: `El bolsillo ${m.nombre} ya no tiene plata.` };
+  if (valor > b.queda) return { texto: `En el bolsillo ${m.nombre} solo quedan ${cop(b.queda)}.` };
+  const fecha = parseFecha(t) || hoyIso();
+  return accion('Revisa lo que voy a hacer:', `Liberar ${cop(valor)} del bolsillo ${m.nombre} a "Para gastar" (${fmtFecha(fecha)}). Quedarían ${cop(b.queda - valor)} en el bolsillo.`,
+    () => rpc('apiAddMovement', PIN, { tipo: 'retiro', fecha, monto: valor, asociado: m.nombre, concepto: 'Sobrante de ' + m.nombre }), cop(valor) + ' volvieron a Para gastar');
 }
 /* Quién te pagó: "Juan me pagó…", "me pagó Juan", "cobré a Juan" */
 function nombreQuienPaga(t) {
@@ -2509,7 +2617,7 @@ function proponer(items, reemplazo) {
   // Varios cobros de la misma persona nueva: lo que ya debía = suma de esos cobros
   const debenMas = items.filter(i => i.tipo === 'cobro' && !i.nueva).find(i => { const pe = porCobrar().find(x => x.nombre === i.asociado); return pe && i.monto > pe.e.pendiente; });
   if (debenMas) { const pe = porCobrar().find(x => x.nombre === debenMas.asociado); return { texto: `${pe.nombre} solo te debe ${cop(pe.e.pendiente)}, y escribiste un pago de ${cop(debenMas.monto)}. Si te pagó todo, escribe: "${pe.nombre} me pagó ${fmtMoney(pe.e.pendiente)} hoy". Si le prestaste más, registra primero ese préstamo con su fecha, por ejemplo: "le presté 100 mil a ${pe.nombre} el 10 de noviembre".` }; }
-  EXPLICA = 'Así leí tu mensaje:\n' + items.map(i => `• ${cop(i.monto)} → ${ETIQ[i.tipo].toLowerCase()}${i.categoria ? ' en ' + i.categoria : ''}${i.asociado ? (i.tipo === 'cobro' ? ' de ' + i.asociado : ' a ' + i.asociado) : ''}, porque escribiste: "${i.origen.trim()}"`).join('\n');
+  EXPLICA = 'Así leí tu mensaje:\n' + items.map(i => `• ${cop(i.monto)} → ${ETIQ[i.tipo].toLowerCase()}${i.categoria ? ' en ' + i.categoria : ''}${i.bolsillo ? ' pagado con el bolsillo ' + i.bolsillo : ''}${i.asociado ? (i.tipo === 'cobro' ? ' de ' + i.asociado : ' a ' + i.asociado) : ''}, porque escribiste: "${i.origen.trim()}"`).join('\n');
   PENDING = { items: items };
   const pre = reemplazo ? 'Reemplacé la propuesta anterior. ' : '';
   return { texto: pre + (items.length > 1 ? `Entendí **${items.length} movimientos**. Revísalos, corrige la categoría si hace falta y confirma:` : 'Revisa lo que voy a registrar y confirma:'), conservar: true };
@@ -2517,7 +2625,7 @@ function proponer(items, reemplazo) {
 
 function descItem(i) {
   const destino = i.tipo === 'ajuste' ? (i.monto < 0 ? 'faltante' : 'sobrante') : i.tipo === 'prestamo' ? 'a ' + i.asociado : i.tipo === 'cobro' ? 'de ' + i.asociado : (i.categoria || i.asociado || 'sin asignar');
-  return `${ETIQ[i.tipo]} de ${cop(Math.abs(i.monto))} · ${destino} · ${fmtFecha(i.fecha)}${i.concepto ? ' · "' + i.concepto + '"' : ''}`;
+  return `${ETIQ[i.tipo]} de ${cop(Math.abs(i.monto))} · ${destino}${i.bolsillo ? ' · del bolsillo ' + i.bolsillo : ''} · ${fmtFecha(i.fecha)}${i.concepto ? ' · "' + i.concepto + '"' : ''}`;
 }
 
 /* ---- Respuestas de consulta ---- */
@@ -2525,7 +2633,7 @@ function bienvenida() {
   return 'Hola, ' + PERFIL.corto + ' 👋 Soy tu asistente financiero. Puedo registrar uno o varios movimientos en un mismo mensaje, crear metas y deudas, cambiar límites y responder cómo vas.\n\nSiempre te muestro lo que voy a guardar y tú confirmas. Escribe "ayuda" para ver ejemplos.';
 }
 function ayudaTxt() {
-  return '**Ejemplos que entiendo:**\n• "Gasté 50 mil en mercado hoy"\n• "Hoy me ingresaron 100.000 de un préstamo, también gasté 7.600 en pasajes y 10.000 en entretenimiento"\n• "Registra ingreso de 1.500.000 por salario el 15"\n• "Aporte de 300 mil a Paseo a sincelejo ayer"\n• "Pagué 200 mil de la tarjeta hoy"\n• "Ajuste faltante de 5 mil hoy"\n• "Hoy le presté 50 mil a Juan" · "Juan me abonó 20 mil hoy"\n• "Vivienda es fijo de 650 mil el 9"\n• "Agrega la categoría Internet con límite de 62 mil que se paga el 9"\n• "Alimentación es fijo de 500 mil durante el mes"\n• "Crea meta Viaje a Cartagena de 3 millones en 6 meses"\n• "Crea deuda Préstamo banco de 20 millones con cuota de 850 mil los 15"\n• "Pagué la cuota del préstamo banco hoy"\n• "Crea la categoría Comida en la calle con límite de 300 mil"\n• "Cambia el nombre de la categoría Alimentación a Mercado"\n• "Cambia la meta de ahorro a 1,5 millones"\n• "Pon límite de Transporte en 300 mil"\n• "Elimina el último gasto"\n\nSi no dices la fecha, te la pregunto. Si escribes "¿por qué?", te explico cómo leí tu mensaje.\n\n**Preguntas:** "¿Cuánto saldo tengo?", "¿Cuánto puedo gastar?", "¿Cómo van mis gastos?", "¿Cómo voy este mes?", "¿Qué metas tengo?", "¿Qué deudas tengo?", "¿Qué límites estoy pasando?", "¿Cómo va la proyección?"';
+  return '**Ejemplos que entiendo:**\n• "Gasté 50 mil en mercado hoy"\n• "Hoy me ingresaron 100.000 de un préstamo, también gasté 7.600 en pasajes y 10.000 en entretenimiento"\n• "Registra ingreso de 1.500.000 por salario el 15"\n• "Aporte de 300 mil a Paseo a sincelejo ayer"\n• "Gasté 45 mil en almuerzo del paseo hoy" (sale del bolsillo de la meta)\n• "¿Cuánto me queda del paseo?" · "Libera el sobrante del paseo"\n• "Pagué 200 mil de la tarjeta hoy"\n• "Ajuste faltante de 5 mil hoy"\n• "Hoy le presté 50 mil a Juan" · "Juan me abonó 20 mil hoy"\n• "Vivienda es fijo de 650 mil el 9"\n• "Agrega la categoría Internet con límite de 62 mil que se paga el 9"\n• "Alimentación es fijo de 500 mil durante el mes"\n• "Crea meta Viaje a Cartagena de 3 millones en 6 meses"\n• "Crea deuda Préstamo banco de 20 millones con cuota de 850 mil los 15"\n• "Pagué la cuota del préstamo banco hoy"\n• "Crea la categoría Comida en la calle con límite de 300 mil"\n• "Cambia el nombre de la categoría Alimentación a Mercado"\n• "Cambia la meta de ahorro a 1,5 millones"\n• "Pon límite de Transporte en 300 mil"\n• "Elimina el último gasto"\n\nSi no dices la fecha, te la pregunto. Si escribes "¿por qué?", te explico cómo leí tu mensaje.\n\n**Preguntas:** "¿Cuánto saldo tengo?", "¿Cuánto puedo gastar?", "¿Cómo van mis gastos?", "¿Cómo voy este mes?", "¿Qué metas tengo?", "¿Qué deudas tengo?", "¿Qué límites estoy pasando?", "¿Cómo va la proyección?"';
 }
 function saldoTxt() {
   const c = calc(YM), real = (D.config.saldoCuenta || 0) + (D.config.efectivo || 0);
@@ -2852,6 +2960,9 @@ function interpretar(texto) {
   if (crea && /\bmeta\b/.test(n)) return crearMeta(t, monto);
   if (crea && /\bdeuda\b/.test(n)) return crearDeuda(t);
   if (/^(elimina|eliminar|borra|borrar|quita|quitar)\b/.test(n)) return eliminar(t);
+  if ((/\b(libera|liberar|liberame|devuelve|devolver|regresa|regresar)\b/.test(n) && (/(sobr|bolsillo|quedo)/.test(n) || findNamed(t, D.metas))) || (/\b(pasa|pasar|saca|sacar|mueve|mover)\b/.test(n) && /sobr/.test(n))) return liberarTxt(t, monto);
+  if (/bolsillo/.test(n) && (/\?/.test(t) || /^(cuanto|como|que|en que|mira|muestra|dime|ver)\b/.test(n))) return { texto: bolsillosTxt() };
+  if ((/\?/.test(t) || /^(cuanto|como|que|en que)\b/.test(n)) && /(me queda|queda|llevo gastado|he gastado|llevo|voy)/.test(n) && findNamed(t, D.metas.filter(m => bolsilloDe(m.nombre).aportado > 0))) return { texto: bolsillosTxt() };
 
   // Movimientos (una pregunta sin monto NO es un movimiento)
   const esPregunta = /\?/.test(t) || /^(cuanto|cuanta|cuantos|como|que|cual|cuales|donde|en que|mira|muestra|dime|ver|lista)\b/.test(n);
@@ -2906,6 +3017,12 @@ async function ejecutarPendiente(btn) {
   if (p.items) {
     const falta = p.items.find(i => (i.tipo === 'aporte' || i.tipo === 'pago') && !i.asociado);
     if (falta) { toast('Elige la ' + (falta.tipo === 'pago' ? 'deuda' : 'meta') + ' del movimiento de ' + cop(falta.monto)); return; }
+    const porBol = {};
+    for (const i of p.items.filter(x => x.tipo === 'gasto' && x.bolsillo)) {
+      porBol[i.bolsillo] = (porBol[i.bolsillo] || 0) + i.monto;
+      const q = bolsilloDe(i.bolsillo).queda;
+      if (porBol[i.bolsillo] > q) { toast('En el bolsillo ' + i.bolsillo + ' solo quedan ' + cop(q)); return; }
+    }
     const porPersona = {};
     for (const i of p.items.filter(x => x.tipo === 'cobro' && !x.nueva)) {
       const pe = porCobrar().find(x => x.nombre === i.asociado);
@@ -2922,7 +3039,7 @@ async function ejecutarPendiente(btn) {
       for (const i of p.items) {
         const esNueva = !!i.nueva && !D.porCobrar.some(x => norm(x.nombre) === norm(i.asociado));
         const debia = esNueva ? sumN(p.items.filter(x => x.tipo === 'cobro' && x.nueva && norm(x.asociado) === norm(i.asociado)).map(x => x.monto)) : 0;
-        await rpc('apiAddMovement', PIN, { tipo: i.tipo, fecha: i.fecha, monto: i.monto, concepto: i.concepto, categoria: i.categoria, asociado: i.asociado, nueva: esNueva, debia: debia });
+        await rpc('apiAddMovement', PIN, { tipo: i.tipo, fecha: i.fecha, monto: i.monto, concepto: i.concepto, categoria: i.categoria, asociado: i.asociado, bolsillo: i.bolsillo || '', nueva: esNueva, debia: debia });
         if (esNueva) D.porCobrar.push({ nombre: i.asociado, saldoInicial: debia, fecha: i.fecha, row: 0 });
         hechos.push(i);
       }
@@ -2954,6 +3071,7 @@ function confirmHtml() {
     if (i.tipo === 'gasto' || i.tipo === 'ingreso') {
       const ops = (i.tipo === 'gasto' ? gastosOp() : ingCatsReg()).map(c => `<option ${c.nombre === i.categoria ? 'selected' : ''}>${esc(c.nombre)}</option>`).join('');
       sel = `<div><select data-icat="${k}" aria-label="Categoría">${ops}</select></div>`;
+      if (i.tipo === 'gasto' && D.metas.some(m => bolsilloDe(m.nombre).queda > 0 || norm(m.nombre) === norm(i.bolsillo || ''))) sel += `<div><select data-ibol="${k}" aria-label="De dónde sale"><option value="">💵 De mi dinero del mes</option>${D.metas.map(m => ({ m, q: bolsilloDe(m.nombre).queda })).filter(x => x.q > 0 || norm(x.m.nombre) === norm(i.bolsillo || '')).map(x => `<option value="${esc(x.m.nombre)}" ${norm(x.m.nombre) === norm(i.bolsillo || '') ? 'selected' : ''}>🎯 Bolsillo ${esc(x.m.nombre)} · quedan ${cop(x.q)}</option>`).join('')}</select></div>`;
     } else if (i.tipo === 'cobro') {
       sel = `<div><select data-iaso="${k}" aria-label="Persona">${porCobrar().filter(p => p.e.pendiente > 0).map(p => `<option value="${esc(p.nombre)}" ${p.nombre === i.asociado ? 'selected' : ''}>${esc(p.nombre)} · debe ${cop(p.e.pendiente)}</option>`).join('')}</select></div>`;
     } else if (i.tipo === 'prestamo') {
@@ -2965,10 +3083,11 @@ function confirmHtml() {
     }
     const tag = i.tipo === 'ajuste' ? (i.monto < 0 ? 'ajuste-menos' : 'ajuste-mas') : i.tipo === 'prestamo' ? 'pago' : i.tipo === 'cobro' ? 'ingreso' : i.tipo;
     { const cf = D.categorias.find(x => x.nombre === i.categoria); if (i.tipo === 'gasto' && esFijo(cf) && cf.pago !== 'mes') sel += `<div class="muted">📅 Gasto fijo: se cruza con el pago de ${esc(i.categoria)} del mes</div>`; }
-    const tagTxt = i.tipo === 'ajuste' ? (i.monto < 0 ? 'Ajuste faltante' : 'Ajuste sobrante') : ETIQ[i.tipo];
+    const tagTxt = i.tipo === 'ajuste' ? (i.monto < 0 ? 'Ajuste faltante' : 'Ajuste sobrante') : i.bolsillo ? 'Gasto · bolsillo ' + i.bolsillo : ETIQ[i.tipo];
     const pos = i.tipo === 'ingreso' || i.tipo === 'cobro' || (i.tipo === 'ajuste' && i.monto > 0);
+    const tagCls = i.bolsillo ? 'bolsillo' : tag;
     return `<div class="citem"><span style="font-size:22px">${icono(i.categoria || (i.tipo === 'aporte' ? 'Ahorro' : i.tipo === 'pago' ? 'Deudas' : i.tipo === 'prestamo' ? CAT_PREST : i.tipo === 'cobro' ? CAT_COBRO : 'Ajustes'))}</span>
-      <div class="ct"><span class="tag ${tag}">${tagTxt}</span><b class="${pos ? 'pos' : 'neg'}">${pos ? '+' : '−'}${cop(Math.abs(i.monto))}</b> · ${fmtFecha(i.fecha)}
+      <div class="ct"><span class="tag ${tagCls}">${tagTxt}</span><b class="${pos ? 'pos' : 'neg'}">${pos ? '+' : '−'}${cop(Math.abs(i.monto))}</b> · ${fmtFecha(i.fecha)}
         ${i.concepto ? '<div class="muted">"' + esc(i.concepto) + '"</div>' : ''}${sel}</div>
       <button class="dl" data-quitar="${k}">Quitar</button></div>`;
   }).join('');
@@ -3005,6 +3124,7 @@ document.addEventListener('change', e => {
   if (!PENDING || !PENDING.items || !t.dataset) return;
   if (t.dataset.icat !== undefined) PENDING.items[Number(t.dataset.icat)].categoria = t.value;
   if (t.dataset.iaso !== undefined) PENDING.items[Number(t.dataset.iaso)].asociado = t.value;
+  if (t.dataset.ibol !== undefined) { PENDING.items[Number(t.dataset.ibol)].bolsillo = t.value; renderChat(); }
 });
 document.addEventListener('keydown', e => {
   if (e.target.id === 'chatIn' && e.key === 'Enter' && e.target.value.trim()) handleUser(e.target.value);
@@ -3013,7 +3133,7 @@ document.addEventListener('keydown', e => {
 /* ================= EDITAR MOVIMIENTO ================= */
 let EDIT = null;
 function abrirEdicion(tipo, row) {
-  const m = (tipo === 'ingreso' ? D.ingresos : D.gastos).find(x => x.row === Number(row));
+  const m = (tipo === 'ingreso' ? D.ingresos : D.gastos.concat(D.bolsillo || [])).find(x => x.row === Number(row));
   if (!m) return toast('No encontré ese movimiento. Recarga la app.');
   if (m.monto < 0) return toast('Este ajuste antiguo no se puede editar: elimínalo y regístralo de nuevo.');
   EDIT = m;
@@ -3022,7 +3142,11 @@ function abrirEdicion(tipo, row) {
   else if (m.categoria === 'Ahorro') campo = `<label>Meta</label><select id="e_asoc">${D.metas.map(x => `<option ${x.nombre === m.asociado ? 'selected' : ''}>${esc(x.nombre)}</option>`).join('')}</select>`;
   else if (m.categoria === CAT_PREST || m.categoria === CAT_COBRO) campo = `<label>Persona</label><select id="e_asoc">${D.porCobrar.map(x => `<option ${x.nombre === m.asociado ? 'selected' : ''}>${esc(x.nombre)}</option>`).join('')}</select>`;
   else if (m.categoria === 'Ajustes') campo = `<p class="muted">Ajuste de cuadre ${tipo === 'ingreso' ? 'sobrante' : 'faltante'}: la categoría no cambia.</p>`;
-  else { const cats = tipo === 'ingreso' ? ingCatsReg() : gastosOp(); campo = `<label>Categoría</label><select id="e_cat">${cats.map(c => `<option ${c.nombre === m.categoria ? 'selected' : ''}>${esc(c.nombre)}</option>`).join('')}</select>`; }
+  else if (m.categoria === CAT_RETIRO) campo = `<p class="muted">Sobrante liberado del bolsillo ${esc(m.asociado)}.</p>`;
+  else {
+    const cats = tipo === 'ingreso' ? ingCatsReg() : gastosOp(); campo = `<label>Categoría</label><select id="e_cat">${cats.map(c => `<option ${c.nombre === m.categoria ? 'selected' : ''}>${esc(c.nombre)}</option>`).join('')}</select>`;
+    if (tipo !== 'ingreso' && D.metas.length) campo += `<label>¿De dónde salió la plata?</label><select id="e_bol"><option value="">💵 De mi dinero del mes</option>${D.metas.map(x => `<option value="${esc(x.nombre)}" ${norm(x.nombre) === norm(m.bolsillo || '') ? 'selected' : ''}>🎯 Bolsillo ${esc(x.nombre)}</option>`).join('')}</select>`;
+  }
   openModal(`<h2 style="margin:0 0 6px;color:var(--navy);font-size:17px">Editar movimiento</h2>
     <p class="muted" style="margin:0 0 6px">${tipo === 'ingreso' ? 'Entrada' : 'Salida'} · ${esc(m.categoria)}</p>
     <div class="row2"><div><label>Fecha</label><input id="e_fecha" type="date" value="${m.fecha}"></div>
@@ -3036,6 +3160,10 @@ async function guardarEdicion(btn) {
   const m = EDIT; if (!m) return;
   const nuevo = { fecha: $('#e_fecha').value, monto: parseMoney($('#e_monto').value), concepto: $('#e_conc').value.trim(),
     categoria: $('#e_cat') ? $('#e_cat').value : m.categoria, asociado: $('#e_asoc') ? $('#e_asoc').value : m.asociado };
+  if ($('#e_bol')) {
+    nuevo.bolsillo = $('#e_bol').value;
+    if (nuevo.bolsillo) { const b = bolsilloDe(nuevo.bolsillo), antes = norm(m.bolsillo || '') === norm(nuevo.bolsillo) ? m.monto : 0; if (nuevo.monto > b.queda + antes) return toast('En el bolsillo ' + nuevo.bolsillo + ' solo quedan ' + cop(b.queda + antes)); }
+  }
   if (!nuevo.fecha) return toast('Escribe la fecha');
   if (!(nuevo.monto > 0)) return toast('El monto debe ser mayor a cero');
   try {
@@ -3127,7 +3255,8 @@ document.addEventListener('click', e => {
 /* ================= MODAL / DATOS ================= */
 function openModal(html) { $('#modalBox').innerHTML = html; $('#modal').classList.remove('hidden'); }
 function closeModal() { $('#modal').classList.add('hidden'); }
-function normalizarD() { if (!D) return; D.porCobrar = D.porCobrar || []; D.categorias.forEach(c => { c.pago = c.pago === undefined || c.pago === null ? '' : String(c.pago); }); }
+function normalizarD() { if (!D) return; D.porCobrar = D.porCobrar || [];
+  if (!D._bol) { D.bolsillo = D.gastos.filter(g => g.bolsillo); D.gastos = D.gastos.filter(g => !g.bolsillo); D._bol = true; } D.categorias.forEach(c => { c.pago = c.pago === undefined || c.pago === null ? '' : String(c.pago); }); }
 async function refrescar(msg) {
   if (TODO_NUEVO) { D = TODO_NUEVO; TODO_NUEVO = null; } else D = await rpc('apiGetAll', PIN);
   normalizarD(); if (msg) toast(msg); render();
@@ -3256,9 +3385,11 @@ document.addEventListener('click', async e => {
       tipo: TIPO_REG, fecha: $('#f_fecha').value, monto: monto,
       concepto: $('#f_concepto').value.trim(),
       categoria: $('#f_cat') ? $('#f_cat').value : (TIPO_REG === 'ajuste' ? 'Ajustes' : ''),
-      asociado: $('#f_asoc') ? $('#f_asoc').value : ''
+      asociado: $('#f_asoc') ? $('#f_asoc').value : '',
+      bolsillo: TIPO_REG === 'gasto' && $('#f_bol') ? $('#f_bol').value : ''
     };
     if (!obj.fecha) return toast('Escribe la fecha');
+    if (obj.bolsillo) { const b = bolsilloDe(obj.bolsillo); if (monto > b.queda) return toast('En el bolsillo ' + obj.bolsillo + ' solo quedan ' + cop(b.queda)); }
     if (TIPO_REG !== 'ajuste' && !(monto > 0)) return toast('El monto debe ser mayor a cero');
     if (TIPO_REG === 'ajuste' && !monto) return toast('El ajuste no puede ser cero');
     if ((TIPO_REG === 'aporte' || TIPO_REG === 'pago') && !obj.asociado) return toast('Primero crea una ' + (TIPO_REG === 'aporte' ? 'meta' : 'deuda'));
@@ -3275,11 +3406,17 @@ document.addEventListener('click', async e => {
       PRE = {}; YM = obj.fecha.slice(0, 7);
       if (TODO_NUEVO) { D = TODO_NUEVO; TODO_NUEVO = null; } else D = await rpc('apiGetAll', PIN);
       normalizarD();
-      toast('Guardado ✔');
-      go('inicio');
+      if (obj.bolsillo) { toast('Guardado ✔ · quedan ' + cop(bolsilloDe(obj.bolsillo).queda) + ' en ' + obj.bolsillo); go('metas'); }
+      else { toast('Guardado ✔'); go('inicio'); }
     } catch (err) { toast(err.message); t.disabled = false; }
     return;
   }
+  const gb = t.closest('[data-gastarbol]');
+  if (gb) { TIPO_REG = 'gasto'; PRE = { bolsillo: gb.dataset.gastarbol, fecha: hoyIso() }; go('registrar'); return; }
+  const lb = t.closest('[data-liberar]');
+  if (lb) { abrirLiberar(lb.dataset.liberar); return; }
+  const okl = t.closest('[data-okliberar]');
+  if (okl) { liberarBolsillo(okl, okl.dataset.okliberar); return; }
   const pf = t.closest('[data-pagarfijo]');
   if (pf) {
     const f = calc(YM).fijos.lista.find(x => x.nombre === pf.dataset.pagarfijo);
