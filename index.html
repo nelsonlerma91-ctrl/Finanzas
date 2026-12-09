@@ -643,6 +643,7 @@ body.tema-oscuro{background:var(--fondo0)}
 .kc-oro .kc-l{color:var(--oro)}
 .kc-v{font-size:25px;font-weight:900;letter-spacing:-.3px;white-space:nowrap}
 .kc-s{color:var(--suave);font-size:12px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.kc-det{display:block;line-height:1.35}
 .kc-var{font-weight:800}.kc-var.bien{color:#4ade80}.kc-var.mal{color:#f87171}.kc-var.neutro{color:var(--suave);font-weight:600}
 .kc-obj{width:74px;height:74px;flex:0 0 74px;z-index:1;filter:drop-shadow(0 10px 14px rgba(0,0,0,.45))}
 .kc-obj svg{width:100%;height:100%}
@@ -1743,6 +1744,10 @@ function pintarLateral() {
 }
 function viewInicio() {
   const c = calc(YM), ca = calc(addMonths(YM, -1)), hs = scoreSalud(c);
+  // Entradas: todo lo que entró a la cuenta (ingresos + cobros + ajustes sobrantes + sobrantes de bolsillos)
+  const entMes = enMes(D.ingresos, YM), entTot = sum(entMes), entAnt = sum(enMes(D.ingresos, addMonths(YM, -1)));
+  const entOtros = [['Cobros', sum(entMes.filter(m => m.categoria === CAT_COBRO))], ['Ajustes', sum(entMes.filter(m => m.categoria === 'Ajustes'))], ['Bolsillos', sum(entMes.filter(m => m.categoria === CAT_RETIRO))]].filter(x => x[1] > 0);
+  const entDet = ['Ingresos ' + cop(c.ingReal)].concat(entOtros.map(x => x[0] + ' ' + cop(x[1]))).join(' · ');
   const consejo = asesor(c)[0];
   const cargado = saldoRealCargado();
   const real = (D.config.saldoCuenta || 0) + (D.config.efectivo || 0);
@@ -1790,7 +1795,7 @@ function viewInicio() {
     </div>
     <div class="grid g-kc">
       <button class="kc" data-tab="cuadre"><div class="kc-t"><span class="kc-l">Dinero hoy</span><span class="kc-v">${cop(cargado ? real : c.saldo)}</span><span class="kc-s">${cargado ? 'Banco + efectivo' : 'Según la app · cuadrar'}</span></div><span class="kc-obj">${obj3d('billetera')}</span></button>
-      <button class="kc" data-tab="resultados"><div class="kc-t"><span class="kc-l">Entradas del mes</span><span class="kc-v">${cop(c.ingReal)}</span><span class="kc-s">${variacion(c.ingReal, ca.ingReal, false)}</span></div><span class="kc-obj">${obj3d('bolsa')}</span></button>
+      <button class="kc" data-tab="resultados"><div class="kc-t"><span class="kc-l">Entradas del mes</span><span class="kc-v">${cop(entTot)}</span><span class="kc-s kc-det">${entOtros.length ? entDet : variacion(entTot, entAnt, false)}</span></div><span class="kc-obj">${obj3d('bolsa')}</span></button>
       <button class="kc" data-tab="resultados"><div class="kc-t"><span class="kc-l">Salidas del mes</span><span class="kc-v">${cop(c.gastosMes)}</span><span class="kc-s">${variacion(c.gastosMes, ca.gastosMes, true)}</span></div><span class="kc-obj">${obj3d('compras')}</span></button>
       <button class="kc" data-tab="metas"><div class="kc-t"><span class="kc-l">Ahorro del mes</span><span class="kc-v">${cop(c.ahorroMes)}</span><span class="kc-s">${variacion(c.ahorroMes, ca.ahorroMes, false)}</span></div><span class="kc-obj">${obj3d('monedas')}</span></button>
     </div>
