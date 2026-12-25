@@ -1511,8 +1511,10 @@ const cierreDe = (ym, cat) => { const o = (D.config.cierres || {})[ym]; return o
 const textoPago = p => p === 'mes' ? 'Durante el mes' : p ? 'Día ' + p : 'No es fijo';
 /* Ahorro mensual de cada mes: lo normal es la meta de Ajustes; un mes "sin ahorro" se guarda en 0 junto a los cierres */
 const K_AHORRO = 'Ahorro mensual';
+const AHORRO_DESDE = '2027-01';   // el ahorro mensual arranca este mes; antes no se muestra ni se descuenta
+const sinAhorroAun = ym => ym < AHORRO_DESDE;
 const ahorroPausado = ym => cierreDe(ym, K_AHORRO) !== undefined;
-const metaAhorroDe = ym => ahorroPausado(ym) ? cierreDe(ym, K_AHORRO) : (D.config.metaAhorro || 0);
+const metaAhorroDe = ym => sinAhorroAun(ym) ? 0 : ahorroPausado(ym) ? cierreDe(ym, K_AHORRO) : (D.config.metaAhorro || 0);
 const mesNom = ym => mesTexto(ym).split(' ')[0].toLowerCase();
 const mesAnio = ym => mesNom(ym) + ' de ' + ym.slice(0, 4);
 const proxAhorro = ym => { let m = addMonths(ym, 1); for (let i = 0; i < 24 && ahorroPausado(m); i++) m = addMonths(m, 1); return m; };
@@ -1909,7 +1911,7 @@ function partesSalud(c) {
   return { pTasa, pLim, pDisp, pCuadre, okCat, totCat: conLim.length };
 }
 const SALUD_PARTES = [
-  ['pTasa', 35, 'Ahorro', c => c.meta > 0 ? 'Guardaste ' + cop(c.aMens) + ' de tu ahorro mensual de ' + cop(c.meta) + '.' : ahorroPausado(c.ym) ? 'Este mes decidiste no ahorrar.' : 'No tienes meta de ahorro.'],
+  ['pTasa', 35, 'Ahorro', c => c.meta > 0 ? 'Guardaste ' + cop(c.aMens) + ' de tu ahorro mensual de ' + cop(c.meta) + '.' : ahorroPausado(c.ym) ? 'Este mes decidiste no ahorrar.' : sinAhorroAun(c.ym) ? 'Tu ahorro mensual empieza en ' + mesAnio(AHORRO_DESDE) + '.' : 'No tienes meta de ahorro.'],
   ['pLim', 25, 'Límites', (c, p) => p.totCat ? p.okCat + ' de ' + p.totCat + ' categorías con límite van dentro.' : 'No tienes límites definidos.'],
   ['pDisp', 25, 'Disponible', c => c.disponible < 0 ? 'Gastaste más de lo disponible (0 puntos).' : c.gastoMax > 0 && c.disponible < 0.2 * c.gastoMax ? 'Te queda menos del 20% libre (mitad de puntos).' : 'Vas dentro de lo disponible.'],
   ['pCuadre', 15, 'Cuadre', () => saldoRealCargado() ? 'Compara tu saldo real con el de la app.' : 'Aún no registras tu saldo real (puntaje parcial).']
@@ -2140,7 +2142,7 @@ function viewInicio() {
       ${kcard('cuadre', 'Dinero hoy', cop(cargado ? real : c.saldo), sk.map(x => x.saldo), '#E3A822', cargado ? 'Banco + efectivo' : 'Según la app', pillVar(cargado ? real : c.saldo, sk[4].saldo, false), (cargado ? real : c.saldo) < 0)}
       ${kcard('resultados', 'Entradas del mes', cop(entTot), sk.map(x => x.ent), '#1fbf77', entOtros.length ? entDet : 'Ingresos del mes', pillVar(entTot, entAnt, false))}
       ${kcard('resultados', 'Salidas del mes', cop(c.gastosMes), sk.map(x => x.sal), '#ef4d5e', pctEntero(c.ingReal ? c.gastosMes / c.ingReal : 0) + ' de tus ingresos', pillVar(c.gastosMes, ca.gastosMes, true))}
-      ${kcard('porpagar', 'Ahorro del mes', cop(c.aMens), sk.map(x => x.aho), '#F6D06B', !c.metaMes && ahorroPausado(YM) ? 'Este mes no · empieza en ' + mesNom(proxAhorro(YM)) : 'Meta ' + cop(c.metaMes), !c.metaMes ? '' : `<i class="pl ${c.aMens >= c.metaMes ? 'g' : 'r'}">${pctEntero(c.metaMes ? c.aMens / c.metaMes : 0)}</i>`)}
+      ${sinAhorroAun(YM) && !c.aMens ? kcard('metas', 'Aportes a metas', cop(c.aOtras), meses.map(m => calc(m).aOtras), '#F6D06B', 'Este mes', '') : kcard('porpagar', 'Ahorro del mes', cop(c.aMens), sk.map(x => x.aho), '#F6D06B', !c.metaMes && ahorroPausado(YM) ? 'Este mes no · empieza en ' + mesNom(proxAhorro(YM)) : 'Meta ' + cop(c.metaMes), !c.metaMes ? '' : `<i class="pl ${c.aMens >= c.metaMes ? 'g' : 'r'}">${pctEntero(c.metaMes ? c.aMens / c.metaMes : 0)}</i>`)}
     </div>
     <div class="grid g-r4">
       <div class="card glow"><div class="ch"><h2>Movimientos recientes</h2><button class="lnk" data-tab="movs">Ver todos ›</button></div>
@@ -2409,6 +2411,7 @@ function viewPorPagar() {
 /* ---------- Ahorro del mes (en Informes › Por pagar) ---------- */
 function ahorroMesHtml() {
   const c = calc(YM), meta = c.metaMes;
+  if (sinAhorroAun(YM) && !c.aMens) return '';
   if (!(meta > 0) && ahorroPausado(YM) && D.config.metaAhorro > 0 && !c.aMens) {
     const sig = proxAhorro(YM);
     return `<div class="card ah-card"><div class="ch"><h2>🐷 Ahorro del mes · ${mesTexto(YM)}</h2><span class="ah-est pau">⏸️ Este mes no</span></div>
@@ -2422,7 +2425,7 @@ function ahorroMesHtml() {
   const anio = YM.slice(0, 4), ini = (D.config.fechaInicio || anio + '-01-01').slice(0, 7);
   const enAnio = sum(D.gastos.filter(g => g.fecha.slice(0, 4) === anio && g.categoria === 'Ahorro' && (!g.asociado || norm(g.asociado) === norm(META_MENS))));
   const metaAnio = sumN([...Array(12)].map((_, i) => anio + '-' + String(i + 1).padStart(2, '0')).filter(m => m >= ini).map(metaAhorroDe));
-  const estado = hecho >= meta ? ['ok', '✅ Cumpliste el ahorro de este mes'] : pasado ? ['mal', '❌ Este mes no completaste el ahorro'] : hecho === 0 ? ['mal', '⚠️ Aún no has ahorrado este mes'] : ['med', '⏳ Vas en ' + pctEntero(p) + ', te faltan ' + cop(falta)];
+  const estado = hecho >= meta ? ['ok', '✅ Cumpliste el ahorro de este mes'] : pasado ? ['mal', '❌ Este mes no completaste el ahorro'] : YM > ymNow() && hecho === 0 ? ['pau', '📅 Aún no empieza el mes']: hecho === 0 ? ['mal', '⚠️ Aún no has ahorrado este mes'] : ['med', '⏳ Vas en ' + pctEntero(p) + ', te faltan ' + cop(falta)];
   return `<div class="card ah-card"><div class="ch"><h2>🐷 Ahorro del mes · ${mesTexto(YM)}</h2><span class="ah-est ${estado[0]}">${estado[1]}</span></div>
     <p class="muted" style="margin:-4px 0 12px">No es un pago: es la plata que destinas a tu ahorro. Tú escribes cuánto ahorraste y aquí ves el progreso.</p>
     <div class="ah-k"><div><small>Meta del mes</small><b>${cop(meta)}</b></div><div><small>Ahorrado</small><b class="pos">${cop(hecho)}</b></div><div><small>Falta</small><b class="${falta > 0 ? 'neg' : 'pos'}">${cop(falta)}</b></div></div>
@@ -2472,7 +2475,7 @@ function explicarParaGastar() {
   agrupa(gas.filter(m => m.categoria === CAT_PREST), m => m.asociado || 'Préstamo').forEach(([k, v]) => s1 += fila('🤝 Le prestaste a ' + esc(k), -v.t, 'Préstamo por cobrar'));
   const base = c.arrastre + c.ingReal + c.ajusteMes + c.cobrado + c.retirado - c.prestado;
   // 2. Lo que se aparta
-  let s2 = fila('🐷 Ahorro mensual', -c.apartaMens, !c.metaMes && ahorroPausado(ym) ? 'Este mes no se aparta · empieza en ' + mesAnio(proxAhorro(ym)) : 'Fijo cada mes' + (c.aMens ? ' · ya ahorraste ' + cop(c.aMens) : ' · aún no lo has registrado'));
+  let s2 = sinAhorroAun(ym) && !c.aMens ? '' : fila('🐷 Ahorro mensual', -c.apartaMens, !c.metaMes && ahorroPausado(ym) ? 'Este mes no se aparta · empieza en ' + mesAnio(proxAhorro(ym)) : 'Fijo cada mes' + (c.aMens ? ' · ya ahorraste ' + cop(c.aMens) : ' · aún no lo has registrado'));
   agrupa(gas.filter(m => m.categoria === 'Ahorro' && m.asociado && norm(m.asociado) !== norm(META_MENS)), m => m.asociado).forEach(([k, v]) => s2 += fila('🎯 Aporte a ' + esc(k), -v.t, 'Ya lo pasaste a la meta'));
   c.metasMes.forEach(x => s2 += fila('🎯 Falta para ' + esc(x.m.nombre), -x.falta, 'Vence ' + fmtFecha(x.m.limite) + ' · se descuenta desde ya'));
   // 3. Lo que ya gastaste
