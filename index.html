@@ -599,7 +599,6 @@ body.tema-oscuro{background:var(--fondo0)}
 .tema-oscuro select option{background:#10141b;color:#fff}
 /* botones: azul para acciones, dorado solo para registrar y el asistente */
 .tema-oscuro .btn:not(.sec){background:var(--acento) !important;color:#fff !important;box-shadow:0 10px 22px -12px rgba(59,130,246,.9) !important;border:0}
-.tema-oscuro .btn:not(.sec):hover{background:#2f74e6 !important}
 .tema-oscuro .btn.sec{background:var(--s2) !important;border:1px solid var(--borde) !important;color:#fff !important;box-shadow:none !important}
 .tema-oscuro .chip,.tema-oscuro .qr button,.tema-oscuro .seg button{background:var(--s2) !important;border:1px solid var(--borde) !important;color:var(--suave) !important;box-shadow:none !important}
 .tema-oscuro .chip.on,.tema-oscuro .seg button.on{background:var(--acento) !important;border-color:var(--acento) !important;color:#fff !important}
@@ -1056,6 +1055,11 @@ body.tema-oscuro,html{background:#141412}
 @media(max-width:900px){.kc2{display:block}.kc2 .spark{position:absolute;right:10px;top:12px;width:54px;height:22px}.kc2-l{display:block;font-size:10px;letter-spacing:.8px;padding-right:58px;min-height:26px}.kc2-v{display:block;margin:4px 0}
  .hall li{grid-template-columns:26px 1fr 12px}.hall .h-v{grid-column:2;grid-row:2;padding:0}.hall .h-f{grid-column:3;grid-row:1}}
 @media(max-width:900px){.e3f{padding:8px 11px;gap:1px}.e3f-r{font-size:11.5px}.e3f-h b{font-size:12.5px}.e3svg{margin:-6% 0 -4%}}
+.guardado{display:grid;gap:3px;justify-items:start;padding:11px 14px;margin:0 0 14px;border-radius:12px;background:rgba(31,191,119,.12);border:1px solid rgba(31,191,119,.45);font-size:13px}
+.guardado b{font-size:14px;color:#4ade80}.guardado .lnk{margin-top:4px}
+input[type=date]{-webkit-appearance:none;appearance:none;min-width:0;max-width:100%;display:block;text-align:left}
+input[type=date]::-webkit-date-and-time-value{text-align:left;margin:0}
+.row2>div{min-width:0}
 </style>
 </head>
 <body>
@@ -1303,7 +1307,7 @@ function aplicarTema() {
 }
 
 /* ================= ESTADO ================= */
-let PIN = '', D = null, YM = null, TAB = 'inicio', FILTRO = null, TIPO_REG = 'gasto', PRE = {};
+let PIN = '', D = null, YM = null, TAB = 'inicio', FILTRO = null, TIPO_REG = 'gasto', PRE = {}, GUARDADO = null;
 const charts = {};
 
 /* ================= UTILIDADES ================= */
@@ -1802,6 +1806,8 @@ function go(tab) {
   if (tab === 'asistente') return abrirChat();
   if (!VIEWS[tab]) tab = 'inicio';
   if (CHAT_ABIERTO) cerrarChat();
+  GUARDADO = null;
+  if (tab !== 'registrar') PRE = {};
   TAB = tab; render(); window.scrollTo(0, 0);
 }
 function setView(html) { Object.keys(charts).forEach(k => { charts[k].destroy(); delete charts[k]; }); $('#view').innerHTML = html; }
@@ -2610,7 +2616,7 @@ function viewRegistrar() {
   }
   if (TIPO_REG === 'prestamo') asocHtml = `<div><label>¿A quién le prestas?</label><input id="f_asoc" list="dl_personas" value="${esc(PRE.asociado || '')}" placeholder="Nombre de la persona"><datalist id="dl_personas">${D.porCobrar.map(p => `<option value="${esc(p.nombre)}">`).join('')}</datalist></div>`;
   if (TIPO_REG === 'cobro') asocHtml = `<div><label>¿Quién te pagó?</label><select id="f_asoc">${porCobrar().filter(p => p.e.pendiente > 0).map(p => `<option value="${esc(p.nombre)}" ${PRE.asociado === p.nombre ? 'selected' : ''}>${esc(p.nombre)} · debe ${cop(p.e.pendiente)}</option>`).join('') || '<option value="">Nadie te debe: primero registra el préstamo con Prestar</option>'}</select></div>`;
-  if (TIPO_REG === 'ingreso') catHtml = `<div><label>Categoría</label><select id="f_cat">${ingCatsReg().map(c => `<option>${esc(c.nombre)}</option>`).join('')}</select></div>`;
+  if (TIPO_REG === 'ingreso') catHtml = `<div><label>Categoría</label><select id="f_cat">${ingCatsReg().map(c => `<option ${PRE.categoria === c.nombre ? 'selected' : ''}>${esc(c.nombre)}</option>`).join('')}</select></div>`;
   if (TIPO_REG === 'aporte') {
     const otras = D.metas.filter(m => norm(m.nombre) !== norm(META_MENS));
     asocHtml = `<div><label>Meta</label><select id="f_asoc"><option value="${META_MENS}" ${!PRE.asociado || norm(PRE.asociado) === norm(META_MENS) ? 'selected' : ''}>🐷 ${META_MENS} (tu ahorro de cada mes)</option>${otras.map(m => `<option value="${esc(m.nombre)}" ${PRE.asociado === m.nombre ? 'selected' : ''}>🎯 ${esc(m.nombre)}</option>`).join('')}</select></div>`;
@@ -2630,8 +2636,9 @@ function viewRegistrar() {
     <div class="card" style="max-width:720px"><h2><span class="emo">➕</span>¿Qué quieres registrar?</h2>
       <div class="seg">${tipos.map(([k, i, t]) => `<button data-tipo="${k}" class="${TIPO_REG === k ? 'on' : ''}"><span class="si">${i}</span>${t}</button>`).join('')}</div>
       <p class="muted" style="margin:4px 0 14px">${ayuda}</p>
+      ${GUARDADO ? `<div class="guardado" role="status"><b>✅ Guardado: ${esc(GUARDADO.t)} · ${cop(GUARDADO.monto)}</b><span>${fmtFecha(GUARDADO.fecha)} · ${esc(GUARDADO.nota)}</span>${GUARDADO.aviso ? `<span>${esc(GUARDADO.aviso)}</span>` : ''}<button class="lnk" data-tab="movs">Ver movimientos ›</button></div>` : ''}
       <div class="row2">
-        <div><label>Fecha</label><input id="f_fecha" type="date" value="${PRE.fecha || hoyIso()}"></div>
+        <div><label>Fecha</label><input id="f_fecha" type="date" data-hoy="${hoyIso()}" value="${PRE.fecha || hoyIso()}"></div>
         <div><label>Monto (COP)</label><input id="f_monto" type="text" inputmode="numeric" class="money" value="${PRE.monto ? fmtMoney(PRE.monto) : ''}"></div>
       </div>
       <label>Concepto</label><input id="f_concepto" type="text" value="${esc(PRE.concepto || '')}" placeholder="Ej: mercado, arriendo, transferencia">
@@ -3771,6 +3778,11 @@ function dibujarConstelacion() {
   P.forEach((p, i) => { x.beginPath(); x.fillStyle = i === 5 || i === 6 ? '#F6D06B' : 'rgba(246,208,107,.75)'; x.shadowColor = '#E3A822'; x.shadowBlur = i === 5 ? 10 : 4; x.arc(p[0], p[1], i === 5 ? 2.6 : 1.8, 0, 7); x.fill(); });
 }
 window.addEventListener('load', dibujarConstelacion);
+/* Si la app quedó abierta en Registrar de un día para otro, la fecha de "hoy" se pone al día */
+document.addEventListener('visibilitychange', () => {
+  const f = document.getElementById('f_fecha');
+  if (document.visibilityState === 'visible' && f && f.value === f.dataset.hoy && f.dataset.hoy !== hoyIso()) f.value = f.dataset.hoy = hoyIso();
+});
 function closeModal() { $('#modal').classList.add('hidden'); }
 function normalizarD() { if (!D) return; D.porCobrar = D.porCobrar || [];
   if (!D._bol) { D.bolsillo = D.gastos.filter(g => g.bolsillo); D.gastos = D.gastos.filter(g => !g.bolsillo); D._bol = true; } D.categorias.forEach(c => { c.pago = c.pago === undefined || c.pago === null ? '' : String(c.pago); }); }
@@ -3827,7 +3839,7 @@ document.addEventListener('click', async e => {
   const chip = t.closest('[data-chip]');
   if (chip) { FILTRO = chip.dataset.chip || null; render(); return; }
   const tipo = t.closest('[data-tipo]');
-  if (tipo) { TIPO_REG = tipo.dataset.tipo; render(); return; }
+  if (tipo) { TIPO_REG = tipo.dataset.tipo; GUARDADO = null; if ($('#f_fecha')) PRE.fecha = $('#f_fecha').value; render(); return; }
   const aj = t.closest('[data-ajuste]');
   if (aj) { const v = Number(aj.dataset.ajuste); TIPO_REG = 'ajuste'; PRE = { monto: Math.abs(v), signo: v < 0 ? -1 : 1, fecha: hoyIso(), concepto: 'Ajuste de cuadre' }; go('registrar'); return; }
 
@@ -3921,15 +3933,19 @@ document.addEventListener('click', async e => {
       t.disabled = true;
       if (TIPO_REG === 'aporte' && norm(obj.asociado) === norm(META_MENS) && !D.metas.some(m => norm(m.nombre) === norm(META_MENS))) await crearMetaMensual(obj.fecha);
       await rpc('apiAddMovement', PIN, obj);
-      PRE = {}; YM = obj.fecha.slice(0, 7);
+      YM = obj.fecha.slice(0, 7);
       if (TODO_NUEVO) { D = TODO_NUEVO; TODO_NUEVO = null; } else D = await rpc('apiGetAll', PIN);
       normalizarD();
-      if (obj.bolsillo) { toast('Guardado ✔ · quedan ' + cop(bolsilloDe(obj.bolsillo).queda) + ' en ' + obj.bolsillo); go('metas'); }
-      else {
-        const tc = TIPO_REG === 'gasto' ? cierreDe(obj.fecha.slice(0, 7), obj.categoria) : undefined;
-        toast(tc !== undefined ? '⚠️ Guardado, pero ' + obj.categoria + (tc === 0 ? ' estaba cerrada' : ' estaba ajustada') + ' este mes: revisa en Límites y fijos' : 'Guardado ✔');
-        go('inicio');
-      }
+      const tc = TIPO_REG === 'gasto' && !obj.bolsillo ? cierreDe(YM, obj.categoria) : undefined;
+      GUARDADO = { t: obj.concepto || obj.asociado || obj.categoria, monto: Math.abs(obj.monto), fecha: obj.fecha,
+        nota: obj.bolsillo ? 'Quedan ' + cop(bolsilloDe(obj.bolsillo).queda) + ' en el bolsillo ' + obj.bolsillo : 'Para gastar: ' + cop(calc(YM).disponible),
+        aviso: tc !== undefined ? '⚠️ ' + obj.categoria + (tc === 0 ? ' estaba cerrada' : ' estaba ajustada') + ' este mes: revisa en Límites y fijos' : '' };
+      // Se queda en Registrar, listo para el siguiente: conserva tipo, fecha, categoría y bolsillo
+      if (TAB === 'registrar') {
+        PRE = { fecha: obj.fecha, categoria: obj.categoria, bolsillo: obj.bolsillo, asociado: obj.asociado };
+        render(); PRE = {};
+        const g = $('.guardado'); if (g) window.scrollTo(0, Math.max(0, g.getBoundingClientRect().top + window.scrollY - (($('header.top') || {}).offsetHeight || 60) - 12));
+      } else { render(); toast('Guardado ✔'); }
     } catch (err) { toast(err.message); t.disabled = false; }
     return;
   }
