@@ -928,6 +928,7 @@ header.top .mesnav{margin-left:auto}
 .mm-it{padding:12px 0;border-top:1px solid rgba(255,255,255,.06)}.mm-it:first-of-type{border-top:0}
 .mm-h{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}.mm-h b{font-size:15px}.mm-h small{display:block;opacity:.65;font-size:12px;font-weight:400}
 .mm-bar i{background:linear-gradient(90deg,#2563eb,#60a5fa)}
+.ah-est.pau{background:rgba(148,163,184,.16);color:#cfd6de}.ah-bt{display:flex;flex-wrap:wrap;gap:8px}@media(max-width:600px){.ah-bt{width:100%}}
 .ah-card .ch{flex-wrap:wrap;gap:8px}
 .ah-est{font-size:12.5px;font-weight:800;padding:4px 10px;border-radius:99px}
 .ah-est.ok{background:rgba(34,197,94,.14);color:#4ade80}.ah-est.mal{background:rgba(239,68,68,.14);color:#f87171}.ah-est.med{background:rgba(245,196,81,.14);color:#f5c451}
@@ -1067,6 +1068,13 @@ body.tema-oscuro,html{background:#0f1418}
 .tl-r{margin:10px 0 0;padding:9px 12px;border-radius:12px;font-size:12.5px;line-height:1.4;background:rgba(31,191,119,.1);border:1px solid rgba(31,191,119,.35);color:#d7f5e5}
 .tl-r.no{background:rgba(239,77,94,.1);border-color:rgba(239,77,94,.4);color:#ffd5da}
 .gmv-v{margin:0;font-size:28px;font-weight:900;color:#F6D06B;letter-spacing:-.5px}.gmv-s{margin:2px 0 6px;font-size:12.5px;color:#A8B3BF;line-height:1.4}
+.tl li.vacio,.ap li.vacio{display:block;font-size:13.5px;line-height:1.5}
+.ap{list-style:none;margin:6px 0 0;padding:0}.ap li{display:grid;grid-template-columns:26px 1fr auto;gap:10px;align-items:center;padding:9px 0;border-top:1px solid rgba(148,163,184,.14)}.ap li:first-child{border-top:0}.ap .pp-n{min-width:0}
+.ap-n{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#E3A822;color:#1D1D1B;font-weight:900;font-size:13px}
+.ap-v{display:flex;flex-direction:column;align-items:flex-end;gap:4px}.ap-v b{color:#fff;white-space:nowrap}
+.ap-b{font:inherit;font-size:11.5px;font-weight:700;color:#cfd6de;background:rgba(255,255,255,.05);border:1px solid rgba(148,163,184,.35);border-radius:99px;padding:4px 10px;cursor:pointer;white-space:nowrap}
+.ap-sug{font:inherit;font-size:13px;font-weight:800;color:#F6D06B;background:none;border:1px dashed rgba(227,168,34,.6);border-radius:12px;padding:10px;width:100%;cursor:pointer;margin:6px 0}
+.ap-e{margin:8px 0 0;font-size:12.5px;color:#A8B3BF;line-height:1.9}
 .gmv-c{margin-top:8px;border-top:1px solid rgba(148,163,184,.2);padding-top:8px;font-size:12.5px;color:#A8B3BF}
 .gmv-c div{display:flex;justify-content:space-between;gap:10px;padding:3px 0}.gmv-c b{color:#fff;white-space:nowrap}.gmv-c .neg{color:#ff7b8a}
 .gmv-c .t{margin-top:4px;padding-top:7px;border-top:1px dashed rgba(227,168,34,.3);font-size:13.5px;font-weight:800;color:#fff}.gmv-c .t b{font-size:15px}.gmv-c .t .pos{color:#4ade80}
@@ -1501,6 +1509,16 @@ const esFijo = c => c && c.tipo === 'gasto' && (c.limite || 0) > 0 && !!c.pago;
 /* Cierre del mes de una categoría: tope total del mes (0 = cerrada). undefined = sin cierre */
 const cierreDe = (ym, cat) => { const o = (D.config.cierres || {})[ym]; return o && Object.prototype.hasOwnProperty.call(o, cat) ? Number(o[cat]) : undefined; };
 const textoPago = p => p === 'mes' ? 'Durante el mes' : p ? 'Día ' + p : 'No es fijo';
+/* Ahorro mensual de cada mes: lo normal es la meta de Ajustes; un mes "sin ahorro" se guarda en 0 junto a los cierres */
+const K_AHORRO = 'Ahorro mensual';
+const ahorroPausado = ym => cierreDe(ym, K_AHORRO) !== undefined;
+const metaAhorroDe = ym => ahorroPausado(ym) ? cierreDe(ym, K_AHORRO) : (D.config.metaAhorro || 0);
+const mesNom = ym => mesTexto(ym).split(' ')[0].toLowerCase();
+const mesAnio = ym => mesNom(ym) + ' de ' + ym.slice(0, 4);
+const proxAhorro = ym => { let m = addMonths(ym, 1); for (let i = 0; i < 24 && ahorroPausado(m); i++) m = addMonths(m, 1); return m; };
+const DIA_QUINCENA1 = 10;
+const P_ESPERA = 'Espera: ', P_APARTA = 'Apartar: ';
+const enEspera = (ym, cat) => !!cierreDe(ym, P_ESPERA + cat);
 function fijosMes(ym) {
   const hoyYm = ymNow(), pasado = ym < hoyYm, futuro = ym > hoyYm;
   const hoy = new Date().getDate(), dias = diasDelMes(ym);
@@ -1513,7 +1531,8 @@ function fijosMes(ym) {
     const falta = cerrado ? Math.min(faltaOrig, Math.max(0, tope - usado)) : faltaOrig;
     const base = { nombre: cat.nombre, categoria: cat.nombre, presupuesto, usado, falta, cerrado, tope, liberado: faltaOrig - falta };
     if (cat.pago !== 'mes') {
-      const dia = Math.min(Number(cat.pago), dias);
+      let dia = Math.min(Number(cat.pago), dias);
+      if (dia < DIA_QUINCENA1 && enEspera(ym, cat.nombre)) dia = DIA_QUINCENA1;   // ese mes decidiste pagarlo cuando entre la quincena
       let estado;
       if (cerrado && usado < presupuesto && falta <= 0) estado = tope === 0 ? 'Cerrado' : 'Ajustado';
       else if (falta <= 0) estado = 'Pagado';
@@ -1573,7 +1592,7 @@ function metasQueVencen(ym) {
 function calc(ym) {
   const inicio = ym + '-01', fin = ym + '-31';
   const a = aggArr(enMes(D.ingresos, ym), enMes(D.gastos, ym));
-  const meta = D.config.metaAhorro || 0;
+  const meta = metaAhorroDe(ym);
   const esperado = D.config.ingresoEsperado || 0;
   const ingReal = a.totIng - a.ajIng;
   const ajusteMes = a.ajIng - a.ajGas;
@@ -1617,21 +1636,40 @@ function porEntrarMes(c) {
 }
 const dineroHoy = c => saldoRealCargado() && c.ym === ymNow() ? (D.config.saldoCuenta || 0) + (D.config.efectivo || 0) : c.saldo;
 /* Fijos y cuotas del mes que viene que se pagan ANTES de la primera quincena: hay que guardarlos desde este mes. */
-const DIA_QUINCENA1 = 10;
 function guardarMesQueViene() {
-  const ym = addMonths(YM, 1), lista = pendientesPago(ym).filter(x => x.falta > 0 && x.dia < DIA_QUINCENA1);
-  return { ym, lista, total: sumN(lista.map(x => x.falta)) };
+  /* Orden: primero el arriendo, luego lo que tú agregas (comida...) y al final los demás pagos por fecha */
+  const ym = addMonths(YM, 1), todos = pendientesPago(ym).filter(x => x.falta > 0), esArr = x => /vivienda|arriendo/.test(norm(x.nombre));
+  const pagos = todos.filter(x => x.dia < DIA_QUINCENA1).map(x => ({ n: x.esDeuda ? x.deuda : x.nombre, ic: x.esDeuda ? '💳' : icono(x.categoria), v: x.falta, sub: 'Se paga el ' + x.dia + ' de ' + mesNom(ym), espera: !x.esDeuda, arr: esArr(x) }));
+  const mios = Object.entries((D.config.cierres || {})[ym] || {}).filter(x => x[0].startsWith(P_APARTA) && x[1] > 0).map(([k, v]) => { const n = k.slice(P_APARTA.length); return { n, ic: norm(n) === 'comida' ? '🍽️' : icono(n), v: Number(v), sub: 'Lo apartas tú', mio: true }; });
+  const lista = pagos.filter(x => x.arr).concat(mios, pagos.filter(x => !x.arr));
+  const esperan = todos.filter(x => !x.esDeuda && enEspera(ym, x.nombre)).map(x => ({ n: x.nombre, ic: icono(x.categoria), v: x.falta }));
+  return { ym, lista, esperan, total: sumN(lista.map(x => x.v)) };
 }
 function guardarHtml(c) {
   if (YM !== ymNow()) return '';
-  const g = guardarMesQueViene(), mes = mesTexto(g.ym).split(' ')[0].toLowerCase();
-  if (!g.lista.length) return '';
-  const pe = porEntrarMes(c), base = c.disponible + pe, libre = base - g.total;
-  return `<div class="card glow gmv"><div class="ch"><h2>Guardar para ${mes}</h2><button class="lnk" data-tab="porpagar">Ver ›</button></div>
-    <p class="gmv-v">${cop(g.total)}</p><p class="gmv-s">Se paga antes de tu primera quincena de ${mes} (día ${DIA_QUINCENA1}), así que sale de la plata de este mes.</p>
-    <ul class="tl">${g.lista.map(x => `<li><span class="tl-d"><b>${x.dia}</b><small>${mes.slice(0, 3)}</small></span><span class="tl-dot"></span><span class="pp-n">${x.esDeuda ? '💳 ' + esc(x.deuda) : icono(x.categoria) + ' ' + esc(x.nombre)}</span><b>${cop(x.falta)}</b></li>`).join('')}</ul>
-    <div class="gmv-c"><div><span>${pe > 0 ? 'Para gastar cuando entren ' + cop(pe) : 'Para gastar hoy'}</span><b class="${base < 0 ? 'neg' : ''}">${cop(base)}</b></div><div><span>Guardar para ${mes}</span><b>−${cop(g.total)}</b></div>
-    <div class="t"><span>${libre < 0 ? 'Te faltaría' : 'Te queda de verdad'}</span><b class="${libre < 0 ? 'neg' : 'pos'}">${cop(Math.abs(libre))}</b></div></div></div>`;
+  const g = guardarMesQueViene(), mes = mesNom(g.ym), pe = porEntrarMes(c), base = c.disponible + pe, libre = base - g.total;
+  return `<div class="card glow gmv"><div class="ch"><h2>${pe > 0 ? 'Cuando te paguen, aparta' : 'Aparta para ' + mes}</h2><button class="lnk" data-apartar="">＋ Agregar</button></div>
+    <p class="gmv-v">${cop(g.total)}</p><p class="gmv-s">Para ${mes}, antes de tu primera quincena (día ${DIA_QUINCENA1}). En este orden:</p>
+    <ol class="ap">${g.lista.map((x, i) => `<li><span class="ap-n">${i + 1}</span><span class="pp-n">${x.ic} ${esc(x.n)}<small>${x.sub}</small></span><span class="ap-v"><b>${cop(x.v)}</b>${x.mio ? `<button class="ap-b" data-apartar="${esc(x.n)}">Cambiar</button>` : x.espera && !x.arr ? `<button class="ap-b" data-esperar="${esc(x.n)}" data-si="1">Puede esperar</button>` : ''}</span></li>`).join('') || '<li class="vacio">Nada por apartar.</li>'}</ol>
+    ${!g.lista.some(x => x.mio && norm(x.n) === 'comida') ? '<button class="ap-sug" data-apartar="Comida">＋ Apartar comida</button>' : ''}
+    ${g.esperan.map(x => `<p class="ap-e">⏳ ${x.ic} ${esc(x.n)} ${cop(x.v)} puede esperar a la quincena del ${DIA_QUINCENA1}. <button class="ap-b" data-esperar="${esc(x.n)}" data-si="0">Apartar</button></p>`).join('')}
+    <div class="gmv-c"><div><span>${pe > 0 ? 'Para gastar cuando entren ' + cop(pe) : 'Para gastar hoy'}</span><b class="${base < 0 ? 'neg' : ''}">${cop(base)}</b></div><div><span>Lo que apartas</span><b>−${cop(g.total)}</b></div>
+    <div class="t"><span>${libre < 0 ? 'Te faltaría' : 'Te queda libre'}</span><b class="${libre < 0 ? 'neg' : 'pos'}">${cop(Math.abs(libre))}</b></div></div></div>`;
+}
+async function guardarReserva(cambios, msg, btn) {
+  const ym = addMonths(YM, 1), todos = JSON.parse(JSON.stringify(D.config.cierres || {})), m = todos[ym] = todos[ym] || {};
+  Object.entries(cambios).forEach(([k, v]) => { if (v === null) delete m[k]; else m[k] = v; });
+  if (!Object.keys(m).length) delete todos[ym];
+  try { if (btn) btn.disabled = true; await rpc('apiSaveConfig', PIN, { cierres: todos }); D.config.cierres = todos; closeModal(); await refrescar(msg + ' ✔'); }
+  catch (err) { if (btn) btn.disabled = false; toast(err.message); }
+}
+function abrirApartar(nombre) {
+  const ym = addMonths(YM, 1), v = cierreDe(ym, P_APARTA + nombre) || 0;
+  openModal(`<h2 style="margin:0 0 6px;font-size:17px">${v ? 'Cambiar' : 'Apartar plata para ' + mesNom(ym)}</h2><p class="muted" style="margin:0 0 12px">Es solo para saber cuánto te queda libre. No se registra como gasto: el gasto lo registras cuando lo hagas.</p>
+    <label>¿Para qué?</label><input id="ap_n" type="text" maxlength="30" value="${esc(nombre)}" placeholder="Ej: Comida" ${v ? 'readonly' : ''}>
+    <label>¿Cuánto? (COP)</label><input id="ap_v" type="text" inputmode="numeric" class="money" value="${v ? fmtMoney(v) : ''}" placeholder="0">
+    <button class="btn full" data-okapartar style="margin-top:14px">Guardar</button>
+    ${v ? `<button class="btn sec full" data-quitarapartar="${esc(nombre)}" style="margin-top:8px">Quitar</button>` : ''}<button class="btn sec full" data-cancel style="margin-top:8px">Cancelar</button>`);
 }
 
 function estadoGasto(c) {
@@ -1724,7 +1762,7 @@ function asesor(c) {
   const dif = real - c.saldo;
 
   // 1. Estado frente a lo que puedes gastar (ya descontados los fijos pendientes)
-  const fj = c.fijos;
+  const fj = { ...c.fijos, lista: c.fijos.lista.slice().sort((a, b) => (a.conFecha ? a.dia : 99) - (b.conFecha ? b.dia : 99)) };   // siempre por fecha de pago
   if (c.disponible < 0 && c.libreAntesFijos >= 0) {
     const porEntrar = porEntrarMes(c);
     items.push({ n: 'crit', i: '🚨', t: 'No te alcanza para tus gastos fijos', x: 'Te faltan ' + cop(-c.disponible) + ' para cubrir los fijos que tienes pendientes (' + cop(c.fijosPend) + ').' +
@@ -1780,13 +1818,13 @@ function asesor(c) {
 
   // Ahorro real (aportes) y sobrante: va primero entre las alertas de su nivel
   const mesN = mesTexto(c.ym).split(' ')[0].toLowerCase();
-  if (c.ahorroMes <= 0) {
-    items.push({ n: esActual ? 'warn' : 'crit', i: '🐷', t: esActual ? 'No has aportado nada a tu ahorro este mes' : 'En ' + mesN + ' no aportaste nada a tu ahorro',
-      x: 'No hay aportes registrados a tus metas' + (c.meta ? ' y tu meta mínima es ' + cop(c.meta) : '') + '.' + (c.sobrante > 0 ? ' Te sobraron ' + cop(c.sobrante) + ', pero eso pasa como saldo anterior; no cuenta como ahorro hasta que lo aportes a una meta.' : '') });
-  } else if (c.ahorroMes >= c.meta) {
-    items.push({ n: 'good', i: '🐷', t: 'Meta de ahorro cumplida', x: 'Aportaste ' + cop(c.ahorroMes) + ' a tus metas, por encima de tu mínimo de ' + cop(c.meta) + '.' });
-  } else {
-    items.push({ n: 'warn', i: '🐷', t: 'Te falta para tu meta de ahorro', x: 'Llevas ' + cop(c.ahorroMes) + ' en aportes; faltan ' + cop(c.meta - c.ahorroMes) + ' para llegar a ' + cop(c.meta) + '.' });
+  if (c.meta > 0 && c.aMens <= 0) {
+    items.push({ n: esActual ? 'warn' : 'crit', i: '🐷', t: esActual ? 'No has guardado el ahorro de este mes' : 'En ' + mesN + ' no guardaste tu ahorro',
+      x: 'Tu ahorro mensual es ' + cop(c.meta) + ' y aún no registras nada' + (c.aOtras > 0 ? ' (lo que pasaste a otras metas, ' + cop(c.aOtras) + ', va aparte)' : '') + '.' + (esActual ? ' Si este mes no vas a ahorrar, tócalo y elige "No ahorrar este mes".' : '') });
+  } else if (c.aMens > 0 && c.aMens >= c.meta) {
+    items.push({ n: 'good', i: '🐷', t: 'Ahorro del mes cumplido', x: 'Guardaste ' + cop(c.aMens) + (c.meta ? ' de tu ahorro mensual de ' + cop(c.meta) : '') + '.' });
+  } else if (c.meta > 0) {
+    items.push({ n: 'warn', i: '🐷', t: 'Te falta para tu ahorro del mes', x: 'Llevas ' + cop(c.aMens) + '; faltan ' + cop(c.meta - c.aMens) + ' para llegar a ' + cop(c.meta) + '.' });
   }
   if (c.sobrante < 0 && c.ingReal > 0) {
     items.push({ n: 'warn', i: '📉', t: 'Gastaste más de lo que te entró', x: 'Tus gastos superaron tus ingresos del mes en ' + cop(-c.sobrante) + '. La diferencia salió de tu saldo anterior.' });
@@ -1863,7 +1901,7 @@ function asesor(c) {
 function partesSalud(c) {
   const conLim = gastosOp().filter(x => x.limite > 0);
   const okCat = conLim.filter(x => (c.porCat[x.nombre] || 0) <= x.limite).length;
-  const pTasa = c.meta > 0 ? Math.min(1, c.ahorroMes / c.meta) : 1;
+  const pTasa = c.meta > 0 ? Math.min(1, c.aMens / c.meta) : 1;
   const pLim = conLim.length ? okCat / conLim.length : 1;
   const pDisp = c.disponible < 0 ? 0 : (c.gastoMax > 0 && c.disponible < 0.2 * c.gastoMax ? 0.5 : 1);
   const real = (D.config.saldoCuenta || 0) + (D.config.efectivo || 0);
@@ -1871,7 +1909,7 @@ function partesSalud(c) {
   return { pTasa, pLim, pDisp, pCuadre, okCat, totCat: conLim.length };
 }
 const SALUD_PARTES = [
-  ['pTasa', 35, 'Ahorro', c => c.meta > 0 ? 'Aportes del mes ' + cop(c.ahorroMes) + ' frente a tu meta de ' + cop(c.meta) + '.' : 'No tienes meta de ahorro.'],
+  ['pTasa', 35, 'Ahorro', c => c.meta > 0 ? 'Guardaste ' + cop(c.aMens) + ' de tu ahorro mensual de ' + cop(c.meta) + '.' : ahorroPausado(c.ym) ? 'Este mes decidiste no ahorrar.' : 'No tienes meta de ahorro.'],
   ['pLim', 25, 'Límites', (c, p) => p.totCat ? p.okCat + ' de ' + p.totCat + ' categorías con límite van dentro.' : 'No tienes límites definidos.'],
   ['pDisp', 25, 'Disponible', c => c.disponible < 0 ? 'Gastaste más de lo disponible (0 puntos).' : c.gastoMax > 0 && c.disponible < 0.2 * c.gastoMax ? 'Te queda menos del 20% libre (mitad de puntos).' : 'Vas dentro de lo disponible.'],
   ['pCuadre', 15, 'Cuadre', () => saldoRealCargado() ? 'Compara tu saldo real con el de la app.' : 'Aún no registras tu saldo real (puntaje parcial).']
@@ -2093,7 +2131,7 @@ function viewInicio() {
     </div>
     <div class="grid g-hoy ${guardar ? '' : 'dos'}">
       <div class="card glow"><div class="ch"><h2>${pend.some(x => x.vencido) ? 'Por pagar ya' : 'Próximos pagos'}</h2><button class="lnk" data-tab="porpagar">Ver todo ›</button></div>
-        <ul class="tl">${pend.slice(0, 5).map(x => `<li class="${x.vencido ? 'venc' : ''}"><span class="tl-d"><b>${x.dia}</b><small>${mesTexto(YM).slice(0, 3)}</small></span><span class="tl-dot"></span><span class="pp-n">${x.esDeuda ? '💳 ' + esc(x.deuda) : icono(x.categoria) + ' ' + esc(x.nombre)}<small>${x.vencido ? 'Vencido' : x.enDias === 0 ? 'Hoy' : x.enDias !== null && x.enDias > 0 ? 'En ' + x.enDias + (x.enDias === 1 ? ' día' : ' días') : esc(x.estado)}</small></span><span class="tl-p"><b>${cop(x.falta)}</b>${YM === ymNow() ? `<button class="zp-reg" data-pagarfijo="${esc(x.nombre)}">Pagar</button>` : ''}</span></li>`).join('') || '<li class="vacio">Todo al día ✅</li>'}</ul>${pend.length && YM === ymNow() ? `<p class="tl-r ${caja >= totPend ? 'ok' : 'no'}">${caja >= totPend ? '✅ Tienes ' + cop(caja) + ': te alcanza para todo (' + cop(totPend) + ')' : '⚠️ Tienes ' + cop(caja) + ' y debes pagar ' + cop(totPend)}</p>` : ''}</div>
+        <ul class="tl">${pend.slice(0, 5).map(x => `<li class="${x.vencido ? 'venc' : ''}"><span class="tl-d"><b>${x.dia}</b><small>${mesTexto(YM).slice(0, 3)}</small></span><span class="tl-dot"></span><span class="pp-n">${x.esDeuda ? '💳 ' + esc(x.deuda) : icono(x.categoria) + ' ' + esc(x.nombre)}<small>${x.vencido ? 'Vencido' : x.enDias === 0 ? 'Hoy' : x.enDias !== null && x.enDias > 0 ? 'En ' + x.enDias + (x.enDias === 1 ? ' día' : ' días') : esc(x.estado)}</small></span><span class="tl-p"><b>${cop(x.falta)}</b>${YM === ymNow() ? `<button class="zp-reg" data-pagarfijo="${esc(x.nombre)}">Pagar</button>` : ''}</span></li>`).join('') || `<li class="vacio">✅ Todo al día: no te queda ningún pago con fecha en ${mesNom(YM)}.</li>`}</ul>${pend.length && YM === ymNow() ? `<p class="tl-r ${caja >= totPend ? 'ok' : 'no'}">${caja >= totPend ? '✅ Tienes ' + cop(caja) + ': te alcanza para todo (' + cop(totPend) + ')' : '⚠️ Tienes ' + cop(caja) + ' y debes pagar ' + cop(totPend)}</p>` : ''}</div>
       ${guardar}
       <div class="card glow hallcard"><div class="ch"><h2>Qué revisar hoy</h2><button class="lnk" data-tab="asesor">Ver todo ›</button></div>
         ${hallHtml(HALL.filter(a => a.n !== 'good' && !(a.d && a.d.k === 'fijo')), 0, 3)}</div>
@@ -2102,7 +2140,7 @@ function viewInicio() {
       ${kcard('cuadre', 'Dinero hoy', cop(cargado ? real : c.saldo), sk.map(x => x.saldo), '#E3A822', cargado ? 'Banco + efectivo' : 'Según la app', pillVar(cargado ? real : c.saldo, sk[4].saldo, false), (cargado ? real : c.saldo) < 0)}
       ${kcard('resultados', 'Entradas del mes', cop(entTot), sk.map(x => x.ent), '#1fbf77', entOtros.length ? entDet : 'Ingresos del mes', pillVar(entTot, entAnt, false))}
       ${kcard('resultados', 'Salidas del mes', cop(c.gastosMes), sk.map(x => x.sal), '#ef4d5e', pctEntero(c.ingReal ? c.gastosMes / c.ingReal : 0) + ' de tus ingresos', pillVar(c.gastosMes, ca.gastosMes, true))}
-      ${kcard('porpagar', 'Ahorro del mes', cop(c.aMens), sk.map(x => x.aho), '#F6D06B', 'Meta ' + cop(c.metaMes), `<i class="pl ${c.aMens >= c.metaMes ? 'g' : 'r'}">${pctEntero(c.metaMes ? c.aMens / c.metaMes : 0)}</i>`)}
+      ${kcard('porpagar', 'Ahorro del mes', cop(c.aMens), sk.map(x => x.aho), '#F6D06B', !c.metaMes && ahorroPausado(YM) ? 'Este mes no · empieza en ' + mesNom(proxAhorro(YM)) : 'Meta ' + cop(c.metaMes), !c.metaMes ? '' : `<i class="pl ${c.aMens >= c.metaMes ? 'g' : 'r'}">${pctEntero(c.metaMes ? c.aMens / c.metaMes : 0)}</i>`)}
     </div>
     <div class="grid g-r4">
       <div class="card glow"><div class="ch"><h2>Movimientos recientes</h2><button class="lnk" data-tab="movs">Ver todos ›</button></div>
@@ -2164,7 +2202,7 @@ function enriquecer(a, c) {
   if (/^Aún te falta recibir/.test(t)) return { v: porEntrarMes(c), d: { k: 'ingresos' } };
   if (/^Te deben/.test(t) || / días sin abonarte$/.test(t)) return { v: sumN(porCobrar().map(p => p.e.pendiente)), d: { k: 'cobrar' } };
   if (/^Prestaste dinero/.test(t)) return { v: -c.prestado, d: { k: 'prestamos' } };
-  if (/ahorro/i.test(t) && !/^Aún no aportas|^Avance en/.test(t)) return { v: c.ahorroMes < c.meta ? -(c.meta - c.ahorroMes) : c.ahorroMes, d: { k: 'ahorro' } };
+  if (/ahorro/i.test(t) && !/^Aún no aportas|^Avance en/.test(t)) return { v: c.aMens < c.meta ? -(c.meta - c.aMens) : c.aMens, d: { k: 'ahorro' } };
   if (/^Ingresos por registrar/.test(t)) return { v: porEntrarMes(c), d: { k: 'ingresos' } };
   if (/saldo real/i.test(t)) { const real = (D.config.saldoCuenta || 0) + (D.config.efectivo || 0); return { v: saldoRealCargado() ? real - c.saldo : null, d: { k: 'cuadre' } }; }
   if ((m = t.match(/^Prioridad de deudas: (.+)$/))) { const d = D.deudas.find(x => x.nombre === m[1]); return { v: d ? -deudaEstado(d).pendiente : 0, d: { k: 'deuda', nombre: m[1] } }; }
@@ -2223,9 +2261,9 @@ function abrirHallazgo(i) {
     const mv = enMes(D.gastos, YM).filter(g => g.categoria === CAT_PREST);
     cuerpo = `${dmKpis([['Prestaste este mes', cop(sum(mv)), 'neg'], ['Para gastar', cop(c.disponible), c.disponible < 0 ? 'neg' : 'pos']])}<h3 class="dm-h">Préstamos del mes</h3>${movsLista(mv, { ic: false })}`;
   } else if (d.k === 'ahorro') {
-    const mv = enMes(D.gastos, YM).filter(g => g.categoria === 'Ahorro');
-    cuerpo = `${dmKpis([['Meta del mes', cop(c.meta)], ['Aportado', cop(c.ahorroMes), 'pos'], ['Falta', cop(Math.max(0, c.meta - c.ahorroMes)), c.ahorroMes < c.meta ? 'neg' : 'pos']])}
-      <h3 class="dm-h">Aportes del mes</h3>${movsLista(mv, { ic: false })}<div class="dm-acc"><button class="btn" data-ahorrar>🐷 Registrar ahorro</button><button class="btn sec" data-tab="porpagar">Ver ahorro y metas ›</button></div>`;
+    const mv = enMes(D.gastos, YM).filter(g => g.categoria === 'Ahorro' && (!g.asociado || norm(g.asociado) === norm(META_MENS)));
+    cuerpo = `${dmKpis([['Meta del mes', cop(c.meta)], ['Ahorrado', cop(c.aMens), 'pos'], ['Falta', cop(Math.max(0, c.meta - c.aMens)), c.aMens < c.meta ? 'neg' : 'pos']])}
+      <h3 class="dm-h">Aportes del mes</h3>${movsLista(mv, { ic: false })}<div class="dm-acc"><button class="btn" data-ahorrar>🐷 Registrar ahorro</button>${c.meta > 0 && !c.aMens ? '<button class="btn sec" data-pausahorro="1">⏸️ No ahorrar este mes</button>' : '<button class="btn sec" data-tab="porpagar">Ver ahorro y metas ›</button>'}</div>`;
   } else if (d.k === 'ingresos') {
     const mv = enMes(D.ingresos, YM).filter(g => !['Ajustes', CAT_COBRO, CAT_RETIRO].includes(g.categoria));
     cuerpo = `${dmKpis([['Esperado', cop(c.esperado)], ['Registrado', cop(c.ingReal), 'pos'], ['Falta', cop(porEntrarMes(c)), 'neg']])}<h3 class="dm-h">Ingresos registrados</h3>${movsLista(mv, { cat: true })}<div class="dm-acc"><button class="btn" data-go="registrar">＋ Registrar ingreso</button></div>`;
@@ -2341,7 +2379,7 @@ function viewPorPagar() {
   const sig = addMonths(YM, 1), prox = pendientesPago(sig).filter(x => x.falta > 0);
   const totalMes = sumN(lista.map(x => x.presupuesto)), pagado = sumN(lista.map(x => Math.min(x.usado, x.presupuesto))), falta = sumN(pend.map(x => x.falta));
   const fila = (x, ym, conBoton) => `<li class="pp-it ${x.vencido ? 'venc' : ''} ${x.falta <= 0 ? 'ok' : ''}">${fechaChip(ym, x.dia)}
-    <span class="pp-n">${x.esDeuda ? '💳 Cuota · ' + esc(x.deuda) : icono(x.categoria) + ' ' + esc(x.nombre)}<small>${x.esDeuda ? 'Cuota de deuda' : 'Gasto fijo'} · día ${x.dia} de cada mes${x.usado > 0 && x.falta > 0 ? ' · abonado ' + cop(x.usado) : ''}</small></span>
+    <span class="pp-n">${x.esDeuda ? '💳 Cuota · ' + esc(x.deuda) : icono(x.categoria) + ' ' + esc(x.nombre)}<small>${x.esDeuda ? 'Cuota de deuda' : 'Gasto fijo'} · ${!x.esDeuda && enEspera(ym, x.nombre) ? 'este mes espera la quincena' : 'día ' + x.dia + ' de cada mes'}${x.usado > 0 && x.falta > 0 ? ' · abonado ' + cop(x.usado) : ''}</small></span>
     <span class="pp-v"><b>${cop(x.falta > 0 ? x.falta : x.presupuesto)}</b>${x.falta > 0 && x.usado > 0 ? `<small>de ${cop(x.presupuesto)}</small>` : ''}</span>
     <span class="pp-e">${x.falta <= 0 ? badge(x.cerrado && x.usado < x.presupuesto ? (x.tope === 0 ? 'Cerrado' : 'Ajustado') : 'Pagado') : x.vencido ? badge('Vencido') : actual && x.enDias === 0 ? badge('Hoy') : actual && x.enDias > 0 && x.enDias <= 5 ? badge('Próximo') : badge('Pendiente')}</span>
     ${conBoton && x.falta > 0 ? `<button class="zp-reg" data-pagarfijo="${esc(x.nombre)}">Pagar</button>` : '<span></span>'}</li>`;
@@ -2371,14 +2409,19 @@ function viewPorPagar() {
 /* ---------- Ahorro del mes (en Informes › Por pagar) ---------- */
 function ahorroMesHtml() {
   const c = calc(YM), meta = c.metaMes;
+  if (!(meta > 0) && ahorroPausado(YM) && D.config.metaAhorro > 0 && !c.aMens) {
+    const sig = proxAhorro(YM);
+    return `<div class="card ah-card"><div class="ch"><h2>🐷 Ahorro del mes · ${mesTexto(YM)}</h2><span class="ah-est pau">⏸️ Este mes no</span></div>
+      <p class="ah-nota">No se descuenta nada de "Para gastar" en ${mesNom(YM)}. Tu ahorro de <b>${cop(D.config.metaAhorro)}</b> al mes empieza en <b>${mesAnio(sig)}</b>.</p>
+      <div class="dm-acc"><button class="btn sec" data-pausahorro="0">▶️ Sí quiero ahorrar este mes</button><button class="btn sec" data-ahorrar>🐷 Registrar un ahorro</button></div></div>`;
+  }
   if (!(meta > 0)) return '';
   const actual = YM === ymNow(), pasado = YM < ymNow(), hecho = c.aMens, falta = Math.max(0, meta - hecho), p = Math.min(1, hecho / meta);
   const movs = enMes(D.gastos, YM).filter(g => g.categoria === 'Ahorro' && (!g.asociado || norm(g.asociado) === norm(META_MENS))).sort((a, b) => b.fecha.localeCompare(a.fecha));
   const otras = {}; enMes(D.gastos, YM).filter(g => g.categoria === 'Ahorro' && g.asociado && norm(g.asociado) !== norm(META_MENS)).forEach(g => otras[g.asociado] = (otras[g.asociado] || 0) + g.monto);
   const anio = YM.slice(0, 4), ini = (D.config.fechaInicio || anio + '-01-01').slice(0, 7);
-  const mesesAnio = Math.max(1, 12 - Math.max(0, (ini.slice(0, 4) === anio ? Number(ini.slice(5, 7)) - 1 : 0)));
   const enAnio = sum(D.gastos.filter(g => g.fecha.slice(0, 4) === anio && g.categoria === 'Ahorro' && (!g.asociado || norm(g.asociado) === norm(META_MENS))));
-  const metaAnio = meta * mesesAnio;
+  const metaAnio = sumN([...Array(12)].map((_, i) => anio + '-' + String(i + 1).padStart(2, '0')).filter(m => m >= ini).map(metaAhorroDe));
   const estado = hecho >= meta ? ['ok', '✅ Cumpliste el ahorro de este mes'] : pasado ? ['mal', '❌ Este mes no completaste el ahorro'] : hecho === 0 ? ['mal', '⚠️ Aún no has ahorrado este mes'] : ['med', '⏳ Vas en ' + pctEntero(p) + ', te faltan ' + cop(falta)];
   return `<div class="card ah-card"><div class="ch"><h2>🐷 Ahorro del mes · ${mesTexto(YM)}</h2><span class="ah-est ${estado[0]}">${estado[1]}</span></div>
     <p class="muted" style="margin:-4px 0 12px">No es un pago: es la plata que destinas a tu ahorro. Tú escribes cuánto ahorraste y aquí ves el progreso.</p>
@@ -2387,7 +2430,7 @@ function ahorroMesHtml() {
     ${actual ? `<p class="ah-nota">💡 "Para gastar" ya te descuenta completo el <b>${cop(c.apartaMens)}</b> de este ahorro. Es fijo cada mes y va aparte de tus metas (como el paseo).</p>` : ''}
     ${movs.length ? `<ul class="ah-l">${movs.map(g => `<li><span>🐷 ${esc(g.concepto || 'Ahorro')}<small>${fmtFecha(g.fecha)}</small></span><b>${cop(g.monto)}</b></li>`).join('')}</ul>` : ''}
     <div class="ah-pie"><span>En ${anio} llevas <b>${cop(enAnio)}</b> de ${cop(metaAnio)} · ${pctEntero(metaAnio ? enAnio / metaAnio : 0)}</span>
-      ${YM >= ymNow() || hecho < meta ? `<button class="btn" data-ahorrar>🐷 Registrar ahorro</button>` : ''}</div>
+      <span class="ah-bt">${!hecho ? '<button class="btn sec" data-pausahorro="1">⏸️ No ahorrar este mes</button>' : ''}${YM >= ymNow() || hecho < meta ? `<button class="btn" data-ahorrar>🐷 Registrar ahorro</button>` : ''}</span></div>
     <div class="ah-bar fina"><i style="width:${Math.round(Math.min(1, metaAnio ? enAnio / metaAnio : 0) * 100)}%"></i></div></div>`;
 }
 /* ---------- Metas del mes (aparte del ahorro mensual) ---------- */
@@ -2409,7 +2452,7 @@ function metasMesHtml() {
       ${x.falta > 0 && YM >= ymNow() ? `<div style="text-align:right"><button class="btn" data-aportarmeta="${esc(x.m.nombre)}">🎯 Aportar a ${esc(x.m.nombre)}</button></div>` : ''}</div>`;
   };
   return `<div class="card ah-card"><div class="ch"><h2>🎯 Metas del mes · ${mesTexto(YM)}</h2><span class="muted">Aparte del ahorro mensual</span></div>
-    <p class="muted" style="margin:-4px 0 6px">Metas con fecha límite en este mes. No se mezclan con tu ahorro de ${cop(D.config.metaAhorro || 0)}.</p>
+    <p class="muted" style="margin:-4px 0 6px">Metas con fecha límite en este mes. No se mezclan con tu ahorro mensual.</p>
     ${delMes.length ? delMes.map(item).join('') : '<p class="muted">Ninguna meta vence este mes.</p>'}
     ${luego.length ? `<p class="ah-nota" style="margin-top:10px">🗓️ Más adelante (no se descuentan todavía): ${luego.map(x => esc(x.m.nombre) + ' vence ' + fmtFecha(x.m.limite) + ', falta ' + cop(x.falta)).join(' · ')}.</p>` : ''}</div>`;
 }
@@ -2429,7 +2472,7 @@ function explicarParaGastar() {
   agrupa(gas.filter(m => m.categoria === CAT_PREST), m => m.asociado || 'Préstamo').forEach(([k, v]) => s1 += fila('🤝 Le prestaste a ' + esc(k), -v.t, 'Préstamo por cobrar'));
   const base = c.arrastre + c.ingReal + c.ajusteMes + c.cobrado + c.retirado - c.prestado;
   // 2. Lo que se aparta
-  let s2 = fila('🐷 Ahorro mensual', -c.apartaMens, 'Fijo cada mes' + (c.aMens ? ' · ya ahorraste ' + cop(c.aMens) : ' · aún no lo has registrado'));
+  let s2 = fila('🐷 Ahorro mensual', -c.apartaMens, !c.metaMes && ahorroPausado(ym) ? 'Este mes no se aparta · empieza en ' + mesAnio(proxAhorro(ym)) : 'Fijo cada mes' + (c.aMens ? ' · ya ahorraste ' + cop(c.aMens) : ' · aún no lo has registrado'));
   agrupa(gas.filter(m => m.categoria === 'Ahorro' && m.asociado && norm(m.asociado) !== norm(META_MENS)), m => m.asociado).forEach(([k, v]) => s2 += fila('🎯 Aporte a ' + esc(k), -v.t, 'Ya lo pasaste a la meta'));
   c.metasMes.forEach(x => s2 += fila('🎯 Falta para ' + esc(x.m.nombre), -x.falta, 'Vence ' + fmtFecha(x.m.limite) + ' · se descuenta desde ya'));
   // 3. Lo que ya gastaste
@@ -2460,6 +2503,20 @@ function explicarParaGastar() {
   $('#modalBox').classList.add('ancho');
 }
 
+/* "No ahorrar este mes": si nunca has empezado el ahorro mensual, los meses anteriores también quedan sin meta */
+async function pausarAhorro(btn) {
+  const pausar = btn.dataset.pausahorro === '1', todos = JSON.parse(JSON.stringify(D.config.cierres || {}));
+  const esMens = g => g.categoria === 'Ahorro' && (!g.asociado || norm(g.asociado) === norm(META_MENS));
+  if (pausar) {
+    const meses = [YM], ini = (D.config.fechaInicio || YM + '-01').slice(0, 7);
+    if (!D.gastos.some(g => esMens(g) && g.fecha.slice(0, 7) <= YM)) for (let m = addMonths(YM, -1); m >= ini && meses.length < 60; m = addMonths(m, -1)) meses.push(m);
+    meses.forEach(m => (todos[m] = todos[m] || {})[K_AHORRO] = 0);
+  } else if (todos[YM]) { delete todos[YM][K_AHORRO]; if (!Object.keys(todos[YM]).length) delete todos[YM]; }
+  try {
+    btn.disabled = true; await rpc('apiSaveConfig', PIN, { cierres: todos }); D.config.cierres = todos; closeModal();
+    await refrescar(pausar ? 'Listo: ' + mesNom(YM) + ' sin ahorro. Empieza en ' + mesNom(proxAhorro(YM)) + ' ✔' : 'Ahorro de ' + mesNom(YM) + ' activado ✔');
+  } catch (err) { btn.disabled = false; toast(err.message); }
+}
 function abrirAhorro() {
   const c = calc(YM), falta = Math.max(0, c.metaMes - c.aMens);
   const fecha = YM === ymNow() ? hoyIso() : YM + '-' + String(Math.min(28, new Date(Number(YM.slice(0, 4)), Number(YM.slice(5, 7)), 0).getDate())).padStart(2, '0');
@@ -2506,7 +2563,7 @@ function viewAsesor() {
       <div class="card">
         <h2><span class="emo">📐</span>Indicadores de salud</h2>
         <div class="ring-wrap" style="margin-bottom:16px">${ring(c.meta > 0 ? Math.min(1, c.ahorroMes / c.meta) : 1, '#1e8e3e', c.meta > 0 ? pctEntero(c.ahorroMes / c.meta) : '—', '', true)}
-          <div><b>Ahorro del mes: ${ahorroTxt(c)}</b><div class="muted">${c.ahorroMes > 0 ? 'Aportes a tus metas frente a tu meta mínima de ' + cop(c.meta) + '.' : 'No has aportado nada a tus metas. Meta mínima ' + cop(c.meta) + '.'}</div></div></div>
+          <div><b>Ahorro del mes: ${ahorroTxt(c)}</b><div class="muted">${c.ahorroMes > 0 ? 'Aportes a tus metas ' + (c.meta ? 'frente a tu ahorro mensual de ' + cop(c.meta) + '.' : 'este mes.') : c.meta ? 'No has guardado nada este mes. Tu ahorro mensual es ' + cop(c.meta) + '.' : 'Este mes no hay ahorro programado.'}</div></div></div>
         <div class="ring-wrap" style="margin-bottom:16px">${ring(ps.totCat ? ps.okCat / ps.totCat : 1, '#2E75B6', ps.okCat + '/' + ps.totCat, '', true)}
           <div><b>Categorías dentro del límite</b><div class="muted">Cuenta solo las categorías con límite definido.</div></div></div>
         <div class="ring-wrap">${ring(Math.min(1, c.gastoMax > 0 ? c.gastosMes / c.gastoMax : (c.gastosMes > 0 ? 1 : 0)), c.disponible < 0 ? '#d93025' : '#16a3c8', c.gastoMax > 0 ? pctEntero(c.gastosMes / c.gastoMax) : '—', '', true)}
@@ -4214,6 +4271,11 @@ document.addEventListener('click', async e => {
   const e3 = t.closest('[data-e3]');
   if (e3) { const n = e3.dataset.e3; openModal(`<div class="dm"><div class="dm-top"><span class="dm-ic">${icono(n)}</span><div><h2>${esc(n)}</h2><p class="muted">${mesTexto(YM)}</p></div></div>${detalleCategoria(n)}<button class="btn sec full" data-cancel style="margin-top:12px">Cerrar</button></div>`); $('#modalBox').classList.add('ancho'); return; }
   if (t.closest('[data-ahorrar]')) { abrirAhorro(); return; }
+  const ap = t.closest('[data-apartar]'); if (ap) { abrirApartar(ap.dataset.apartar); return; }
+  const es = t.closest('[data-esperar]'); if (es) { const si = es.dataset.si === '1'; guardarReserva({ [P_ESPERA + es.dataset.esperar]: si ? 1 : null }, es.dataset.esperar + (si ? ' puede esperar' : ' se aparta'), es); return; }
+  const qa = t.closest('[data-quitarapartar]'); if (qa) { guardarReserva({ [P_APARTA + qa.dataset.quitarapartar]: null }, 'Quitado', qa); return; }
+  const oa = t.closest('[data-okapartar]'); if (oa) { const n = $('#ap_n').value.trim(), v = parseMoney($('#ap_v').value); if (!n) { toast('Escribe para qué es'); return; } if (!(v > 0)) { toast('Escribe cuánto'); return; } guardarReserva({ [P_APARTA + n]: v }, n + ' ' + cop(v) + ' apartado', oa); return; }
+  const pa = t.closest('[data-pausahorro]'); if (pa) { pausarAhorro(pa); return; }
   const ci = t.closest('[data-cierre]');
   if (ci) { abrirCierre(ci.dataset.cierre); return; }
   const oci = t.closest('[data-okcierre]');
