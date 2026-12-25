@@ -1060,6 +1060,41 @@ body.tema-oscuro,html{background:#141412}
 input[type=date]{-webkit-appearance:none;appearance:none;min-width:0;max-width:100%;display:block;text-align:left}
 input[type=date]::-webkit-date-and-time-value{text-align:left;margin:0}
 .row2>div{min-width:0}
+.dv-seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:5px;border-radius:14px;background:rgba(0,0,0,.25);margin-bottom:12px}
+.dv-seg button{border:0;background:none;color:#BDB9AB;font:inherit;font-weight:700;font-size:13.5px;padding:10px 4px;border-radius:10px;cursor:pointer;white-space:nowrap}
+.dv-seg button.on{background:linear-gradient(120deg,#E3A822,#F6D06B);color:#1D1D1B}
+.dv-b{display:grid;grid-template-columns:1fr auto;gap:8px}.dv-b .btn{margin:0;padding:10px 16px}
+.dv-b input,.dv-f input,.dv-f select{font-size:16px}
+.dv-f{display:grid;grid-template-columns:repeat(4,1fr);gap:0 10px;margin-top:4px}.dv-f[hidden],.dv [hidden]{display:none !important}.dv-f>div{min-width:0}
+#mvLimpiar{margin-top:10px}
+.dv-gr{margin:14px 0 4px}.dv-gr small{color:#BDB9AB;font-size:12px}.dv-gr>div{height:150px;margin-top:6px}
+.dv-k{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0 8px}
+.dv-k div{background:rgba(255,255,255,.04);border:1px solid rgba(227,168,34,.16);border-radius:12px;padding:10px 12px;min-width:0}
+.dv-k small{display:block;font-size:11.5px;color:#BDB9AB}.dv-k b{font-size:18px;white-space:nowrap}
+.dv-n{font-size:12.5px;margin:4px 0 10px}
+.dv-ab{display:flex;justify-content:space-between;align-items:center;margin:8px 0;font-size:12.5px}
+.dv-d{border:1px solid rgba(227,168,34,.2);border-radius:14px;margin-bottom:10px;background:rgba(255,255,255,.025);overflow:hidden}
+.dv-d[open]{border-color:rgba(227,168,34,.45)}
+.dv-d summary{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:11px 14px;cursor:pointer;list-style:none}
+.dv-d summary::-webkit-details-marker{display:none}
+.dv-h b{display:block;font-size:14.5px}.dv-h small{color:#BDB9AB;font-size:12px}
+.dv-v{display:grid;justify-items:end;gap:2px}.dv-v b{font-size:14.5px;white-space:nowrap}
+.dv-x{margin:0;padding:0 14px 8px;font-size:12.5px;color:#F6D06B}
+.dv-l{list-style:none;margin:0;padding:0}.dv-d .dv-l{padding:0 14px}
+.dv-l li{display:grid;grid-template-columns:1fr auto auto;gap:4px 14px;align-items:center;padding:10px 0;border-top:1px solid rgba(255,255,255,.07)}
+.dv-c{min-width:0}.dv-c b{display:block;font-size:14px;font-weight:600;overflow-wrap:anywhere}.dv-c small{color:#BDB9AB;font-size:12px}
+.dv-m{font-weight:800;font-size:14.5px;white-space:nowrap}.dv-m.bolm{color:#f5c451}
+.dv-a{display:flex;gap:6px}
+.tag-aj{display:inline-block;font-size:10.5px;font-weight:700;padding:1px 7px;border-radius:99px;background:rgba(255,255,255,.08);color:#d9d6cc}
+.dv-s{display:flex;justify-content:space-between;margin:0;padding:10px 14px;background:rgba(227,168,34,.09);font-size:13px}.dv-s b{font-size:14.5px}
+.dv-t{width:100%;border-collapse:collapse}.dv-t th,.dv-t td{padding:9px 8px !important;text-align:right !important;font-size:13.5px;white-space:nowrap}
+.dv-t th:first-child,.dv-t td:first-child{text-align:left !important}.dv-t td small{display:block;color:#BDB9AB;font-size:11px}
+.dv-t tbody tr{cursor:pointer}.dv-t tbody tr:hover{background:rgba(227,168,34,.07)}.dv-0{opacity:.4}
+.dv-gs{display:none !important}.dv-nb{color:#BDB9AB;font-size:12.5px !important}
+.dv-t tfoot td{font-weight:800;color:#F6D06B;border-top:1px solid rgba(227,168,34,.4)}
+@media(max-width:700px){.dv-k{grid-template-columns:1fr 1fr}.dv-k b{font-size:16px}.dv-f{grid-template-columns:1fr 1fr}
+ .dv-seg button{font-size:12.5px}.dv-l li{grid-template-columns:1fr auto}.dv-a{grid-column:1/-1;justify-content:flex-end}
+ .dv-t .dv-g{display:none}.dv-gs{display:block !important}.dv-t th,.dv-t td{padding:9px 4px !important;font-size:12.5px}.dv-gr>div{height:120px}}
 </style>
 </head>
 <body>
@@ -1808,6 +1843,7 @@ function go(tab) {
   if (CHAT_ABIERTO) cerrarChat();
   GUARDADO = null;
   if (tab !== 'registrar') PRE = {};
+  if (tab === 'movs') Object.assign(MV, { q: '', tipo: '', desde: '', hasta: '', filtros: false, abiertos: null });
   TAB = tab; render(); window.scrollTo(0, 0);
 }
 function setView(html) { Object.keys(charts).forEach(k => { charts[k].destroy(); delete charts[k]; }); $('#view').innerHTML = html; }
@@ -2647,26 +2683,141 @@ function viewRegistrar() {
     </div>`);
 }
 
-function viewMovs() {
-  const todos = [...enMes(D.ingresos, YM), ...enMes(D.gastos, YM), ...enMes(D.bolsillo || [], YM)].sort((a, b) => b.fecha.localeCompare(a.fecha) || b.row - a.row);
-  const cats = [...new Set(todos.map(m => m.categoria).filter(Boolean))];
-  const lista = FILTRO ? todos.filter(m => m.categoria === FILTRO) : todos;
-  const filas = lista.map(m => {
-    const pos = m.tipo === 'ingreso' ? m.monto >= 0 : m.monto < 0;
-    return `<tr><td class="mv-f">${fmtFecha(m.fecha)}</td><td class="mv-c">${icono(m.categoria)} ${esc(m.concepto || m.categoria)}<div class="muted">${esc(m.categoria)}${m.asociado ? ' · ' + esc(m.asociado) : ''}${m.bolsillo ? ` <span class="tag-bol">🎯 Bolsillo ${esc(m.bolsillo)}</span>` : ''}</div></td>
-      <td class="mv-m ${m.bolsillo ? 'bolm' : pos ? 'pos' : 'neg'}" style="font-weight:800">${pos ? '+' : '−'}${cop(Math.abs(m.monto))}</td>
-      <td class="acc mv-a"><button class="dl ren" data-edit="${m.tipo}|${m.row}">Editar</button> <button class="dl" data-del="${m.tipo}|${m.row}|${esc(m.concepto || m.categoria)}|${m.monto}">Eliminar</button></td></tr>`;
-  }).join('');
-  setView(`
-    <div class="card"><div class="chips">
-      <button class="chip ${!FILTRO ? 'on' : ''}" data-chip="">Todos</button>
-      ${cats.map(c => `<button class="chip ${FILTRO === c ? 'on' : ''}" data-chip="${esc(c)}">${icono(c)} ${esc(c)}</button>`).join('')}
-    </div>
-    <div class="scroll"><table class="tabla-movs">
-      <thead><tr><th>Fecha</th><th>Concepto</th><th>Monto</th><th></th></tr></thead>
-      <tbody>${filas || '<tr><td colspan="4" class="muted" style="text-align:left">No hay movimientos con este filtro.</td></tr>'}</tbody>
-    </table></div></div>`);
+/* ---------- Movimientos: por día, consolidado y lista (para conciliar con el extracto) ----------
+   Entró / Salió = lo que se ve en el extracto del banco: incluye aportes a metas, deudas y préstamos;
+   NO incluye ajustes de cuadre ni lo pagado desde un bolsillo (esa plata ya había salido con el aporte).
+   Gastos = lo gastado de verdad (igual que "Salidas del mes": sin ahorro, préstamos ni ajustes). */
+const MV = { modo: 'dia', q: '', tipo: '', desde: '', hasta: '', filtros: false, ym: '', abiertos: null };
+const esAjuste = m => m.categoria === 'Ajustes';
+const valorMov = m => m.tipo === 'ingreso' ? m.monto : -m.monto;
+const TIPOS_MV = { gasto: 'Gastos', entrada: 'Entradas', aporte: 'Ahorro y metas', prestamo: 'Préstamos y cobros', bolsillo: 'Pagado con bolsillo', ajuste: 'Ajustes de cuadre' };
+function claseMov(m) {
+  if (m.bolsillo) return 'bolsillo';
+  if (esAjuste(m)) return 'ajuste';
+  if (m.categoria === 'Ahorro' || m.categoria === CAT_RETIRO) return 'aporte';
+  if (m.categoria === CAT_PREST || m.categoria === CAT_COBRO) return 'prestamo';
+  return m.tipo === 'ingreso' ? 'entrada' : 'gasto';
 }
+function resumenMovs(arr) {
+  const r = { entro: 0, salio: 0, gastos: 0, ahorro: 0, prestamos: 0, ajuste: 0, bolsillo: 0, n: arr.length };
+  arr.forEach(m => {
+    const v = valorMov(m), k = claseMov(m);
+    if (k === 'bolsillo') { r.bolsillo += m.monto; return; }
+    if (k === 'ajuste') { r.ajuste += v; return; }
+    if (v >= 0) r.entro += v; else r.salio -= v;
+    if (k === 'gasto') r.gastos -= v;
+    if (m.categoria === 'Ahorro') r.ahorro -= v;
+    if (m.categoria === CAT_PREST) r.prestamos -= v;
+  });
+  return r;
+}
+const saldoAl = dia => (D.config.saldoInicial || 0) + sum(D.ingresos.filter(m => m.fecha <= dia)) - sum(D.gastos.filter(m => m.fecha <= dia));
+const diaTexto = f => { const [y, m, d] = f.split('-').map(Number); const t = new Date(y, m - 1, d).toLocaleDateString('es-CO', { weekday: 'long' }); return t.charAt(0).toUpperCase() + t.slice(1); };
+const mvFiltrado = () => !!(FILTRO || MV.q || MV.tipo);
+function movsFiltrados() {
+  let l = [...D.ingresos, ...D.gastos, ...(D.bolsillo || [])];
+  l = MV.desde || MV.hasta ? l.filter(m => (!MV.desde || m.fecha >= MV.desde) && (!MV.hasta || m.fecha <= MV.hasta)) : enMes(l, YM);
+  if (FILTRO) l = l.filter(m => m.categoria === FILTRO);
+  if (MV.tipo) l = l.filter(m => claseMov(m) === MV.tipo);
+  if (MV.q) {
+    const q = norm(MV.q.trim()), num = /^[\d.,$\s]+$/.test(q) ? q.replace(/\D/g, '') : '';
+    l = l.filter(m => num ? String(Math.round(Math.abs(m.monto))).includes(num) : norm([m.concepto, m.categoria, m.asociado, m.bolsillo].join(' ')).includes(q));
+  }
+  return l.sort((a, b) => b.fecha.localeCompare(a.fecha) || b.row - a.row);
+}
+function filaMov(m, conFecha) {
+  const v = valorMov(m), k = claseMov(m);
+  return `<li><div class="dv-c"><b>${icono(m.categoria)} ${esc(m.concepto || m.categoria)}</b><small>${conFecha ? fmtFecha(m.fecha) + ' · ' : ''}${esc(m.categoria)}${m.asociado ? ' · ' + esc(m.asociado) : ''}${m.bolsillo ? ` <span class="tag-bol">🎯 Bolsillo ${esc(m.bolsillo)}</span>` : ''}${k === 'ajuste' ? ' <span class="tag-aj">no sale en el banco</span>' : ''}</small></div>
+    <span class="dv-m ${k === 'bolsillo' ? 'bolm' : v >= 0 ? 'pos' : 'neg'}">${v >= 0 ? '+' : '−'}${cop(Math.abs(v))}</span>
+    <div class="dv-a"><button class="dl ren" data-edit="${m.tipo}|${m.row}">Editar</button><button class="dl" data-del="${m.tipo}|${m.row}|${esc(m.concepto || m.categoria)}|${m.monto}">Eliminar</button></div></li>`;
+}
+function desglose(r) {
+  const p = [];
+  if (r.gastos && r.gastos !== r.salio) p.push('Gastos ' + cop(r.gastos));
+  if (r.ahorro) p.push('Ahorro y metas ' + cop(r.ahorro));
+  if (r.prestamos) p.push('Prestaste ' + cop(r.prestamos));
+  if (r.bolsillo) p.push('👛 Con bolsillo ' + cop(r.bolsillo));
+  if (r.ajuste) p.push('⚖️ Ajuste ' + (r.ajuste > 0 ? '+' : '−') + cop(Math.abs(r.ajuste)));
+  return p.join(' · ');
+}
+function porDias(lista) { const g = {}; lista.forEach(m => (g[m.fecha] = g[m.fecha] || []).push(m)); return Object.keys(g).sort().reverse().map(f => ({ f, movs: g[f], r: resumenMovs(g[f]) })); }
+function mvResultados() {
+  const lista = movsFiltrados(), dias = porDias(lista), t = resumenMovs(lista), filtrado = mvFiltrado();
+  const conGasto = dias.filter(d => d.r.gastos > 0), mayor = conGasto.slice().sort((a, b) => b.r.gastos - a.r.gastos)[0];
+  const tiles = `<div class="dv-k">
+    <div><small>Entró</small><b class="pos">${cop(t.entro)}</b></div>
+    <div><small>Salió</small><b class="neg">${cop(t.salio)}</b></div>
+    <div><small>Total gastos</small><b>${cop(t.gastos)}</b></div>
+    <div><small>Promedio por día con gasto</small><b>${cop(conGasto.length ? Math.round(t.gastos / conGasto.length) : 0)}</b></div></div>
+    ${desglose({ ...t, gastos: 0 }) || mayor ? `<p class="muted dv-n">${[desglose({ ...t, gastos: 0 }), mayor ? 'Día de más gasto: ' + fmtFecha(mayor.f) + ' con ' + cop(mayor.r.gastos) : ''].filter(Boolean).join(' · ')}</p>` : ''}`;
+  if (!lista.length) return tiles + '<p class="muted" style="padding:14px 0">No hay movimientos con estos filtros.</p>';
+  if (MV.modo === 'lista') return tiles + `<ul class="dv-l">${lista.map(m => filaMov(m, true)).join('')}</ul>`;
+  if (MV.modo === 'cons') return tiles + `<div class="scroll"><table class="dv-t"><thead><tr><th>Día</th><th>Entró</th><th>Salió</th><th class="dv-g">Gastos</th>${filtrado ? '' : '<th>Saldo</th>'}</tr></thead>
+    <tbody>${dias.map(d => `<tr data-verdia="${d.f}" tabindex="0"><td><b>${d.f.slice(8)}/${d.f.slice(5, 7)}</b><small>${diaTexto(d.f).slice(0, 3)} · ${d.r.n} mov.</small></td><td class="${d.r.entro ? 'pos' : 'dv-0'}">${d.r.entro ? cop(d.r.entro) : '—'}</td><td class="${d.r.salio ? 'neg' : 'dv-0'}">${d.r.salio ? cop(d.r.salio) : '—'}${d.r.salio && d.r.gastos !== d.r.salio ? `<small class="dv-gs">gastos ${cop(d.r.gastos)}</small>` : ''}</td><td class="dv-g">${d.r.gastos ? cop(d.r.gastos) : '—'}</td>${filtrado ? '' : `<td><b>${cop(saldoAl(d.f))}</b></td>`}</tr>`).join('')}</tbody>
+    <tfoot><tr><td>Total</td><td>${cop(t.entro)}</td><td>${cop(t.salio)}</td><td class="dv-g">${cop(t.gastos)}</td>${filtrado ? '' : '<td></td>'}</tr></tfoot></table></div><p class="muted dv-n">Toca un día para ver sus movimientos.</p>`;
+  if (!MV.abiertos) MV.abiertos = new Set([dias[0].f]);
+  return tiles + `<div class="dv-ab"><span class="muted">${dias.length} ${dias.length === 1 ? 'día' : 'días'} con movimientos</span><button class="lnk" ${filtrado ? 'hidden' : ''} data-mvabrir="${dias.every(d => MV.abiertos.has(d.f)) ? '0' : '1'}">${dias.every(d => MV.abiertos.has(d.f)) ? 'Cerrar todos' : 'Abrir todos'}</button></div>
+    ${dias.map(d => `<details class="dv-d" id="dia-${d.f}" data-dia="${d.f}" ${filtrado || MV.abiertos.has(d.f) ? 'open' : ''}><summary>${fechaChip(d.f.slice(0, 7), Number(d.f.slice(8)))}
+      <div class="dv-h"><b>${diaTexto(d.f)}</b><small>${d.r.n} ${d.r.n === 1 ? 'movimiento' : 'movimientos'}</small></div>
+      <div class="dv-v">${d.r.salio ? `<b class="neg">Salió ${cop(d.r.salio)}</b>` : ''}${!d.r.salio && !d.r.entro ? `<b class="dv-nb">Nada en el banco</b>` : ''}${d.r.entro ? `<b class="pos">Entró ${cop(d.r.entro)}</b>` : ''}</div></summary>
+      ${desglose(d.r) ? `<p class="dv-x">${desglose(d.r)}</p>` : ''}
+      <ul class="dv-l">${d.movs.map(m => filaMov(m)).join('')}</ul>
+      ${filtrado ? '' : `<p class="dv-s"><span>Saldo al final del día</span><b class="${saldoAl(d.f) < 0 ? 'neg' : ''}">${cop(saldoAl(d.f))}</b></p>`}</details>`).join('')}`;
+}
+function pintarMovs() {
+  const r = $('#mvRes'); if (!r) return;
+  r.innerHTML = mvResultados();
+  const bl = $('#mvLimpiar'); if (bl) bl.hidden = !(mvFiltrado() || MV.desde || MV.hasta);
+  graficaDias();
+}
+function graficaDias() {
+  if (charts.dias) { charts.dias.destroy(); delete charts.dias; }
+  const caja = $('#mvGraf'), cv = $('#chDias'); if (!cv) return;
+  const rango = !!(MV.desde || MV.hasta); caja.hidden = rango || MV.modo === 'lista' || typeof Chart === 'undefined'; if (caja.hidden) return;
+  const n = new Date(Number(YM.slice(0, 4)), Number(YM.slice(5, 7)), 0).getDate(), v = Array(n).fill(0);
+  porDias(movsFiltrados()).forEach(d => { v[Number(d.f.slice(8)) - 1] = d.r.gastos; });
+  const hoy = hoyIso(), max = Math.max(...v);
+  charts.dias = new Chart(cv, { type: 'bar',
+    data: { labels: v.map((_, i) => i + 1), datasets: [{ data: v, backgroundColor: v.map((x, i) => x === max && x > 0 ? '#ef4d5e' : YM + '-' + String(i + 1).padStart(2, '0') === hoy ? '#F6D06B' : '#b8841a'), borderRadius: 4, maxBarThickness: 22 }] },
+    options: { maintainAspectRatio: false, animation: false, onClick: (e, el) => { if (el.length && v[el[0].index]) verDia(YM + '-' + String(el[0].index + 1).padStart(2, '0')); },
+      plugins: { legend: { display: false }, tooltip: { backgroundColor: '#1D1D1B', borderColor: '#E3A822', borderWidth: 1, displayColors: false, callbacks: { title: k => 'Día ' + k[0].label, label: k => 'Gastos: ' + cop(k.parsed.y) } } },
+      scales: { x: { grid: { display: false }, border: { display: false }, ticks: { color: '#BDB9AB', font: { size: 10 }, maxRotation: 0, autoSkipPadding: 6 } }, y: { grid: { color: 'rgba(255,255,255,.06)' }, border: { display: false }, ticks: { color: '#BDB9AB', font: { size: 10 }, maxTicksLimit: 4, callback: x => x >= 1e6 ? (x / 1e6).toLocaleString('es-CO', { maximumFractionDigits: 1 }) + ' M' : x >= 1e3 ? Math.round(x / 1e3) + ' mil' : x } } } } });
+}
+function verDia(f) {
+  MV.modo = 'dia'; MV.abiertos = new Set([f]); render();
+  const el = document.getElementById('dia-' + f);
+  if (el) window.scrollTo(0, Math.max(0, el.getBoundingClientRect().top + window.scrollY - (($('header.top') || {}).offsetHeight || 60) - 12));
+}
+function viewMovs() {
+  if (MV.ym !== YM) { MV.ym = YM; MV.desde = MV.hasta = ''; MV.abiertos = null; }
+  const cats = [...new Set([...D.ingresos, ...D.gastos, ...(D.bolsillo || [])].map(m => m.categoria).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+  setView(`<div class="card dv">
+    <div class="dv-seg">${[['dia', '📅 Por día'], ['cons', '📊 Consolidado'], ['lista', '☰ Lista']].map(([k, n]) => `<button data-mvmodo="${k}" class="${MV.modo === k ? 'on' : ''}">${n}</button>`).join('')}</div>
+    <div class="dv-b"><input id="mvQ" type="search" autocomplete="off" placeholder="Buscar: almuerzo, 45.000, Keider…" value="${esc(MV.q)}" aria-label="Buscar movimientos"><button class="btn sec" data-mvfiltros>Filtros</button></div>
+    <div class="dv-f" id="mvF" ${MV.filtros || MV.tipo || FILTRO || MV.desde || MV.hasta ? '' : 'hidden'}>
+      <div><label>Tipo</label><select id="mvTipo"><option value="">Todos</option>${Object.keys(TIPOS_MV).map(k => `<option value="${k}" ${MV.tipo === k ? 'selected' : ''}>${TIPOS_MV[k]}</option>`).join('')}</select></div>
+      <div><label>Categoría</label><select id="mvCat"><option value="">Todas</option>${cats.map(c => `<option ${FILTRO === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></div>
+      <div><label>Desde</label><input id="mvDesde" type="date" value="${MV.desde}"></div>
+      <div><label>Hasta</label><input id="mvHasta" type="date" value="${MV.hasta}"></div>
+    </div>
+    <button class="lnk" id="mvLimpiar" data-mvlimpiar hidden>✕ Quitar filtros</button>
+    <div id="mvGraf" class="dv-gr"><small>Gastos por día · toca una barra para abrir ese día</small><div><canvas id="chDias"></canvas></div></div>
+    <div id="mvRes"></div></div>`);
+  pintarMovs();
+}
+document.addEventListener('input', e => { if (e.target.id === 'mvQ') { MV.q = e.target.value; pintarMovs(); } });
+document.addEventListener('change', e => {
+  const t = e.target; if (!/^mv(Tipo|Cat|Desde|Hasta)$/.test(t.id || '')) return;
+  if (t.id === 'mvTipo') MV.tipo = t.value;
+  if (t.id === 'mvCat') FILTRO = t.value || null;
+  if (t.id === 'mvDesde') MV.desde = t.value;
+  if (t.id === 'mvHasta') MV.hasta = t.value;
+  MV.filtros = true; MV.abiertos = null; pintarMovs();
+});
+document.addEventListener('toggle', e => {
+  const d = e.target; if (!d.dataset || !d.dataset.dia || !MV.abiertos || mvFiltrado()) return;
+  if (d.open) MV.abiertos.add(d.dataset.dia); else MV.abiertos.delete(d.dataset.dia);
+}, true);
 
 function viewMetas() {
   const metas = D.metas.map(m => {
@@ -3836,8 +3987,14 @@ document.addEventListener('click', async e => {
   if (rcat) { TIPO_REG = 'gasto'; PRE = { categoria: rcat.dataset.regcat, fecha: hoyIso() }; go('registrar'); return; }
   const fil = t.closest('[data-filtro]');
   if (fil) { FILTRO = fil.dataset.filtro; closeModal(); go('movs'); return; }
-  const chip = t.closest('[data-chip]');
-  if (chip) { FILTRO = chip.dataset.chip || null; render(); return; }
+  const mm = t.closest('[data-mvmodo]');
+  if (mm) { MV.modo = mm.dataset.mvmodo; render(); return; }
+  const vd = t.closest('[data-verdia]');
+  if (vd) { verDia(vd.dataset.verdia); return; }
+  if (t.closest('[data-mvfiltros]')) { const f = $('#mvF'); f.hidden = !f.hidden; MV.filtros = !f.hidden; return; }
+  if (t.closest('[data-mvlimpiar]')) { FILTRO = null; Object.assign(MV, { q: '', tipo: '', desde: '', hasta: '', filtros: false, abiertos: null }); render(); return; }
+  const ma = t.closest('[data-mvabrir]');
+  if (ma) { MV.abiertos = new Set(ma.dataset.mvabrir === '1' ? porDias(movsFiltrados()).map(d => d.f) : []); pintarMovs(); return; }
   const tipo = t.closest('[data-tipo]');
   if (tipo) { TIPO_REG = tipo.dataset.tipo; GUARDADO = null; if ($('#f_fecha')) PRE.fecha = $('#f_fecha').value; render(); return; }
   const aj = t.closest('[data-ajuste]');
